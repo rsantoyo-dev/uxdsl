@@ -62,10 +62,10 @@
   },
   "devDependencies": {
     "@types/node": "18.x",
-    "@types/vscode": "^1.80.0",
+    "@types/vscode": "^1.146.0",
     "@vscode/vsce": "^3.9.2",
     "typescript": "^5.0.0",
     "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.3.2"
+    "vscode-textmate": "^9.4.0"
   }
 }
