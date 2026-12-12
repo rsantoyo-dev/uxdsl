@@ -277,9 +277,11 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
       ?? (currentTheme === 'custom' && savedThemeId ? { id: savedThemeId, name: customThemeName, origin: customThemeOrigin } : null)
     const generic = isGenericName(name)
     const target = generic || onPage?.name === name ? onPage : (stored.find((theme) => theme.name === name) ?? null)
-    const origin: NamedTheme = options?.replace && !generic
-      ? 'default'
-      : (onPage?.origin ?? (currentTheme === 'custom' ? 'default' : currentTheme))
+    // A saved theme keeps the theme it was started from, however an editor rewrites it
+    // (one that passes the whole theme back with `replace` included). Only a new one asks:
+    // a theme that replaces everything starts from the base, an edit from the theme on the page.
+    const origin: NamedTheme = target?.origin
+      ?? (options?.replace && !generic ? 'default' : (onPage?.origin ?? (currentTheme === 'custom' ? 'default' : currentTheme)))
 
     pendingCustomRef.current = {
       id: target?.id ?? nextId(stored),

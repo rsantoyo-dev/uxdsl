@@ -236,6 +236,13 @@ const scenarios = {
     assert.equal(seen.ctx.customThemeOrigin, 'green');
     assert.ok(has('#222222') && !has('#111111'), 'the second theme was built on Green, not on the first saved theme');
     assert.equal(appliedPrimary(), primaryOf('green').toLowerCase());
+    // An editor that writes the whole theme back under its own name (`replace`) edits that
+    // saved theme: it stays a theme started from Green.
+    act(() => seen.ctx.setCustomTheme('My theme 2', { ...seen.ctx.activeThemeData, colors: { ...seen.ctx.activeThemeData.colors, white: '#fefefe' } }, { replace: true }));
+    await settle();
+    assert.deepEqual(seen.ctx.savedThemes.map((theme) => [theme.name, theme.origin]), [['My theme 1', 'default'], ['My theme 2', 'green']]);
+    assert.equal(seen.ctx.customThemeOrigin, 'green');
+    assert.ok(has('#222222') && has('#fefefe'));
     act(() => { seen.ctx.openSavedTheme(seen.ctx.savedThemes[0].id); });
     await settle();
     assert.ok(has('#111111') && !has('#222222'), 'the first saved theme is untouched');
@@ -376,6 +383,11 @@ const mutations = [
     label: 'an edit on a named theme is filed under the saved theme last on the page',
     scenario: 'anEditOnANamedThemeStartsANewSavedTheme',
     edit: (src) => src.replace("?? (currentTheme === 'custom' && savedThemeId ? {", '?? (lastSavedRef.current ? {').replace('{ id: savedThemeId, name: customThemeName, origin: customThemeOrigin }', "{ id: lastSavedRef.current, name: customThemeName, origin: customThemeOrigin }"),
+  },
+  {
+    label: 'an editor that replaces a saved theme under its own name resets where it started from',
+    scenario: 'anEditOnANamedThemeStartsANewSavedTheme',
+    edit: (src) => src.replace("const origin: NamedTheme = target?.origin\n      ?? (options?.replace", "const origin: NamedTheme = (options?.replace && !generic ? undefined : target?.origin)\n      ?? (options?.replace"),
   },
   {
     label: 'a saved theme is kept in memory only, never written to the browser',
