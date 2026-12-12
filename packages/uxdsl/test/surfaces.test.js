@@ -37,7 +37,10 @@ test('tone and size composition matches compiled declarations',async()=>{
   const actual={};postcss.parse(css).walkRules('.x',r=>r.walkDecls(d=>actual[d.prop]=d.value));assert.deepEqual(actual,expected);
  }
  const hyphen=(await compile('.x { @ds-surface(contained brand-blue); }',{theme})).css; assert(hyphen.includes('var(--uxdsl__palette__brand-blue-main)'));
- assert.equal(surfaceDeclarations(theme,'outlined','primary').border,'1px solid var(--uxdsl__palette__primary-main)');
+ // A tone colors the edge and leaves its width and style to the role's border (a Border token).
+ assert.equal(surfaceDeclarations(theme,'outlined','primary').border,'var(--uxdsl__surface__outlined-border)');
+ assert.equal(surfaceDeclarations(theme,'outlined','primary')['border-color'],'var(--uxdsl__palette__primary-main)');
+ assert.equal(surfaceDeclarations(theme,'outlined')['border-color'],'var(--uxdsl__surface__outlined-border-color)');
  assert.equal(surfaceDeclarations(theme,'flat','primary').border,'var(--uxdsl__surface__flat-border)');
 });
 test('Surface definitions come from the JSON through the shared rules; a @theme pack fails; no leakage',async()=>{

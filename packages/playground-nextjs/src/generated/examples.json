@@ -7,7 +7,7 @@
       "theme": "{ \"densities\": { \"4\": \"xs(space(4)) md(space(5)) xl(space(6))\" } }",
       "sourcePath": "paradigm/card.uxdsl",
       "source": ".card {\n  @ds-surface(contained);\n  display: grid;\n  padding: density(4);\n  gap: xs(0.5rem) md(1rem);\n}\n.card h2 { @ds-typo(h2); }",
-      "output": ":root { --uxdsl__typography__h2-font-size: var(--uxdsl__space__6); }\n@media (min-width: 480px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__7);\n  }\n}\n@media (min-width: 1024px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__8);\n  }\n}\n@media (min-width: 1280px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__9);\n  }\n}\n:root { --uxdsl__density__4: var(--uxdsl__space__4); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__5); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__6); }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: grid;\n  padding: var(--uxdsl__density__4);\n  gap: 0.5rem;\n}\n@media (min-width: 768px) { .card { gap: 1rem; } }\n.card h2 {\n  font-family: var(--uxdsl__typography__h2-font-family);\n  font-size: var(--uxdsl__typography__h2-font-size);\n  line-height: var(--uxdsl__typography__h2-line-height);\n  font-weight: var(--uxdsl__typography__h2-font-weight);\n  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);\n}",
+      "output": ":root { --uxdsl__typography__h2-font-size: var(--uxdsl__space__6); }\n@media (min-width: 480px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__7);\n  }\n}\n@media (min-width: 1024px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__8);\n  }\n}\n@media (min-width: 1280px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__9);\n  }\n}\n:root { --uxdsl__density__4: var(--uxdsl__space__4); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__5); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__6); }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: grid;\n  padding: var(--uxdsl__density__4);\n  gap: 0.5rem;\n}\n@media (min-width: 768px) { .card { gap: 1rem; } }\n.card h2 {\n  font-family: var(--uxdsl__typography__h2-font-family);\n  font-size: var(--uxdsl__typography__h2-font-size);\n  line-height: var(--uxdsl__typography__h2-line-height);\n  font-weight: var(--uxdsl__typography__h2-font-weight);\n  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);\n}",
       "tokens": [
         "--uxdsl__density__4",
         "--uxdsl__typography__h2-font-size"
@@ -19,7 +19,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 885
+      "bytes": 948
     },
     "take-home": {
       "id": "take-home",
@@ -27,7 +27,7 @@
       "theme": "{}",
       "sourcePath": "src/components/plan-card.uxdsl",
       "source": "/* No color, no size and no breakpoint of its own:\n   the component names roles and tokens, the theme decides them. */\n.plan-card {\n  @ds-surface(contained);\n  display: flex;\n  flex-direction: column;\n  gap: density(3);\n}\n\n.plan-card__title {\n  @ds-typo(h4);\n  color: palette(primary.main);\n}\n\n.plan-card__text {\n  @ds-typo(body);\n  color: palette(text.secondary);\n}\n\n.plan-card__action {\n  @ds-button(contained primary);\n  align-self: flex-start;\n}",
-      "output": ":root {\n  --uxdsl__surface__contained-radius: var(--uxdsl__radius__2);\n}\n.plan-card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: flex;\n  flex-direction: column;\n  gap: var(--uxdsl__density__3);\n}\n.plan-card__title {\n  font-family: var(--uxdsl__typography__h4-font-family);\n  font-size: var(--uxdsl__typography__h4-font-size);\n  line-height: var(--uxdsl__typography__h4-line-height);\n  font-weight: var(--uxdsl__typography__h4-font-weight);\n  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);\n  color: var(--uxdsl__palette__primary-main);\n}\n.plan-card__text {\n  font-family: var(--uxdsl__typography__body-font-family);\n  font-size: var(--uxdsl__typography__body-font-size);\n  line-height: var(--uxdsl__typography__body-line-height);\n  font-weight: var(--uxdsl__typography__body-font-weight);\n  letter-spacing: var(--uxdsl__typography__body-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__body-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__body-margin-block-end);\n  color: var(--uxdsl__palette__text-secondary);\n}\n.plan-card__action {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main);\n  --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark);\n  --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);\n  align-self: flex-start;\n}\n.plan-card__action:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__contained-tone-primary-hover-bg, var(--uxdsl__button__contained-hover-bg));\n  color: var(--uxdsl__button__contained-tone-primary-hover-color, var(--uxdsl__button__contained-hover-color));\n}\n.plan-card__action:focus-visible {\n  outline: var(--uxdsl__button__contained-tone-primary-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline));\n  outline-offset: var(--uxdsl__button__contained-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset));\n}\n.plan-card__action.is-selected, .plan-card__action[aria-pressed=\"true\"], .plan-card__action[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__contained-tone-primary-selected-bg, var(--uxdsl__button__contained-selected-bg));\n  color: var(--uxdsl__button__contained-tone-primary-selected-color, var(--uxdsl__button__contained-selected-color));\n}\n.plan-card__action:disabled, .plan-card__action[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__contained-tone-primary-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity));\n  cursor: var(--uxdsl__button__contained-tone-primary-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor));\n}",
+      "output": ":root {\n  --uxdsl__surface__contained-radius: var(--uxdsl__radius__2);\n}\n.plan-card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: flex;\n  flex-direction: column;\n  gap: var(--uxdsl__density__3);\n}\n.plan-card__title {\n  font-family: var(--uxdsl__typography__h4-font-family);\n  font-size: var(--uxdsl__typography__h4-font-size);\n  line-height: var(--uxdsl__typography__h4-line-height);\n  font-weight: var(--uxdsl__typography__h4-font-weight);\n  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);\n  color: var(--uxdsl__palette__primary-main);\n}\n.plan-card__text {\n  font-family: var(--uxdsl__typography__body-font-family);\n  font-size: var(--uxdsl__typography__body-font-size);\n  line-height: var(--uxdsl__typography__body-line-height);\n  font-weight: var(--uxdsl__typography__body-font-weight);\n  letter-spacing: var(--uxdsl__typography__body-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__body-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__body-margin-block-end);\n  color: var(--uxdsl__palette__text-secondary);\n}\n.plan-card__action {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main);\n  --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark);\n  --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);\n  align-self: flex-start;\n}\n.plan-card__action:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__contained-tone-primary-hover-bg, var(--uxdsl__button__contained-hover-bg));\n  color: var(--uxdsl__button__contained-tone-primary-hover-color, var(--uxdsl__button__contained-hover-color));\n}\n.plan-card__action:focus-visible {\n  outline: var(--uxdsl__button__contained-tone-primary-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline));\n  outline-offset: var(--uxdsl__button__contained-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset));\n}\n.plan-card__action.is-selected, .plan-card__action[aria-pressed=\"true\"], .plan-card__action[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__contained-tone-primary-selected-bg, var(--uxdsl__button__contained-selected-bg));\n  color: var(--uxdsl__button__contained-tone-primary-selected-color, var(--uxdsl__button__contained-selected-color));\n}\n.plan-card__action:disabled, .plan-card__action[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__contained-tone-primary-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity));\n  cursor: var(--uxdsl__button__contained-tone-primary-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor));\n}",
       "tokens": [
         "--uxdsl__surface__contained-radius"
       ],
@@ -38,7 +38,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 3369
+      "bytes": 3493
     },
     "quick-start": {
       "id": "quick-start",
@@ -46,7 +46,7 @@
       "theme": "{}",
       "sourcePath": "src/styles.uxdsl",
       "source": ".example {\n  @ds-surface(contained);\n  padding: density(3);\n}",
-      "output": ":root { --uxdsl__density__3: var(--uxdsl__space__3); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__3: var(--uxdsl__space__4); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__3: var(--uxdsl__space__5); }\n}\n.example {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  padding: var(--uxdsl__density__3);\n}",
+      "output": ":root { --uxdsl__density__3: var(--uxdsl__space__3); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__3: var(--uxdsl__space__4); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__3: var(--uxdsl__space__5); }\n}\n.example {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  padding: var(--uxdsl__density__3);\n}",
       "tokens": [
         "--uxdsl__density__3"
       ],
@@ -57,7 +57,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 366
+      "bytes": 429
     },
     "language": {
       "id": "language",
@@ -65,7 +65,7 @@
       "theme": "{}",
       "sourcePath": "src/card.uxdsl",
       "source": "// Sass: a variable, holding a token function\n$gap: space(3);\n\n.card {\n  // Directive: the theme's \"contained\" container\n  @ds-surface(contained);\n  display: flex;\n  // Responsive value: column, then row from md up\n  flex-direction: xs(column) md(row);\n  gap: $gap;\n\n  // Sass nesting, and a token function\n  &__title { color: palette(primary.main); }\n}",
-      "output": ":root { --uxdsl__space__3: 0.5rem; }\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: flex;\n  flex-direction: column;\n  gap: var(--uxdsl__space__3);\n}\n@media (min-width: 768px) { .card { flex-direction: row; } }\n.card__title { color: var(--uxdsl__palette__primary-main); }",
+      "output": ":root { --uxdsl__space__3: 0.5rem; }\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: flex;\n  flex-direction: column;\n  gap: var(--uxdsl__space__3);\n}\n@media (min-width: 768px) { .card { flex-direction: row; } }\n.card__title { color: var(--uxdsl__palette__primary-main); }",
       "tokens": [
         "--uxdsl__space__3"
       ],
@@ -76,7 +76,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 524
+      "bytes": 587
     },
     "breakpoints": {
       "id": "breakpoints",
@@ -226,7 +226,7 @@
       "theme": "{\n  \"surfaces\": {\n    \"contained\": {\n      \"shadow\": \"xs(shadow(1)) md(shadow(3))\"\n    }\n  }\n}",
       "sourcePath": "example.uxdsl",
       "source": ".card { @ds-surface(contained); }\n.notice { @ds-surface(outlined info 2); }",
-      "output": ":root {\n  --uxdsl__surface__contained-shadow: var(--uxdsl__shadow__1);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__surface__contained-shadow: var(--uxdsl__shadow__3);\n  }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n}\n.notice {\n  padding: var(--uxdsl__density__2);\n  border-radius: var(--uxdsl__radius__2);\n  background: transparent;\n  color: var(--uxdsl__palette__info-main);\n  border: 1px solid var(--uxdsl__palette__info-main);\n  box-shadow: var(--uxdsl__surface__outlined-shadow);\n}",
+      "output": ":root {\n  --uxdsl__surface__contained-shadow: var(--uxdsl__shadow__1);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__surface__contained-shadow: var(--uxdsl__shadow__3);\n  }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n}\n.notice {\n  padding: var(--uxdsl__density__2);\n  border-radius: var(--uxdsl__radius__2);\n  background: transparent;\n  color: var(--uxdsl__palette__info-main);\n  border: var(--uxdsl__surface__outlined-border);\n  border-color: var(--uxdsl__palette__info-main);\n  box-shadow: var(--uxdsl__surface__outlined-shadow);\n}",
       "tokens": [
         "--uxdsl__surface__contained-shadow"
       ],
@@ -237,7 +237,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 596
+      "bytes": 705
     },
     "buttons": {
       "id": "buttons",
@@ -245,7 +245,7 @@
       "theme": "{\n  \"buttons\": {\n    \"checkout\": {\n      \"surface\": \"contained\",\n      \"base\": {\n        \"padding\": \"density(3)\"\n      },\n      \"states\": {\n        \"hover\": {\n          \"bg\": \"tone(dark)\"\n        }\n      }\n    }\n  }\n}",
       "sourcePath": "example.uxdsl",
       "source": ".checkout { @ds-button(checkout); }",
-      "output": ":root {\n  --uxdsl__button__checkout-base-padding: var(--uxdsl__density__3);\n  --uxdsl__button__checkout-hover-bg: var(--uxdsl__button__tone-dark, var(--uxdsl__palette__primary-dark));\n}\n.checkout {\n  padding: var(--uxdsl__button__checkout-base-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n}\n.checkout:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__checkout-hover-bg);\n  color: var(--uxdsl__button__checkout-hover-color);\n}\n.checkout:focus-visible {\n  outline: var(--uxdsl__button__checkout-focusvisible-outline);\n  outline-offset: var(--uxdsl__button__checkout-focusvisible-outline-offset);\n}\n.checkout.is-selected, .checkout[aria-pressed=\"true\"], .checkout[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__checkout-selected-bg);\n  color: var(--uxdsl__button__checkout-selected-color);\n}\n.checkout:disabled, .checkout[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__checkout-disabled-opacity);\n  cursor: var(--uxdsl__button__checkout-disabled-cursor);\n}",
+      "output": ":root {\n  --uxdsl__button__checkout-base-padding: var(--uxdsl__density__3);\n  --uxdsl__button__checkout-hover-bg: var(--uxdsl__button__tone-dark, var(--uxdsl__palette__primary-dark));\n}\n.checkout {\n  padding: var(--uxdsl__button__checkout-base-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n}\n.checkout:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__checkout-hover-bg);\n  color: var(--uxdsl__button__checkout-hover-color);\n}\n.checkout:focus-visible {\n  outline: var(--uxdsl__button__checkout-focusvisible-outline);\n  outline-offset: var(--uxdsl__button__checkout-focusvisible-outline-offset);\n}\n.checkout.is-selected, .checkout[aria-pressed=\"true\"], .checkout[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__checkout-selected-bg);\n  color: var(--uxdsl__button__checkout-selected-color);\n}\n.checkout:disabled, .checkout[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__checkout-disabled-opacity);\n  cursor: var(--uxdsl__button__checkout-disabled-cursor);\n}",
       "tokens": [
         "--uxdsl__button__checkout-base-padding",
         "--uxdsl__button__checkout-hover-bg"
@@ -257,7 +257,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 1029
+      "bytes": 1090
     },
     "inputs": {
       "id": "inputs",
@@ -265,7 +265,7 @@
       "theme": "{\n  \"inputs\": {\n    \"search\": {\n      \"surface\": \"outlined\",\n      \"base\": {\n        \"placeholder\": \"palette(neutral.dark)\"\n      },\n      \"states\": {\n        \"invalid\": {\n          \"border\": \"2px solid palette(error.main)\"\n        }\n      }\n    }\n  }\n}",
       "sourcePath": "example.uxdsl",
       "source": ".search { @ds-input(search); }",
-      "output": ":root {\n  --uxdsl__input__search-base-placeholder: var(--uxdsl__palette__neutral-dark);\n  --uxdsl__input__search-invalid-border: 2px solid var(--uxdsl__palette__error-main);\n}\n.search {\n  box-sizing: border-box;\n  font: inherit;\n  width: 100%;\n  padding: var(--uxdsl__surface__outlined-padding);\n  border-radius: var(--uxdsl__surface__outlined-radius);\n  background: var(--uxdsl__surface__outlined-bg);\n  color: var(--uxdsl__surface__outlined-color);\n  border: var(--uxdsl__surface__outlined-border);\n  box-shadow: var(--uxdsl__surface__outlined-shadow);\n  caret-color: var(--uxdsl__input__search-base-caret);\n}\n.search::placeholder {\n  color: var(--uxdsl__input__search-base-placeholder);\n}\n.search:focus {\n  border: var(--uxdsl__input__search-focus-border);\n  box-shadow: var(--uxdsl__input__search-focus-shadow);\n}\n.search:invalid, .search[aria-invalid=\"true\"] {\n  border: var(--uxdsl__input__search-invalid-border);\n}\n.search:disabled, .search[aria-disabled=\"true\"] {\n  color: var(--uxdsl__input__search-disabled-color);\n  opacity: var(--uxdsl__input__search-disabled-opacity);\n  cursor: var(--uxdsl__input__search-disabled-cursor);\n}",
+      "output": ":root {\n  --uxdsl__input__search-base-placeholder: var(--uxdsl__palette__neutral-dark);\n  --uxdsl__input__search-invalid-border: 2px solid var(--uxdsl__palette__error-main);\n}\n.search {\n  box-sizing: border-box;\n  font: inherit;\n  width: 100%;\n  padding: var(--uxdsl__surface__outlined-padding);\n  border-radius: var(--uxdsl__surface__outlined-radius);\n  background: var(--uxdsl__surface__outlined-bg);\n  color: var(--uxdsl__surface__outlined-color);\n  border: var(--uxdsl__surface__outlined-border);\n  border-color: var(--uxdsl__surface__outlined-border-color);\n  box-shadow: var(--uxdsl__surface__outlined-shadow);\n  caret-color: var(--uxdsl__input__search-base-caret);\n}\n.search::placeholder {\n  color: var(--uxdsl__input__search-base-placeholder);\n}\n.search:focus {\n  border-color: var(--uxdsl__input__search-focus-border-color);\n  box-shadow: var(--uxdsl__input__search-focus-shadow);\n}\n.search:invalid, .search[aria-invalid=\"true\"] {\n  border: var(--uxdsl__input__search-invalid-border);\n  border-color: var(--uxdsl__input__search-invalid-border-color);\n}\n.search:disabled, .search[aria-disabled=\"true\"] {\n  color: var(--uxdsl__input__search-disabled-color);\n  opacity: var(--uxdsl__input__search-disabled-opacity);\n  cursor: var(--uxdsl__input__search-disabled-cursor);\n}",
       "tokens": [
         "--uxdsl__input__search-base-placeholder",
         "--uxdsl__input__search-invalid-border"
@@ -277,7 +277,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 928
+      "bytes": 1064
     }
   }
 }

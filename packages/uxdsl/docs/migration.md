@@ -354,6 +354,72 @@ parentheses there, `@media --lg`, now fails as `UXD_BREAKPOINT_CONTEXT`.
    `@media (--md) { .card { @ds-surface(…); } }`. A filter on the code is
    unaffected; one on the old text should match the code instead.
 
+## beta.9 — a role's edge: `border` and `border-color`
+
+In a Surface, Button or Input role, `border` names a Border token (the
+edge's width and style, per breakpoint) and the new field `border-color`
+paints it; on an Input, `underline` and `underline-color` are the same pair
+for the bottom edge. The base roles are written that way (`border(1)` plus
+the color each had), so with the base theme nothing looks different. A
+project that never set a role's `border`, read one of the variables below or
+changed `borders.0`/`borders.1` has nothing to do.
+
+1. **A role's `border` written with its color: move the color to
+   `border-color`.** The directive emits `border` and then `border-color`,
+   so the role's `border-color` — the base role's when the theme gives none —
+   colors the edge. A theme that wrote
+   `"surfaces": { "contained": { "border": "2px solid palette(primary.dark)" } }`
+   gets a 2px edge in the base role's `palette(surface.dark)`. Write the two
+   fields:
+
+   ```json
+   {
+     "borders": { "2": "xs(2px solid color(gray.300))" },
+     "surfaces": {
+       "contained": { "border": "border(2)", "border-color": "palette(primary.dark)" }
+     }
+   }
+   ```
+
+   ```css
+   .card { @ds-surface(contained); }
+   ```
+
+   The same applies to a custom Surface role (it inherits `contained`'s
+   `border-color`), to the `outlined` Button's `hover` and `selected`
+   states, to the `contained` and `outlined` Inputs' `focus` and `invalid`
+   states, and to `underline` on the `underline` Input, whose color is
+   `underline-color`. A state the base role gives no `border-color`, such as
+   a `contained` Button's `hover`, still takes a whole `border` value. A
+   `border` declaration written in a stylesheet after the directive is not
+   affected.
+2. **Variables read by hand: follow the field.** The states that set only a
+   color are named after it:
+
+   | Before | Now |
+   | --- | --- |
+   | `--uxdsl__button__outlined-hover-border`, `…-selected-border` | `--uxdsl__button__outlined-hover-border-color`, `…-selected-border-color` |
+   | `--uxdsl__input__contained-focus-border`, `…-invalid-border` (and `outlined`'s) | `--uxdsl__input__contained-focus-border-color`, `…-invalid-border-color` |
+   | `--uxdsl__input__underline-focus-underline`, `…-invalid-underline` | `--uxdsl__input__underline-focus-underline-color`, `…-invalid-underline-color` |
+
+   `--uxdsl__surface__contained-border` and `--uxdsl__surface__outlined-border`
+   keep their names and now hold `var(--uxdsl__border__1)`; the color is in
+   `--uxdsl__surface__contained-border-color` and
+   `--uxdsl__surface__outlined-border-color`.
+3. **`borders.0` and `borders.1` now reach the roles.** A theme that changed
+   `borders.1` (2px from `md`, say) sees the `contained` and `outlined`
+   Surfaces, the Buttons and Inputs built on them and the `underline`
+   Input's bottom edge follow it; `flat` and the `underline` Input's other
+   three sides follow `borders.0`. To keep a role at 1px, give it a token of
+   its own (`"border": "border(hairline)"`, defined in `borders`).
+4. **Surface roles `x` and `x-border` cannot coexist**: both would produce
+   `--uxdsl__surface__x-border-color`, so the theme fails as
+   `UXD_SURFACE_NAME_COLLISION`. Rename one.
+5. **At run time**, `applyTheme` changes a `border-color` a role already
+   has, and `borders`, live; a `border-color` given to a role or state that
+   has none (`flat`, a `contained` Button's `hover`) adds a declaration, so
+   it is `UXD_THEME_STRUCTURE`: put it in the theme file and rebuild.
+
 ## Antes de actualizar (cualquier versión)
 
 Un cambio de versión puede cambiar defaults en familias que tu tema **nunca
@@ -615,7 +681,7 @@ pasa por `src/naming.ts`), no un cambio de sintaxis del DSL — `palette()`,
 | Shadow | `--shadow-2` | `--uxdsl__shadow__2` |
 | Surface | `--surface-flat-padding` | `--uxdsl__surface__flat-padding` |
 | Button | `--button-contained-hover-bg` | `--uxdsl__button__contained-hover-bg` |
-| Input | `--input-outlined-focus-border` | `--uxdsl__input__outlined-focus-border` |
+| Input | `--input-outlined-focus-border` | `--uxdsl__input__outlined-focus-border` (desde beta.9, `--uxdsl__input__outlined-focus-border-color`: ver "beta.9 — a role's edge") |
 | Typography | `--h1-size` | `--uxdsl__typography__h1-font-size` (fase 3 de estabilidad: el sufijo es el nombre de la propiedad CSS; en beta.1 era `-size`) |
 | Font family | `--font-ui` | `--uxdsl__font__ui` |
 | Palette | `--ds__palette__primary-main` | `--uxdsl__palette__primary-main` |

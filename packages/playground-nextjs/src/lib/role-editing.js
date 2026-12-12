@@ -17,7 +17,9 @@ const FIELD_KIND = {
   caret: 'color',
   placeholder: 'color',
   border: 'border',
+  'border-color': 'color',
   underline: 'border',
+  'underline-color': 'color',
   shadow: 'shadow',
   outline: 'outline',
   'outline-offset': 'offset',
@@ -44,11 +46,9 @@ function suggestions(theme, field, { controls = false } = {}) {
     case 'color':
       return [...tones, { label: 'Palette', values: ['transparent', ...palette] }];
     case 'border':
-      return [
-        { label: 'Border', values: keys('borders').map((k) => `border(${k})`) },
-        ...(controls ? [{ label: 'Follows the tone', values: ['1px solid tone(main)', '1px solid tone(dark)', '2px solid tone(main)'] }] : []),
-        { label: 'A role’s color', values: ['1px solid palette(neutral.main)', '1px solid palette(surface.dark)', '1px solid palette(primary.main)', 'none'] },
-      ];
+      // An edge is a Border token: its width and style come from the Border system, and the
+      // field next to it (border-color, underline-color) paints it.
+      return [{ label: 'Border', values: keys('borders').map((k) => `border(${k})`) }];
     case 'shadow':
       return [{ label: 'Shadow', values: ['none', ...keys('shadows').map((k) => `shadow(${k})`)] }];
     case 'outline':

@@ -207,6 +207,61 @@ function extractBorderColorToken(shorthand: string): string {
   return trimmed; // best-effort fallback; resolveExpression will report it unresolved if it truly isn't a color.
 }
 
+/** An edge as the cascade leaves it: the shorthand that draws it and, when a
+ * color longhand follows that shorthand, the color it is painted in. */
+interface Edge { shorthand: string; color?: string }
+/** `all` is the border on every side; `bottom` an Input's underline. */
+interface Edges { all?: Edge; bottom?: Edge }
+
+/** Applies one rule's declarations, in the order they are emitted, to the
+ * edges the rules before it left — what a browser does with `border`,
+ * `border-color`, `border-bottom` and `border-bottom-color`: a shorthand
+ * replaces the edge and resets its color, a color longhand recolors the edge
+ * that is there, and `border` takes the bottom edge back from an underline. */
+function cascadeEdges(edges: Edges, declarations: Record<string, string>): Edges {
+  let { all, bottom } = edges;
+  for (const property of Object.keys(declarations)) {
+    const value = declarations[property];
+    if (property === 'border') {
+      all = { shorthand: value };
+      bottom = undefined;
+    } else if (property === 'border-color') {
+      if (all) all = { shorthand: all.shorthand, color: value };
+      if (bottom) bottom = { shorthand: bottom.shorthand, color: value };
+    } else if (property === 'border-bottom') {
+      bottom = { shorthand: value };
+    } else if (property === 'border-bottom-color') {
+      if (bottom) bottom = { shorthand: bottom.shorthand, color: value };
+      else if (all) bottom = { shorthand: all.shorthand, color: value };
+    }
+  }
+  return { all, bottom };
+}
+
+/** The text a `var()` chain ends in (`var(--uxdsl__surface__flat-border)` →
+ * `var(--uxdsl__border__0)` → `none`), or the expression itself. */
+function chaseVar(expr: string, varMap: Record<string, string>): string {
+  let value = expr.trim();
+  for (let depth = 0; depth < MAX_VAR_CHASE; depth++) {
+    const match = value.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]*))?\)$/);
+    if (!match) return value;
+    if (Object.prototype.hasOwnProperty.call(varMap, match[1])) value = varMap[match[1]].trim();
+    else if (match[2] !== undefined) value = match[2].trim();
+    else return value;
+  }
+  return value;
+}
+
+/** The expression an edge's color is read from: the color longhand that
+ * follows its shorthand, else the shorthand itself. A shorthand whose style
+ * is `none` draws nothing, whatever a longhand says: it stays the answer,
+ * and resolves as transparent. */
+function edgeColorExpression(edge: Edge | undefined, varMap: Record<string, string>): string | undefined {
+  if (!edge) return undefined;
+  if (edge.color === undefined) return edge.shorthand;
+  return /(^|\s)(none|hidden)(\s|$)/i.test(chaseVar(edge.shorthand, varMap)) ? 'none' : edge.color;
+}
+
 function resolveVarCall(expr: string, varMap: Record<string, string>, depth: number): ResolvedColor {
   const match = expr.trim().match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]*))?\)$/);
   if (!match) return { ok: false, reason: `not a var() call: ${expr}` };
@@ -669,7 +724,7 @@ export function checkThemeContrast(
           const decl = surfaceDeclarations(theme, role, tone || '');
           const bg = effectiveBackground(decl.background, surfaceMap);
           record({ family: 'surface', component: role, tone, state: 'base', pair: 'text', fgExpr: decl.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: surfaceMap });
-          record({ family: 'surface', component: role, tone, state: 'base', pair: 'border', fgExpr: decl.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: surfaceMap });
+          record({ family: 'surface', component: role, tone, state: 'base', pair: 'border', fgExpr: edgeColorExpression(cascadeEdges({}, decl).all, surfaceMap), bg: onAmbient, backgroundLabel: 'ambient', varMap: surfaceMap });
         }
       }
 
@@ -679,11 +734,13 @@ export function checkThemeContrast(
           const { base, states } = buttonDeclarations(theme, role, tone || '');
           const byState: Record<string, Record<string, string>> = { base, ...states };
           let running: Record<string, string> = {};
+          let edges: Edges = {};
           for (const [state, fields] of Object.entries(byState)) {
             running = { ...running, ...fields }; // CSS cascade: a state only overrides what it sets.
+            edges = cascadeEdges(edges, fields);
             const bg = effectiveBackground(running.background, buttonMap);
             record({ family: 'button', component: role, tone, state, pair: 'text', fgExpr: running.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: buttonMap, exempt: state === 'disabled' });
-            record({ family: 'button', component: role, tone, state, pair: 'border', fgExpr: running.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: buttonMap, exempt: state === 'disabled' });
+            record({ family: 'button', component: role, tone, state, pair: 'border', fgExpr: edgeColorExpression(edges.all, buttonMap), bg: onAmbient, backgroundLabel: 'ambient', varMap: buttonMap, exempt: state === 'disabled' });
           }
         }
       }
@@ -694,15 +751,18 @@ export function checkThemeContrast(
           const { base, states } = inputDeclarations(theme, role, tone || '');
           const byState: Record<string, Record<string, string>> = { base, ...states };
           let running: Record<string, string> = {};
+          let edges: Edges = {};
           for (const [state, fields] of Object.entries(byState)) {
             running = { ...running, ...fields };
+            edges = cascadeEdges(edges, fields);
             const bg = effectiveBackground(running.background, inputMap);
             const exempt = state === 'disabled';
             record({ family: 'input', component: role, tone, state, pair: 'text', fgExpr: running.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: inputMap, exempt });
             record({ family: 'input', component: role, tone, state, pair: 'placeholder', fgExpr: running.placeholder, bg, backgroundLabel: 'own-bg-or-ambient', varMap: inputMap, exempt });
-            record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: running.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
-            if (running.underline) {
-              record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: running.underline, bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
+            record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: edgeColorExpression(edges.all, inputMap), bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
+            // The underline is the bottom edge, declared as `border-bottom`.
+            if (edges.bottom) {
+              record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: edgeColorExpression(edges.bottom, inputMap), bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
             }
           }
         }

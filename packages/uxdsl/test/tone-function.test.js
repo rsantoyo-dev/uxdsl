@@ -22,7 +22,10 @@ const base = require('../src/theme/base.json');
 const compile = (source, theme = {}, options = {}) => postcss([plugin({ theme, discoverTheme: false, ...options })]).process(source, { from: undefined }).css;
 
 /** theme/base.json's buttons/inputs/palette exactly as they were spelled before
- * this phase: the hand-written fallback chains and the compiled palette names. */
+ * this phase: the hand-written fallback chains and the compiled palette names.
+ * The edge colors are written in the fields that hold them since the roles' borders
+ * became Border tokens (`border-color`, `underline-color`); the spelling under test,
+ * the fallback chain, is the same. */
 const chain = (family, variant) => `var(--uxdsl__${family}__tone-${variant}, var(--uxdsl__palette__primary-${variant}))`;
 const LEGACY_FORM = {
   palette: {
@@ -33,13 +36,13 @@ const LEGACY_FORM = {
   },
   buttons: {
     contained: { states: { hover: { bg: chain('button', 'dark'), color: chain('button', 'contrast') }, selected: { bg: chain('button', 'dark'), color: chain('button', 'contrast') } } },
-    outlined: { states: { hover: { color: chain('button', 'dark'), border: `1px solid ${chain('button', 'dark')}` }, selected: { bg: chain('button', 'main'), color: chain('button', 'contrast'), border: `1px solid ${chain('button', 'main')}` } } },
+    outlined: { states: { hover: { color: chain('button', 'dark'), 'border-color': chain('button', 'dark') }, selected: { bg: chain('button', 'main'), color: chain('button', 'contrast'), 'border-color': chain('button', 'main') } } },
     flat: { states: { hover: { color: chain('button', 'dark') }, selected: { color: chain('button', 'dark') } } },
   },
   inputs: {
-    contained: { base: { caret: chain('input', 'main') }, states: { focus: { border: `1px solid ${chain('input', 'main')}` } } },
-    outlined: { base: { caret: chain('input', 'main') }, states: { focus: { border: `1px solid ${chain('input', 'main')}` } } },
-    underline: { base: { caret: chain('input', 'main') }, states: { focus: { underline: `1px solid ${chain('input', 'main')}` } } },
+    contained: { base: { caret: chain('input', 'main') }, states: { focus: { 'border-color': chain('input', 'main') } } },
+    outlined: { base: { caret: chain('input', 'main') }, states: { focus: { 'border-color': chain('input', 'main') } } },
+    underline: { base: { caret: chain('input', 'main') }, states: { focus: { 'underline-color': chain('input', 'main') } } },
   },
 };
 
@@ -149,7 +152,10 @@ test('T8: the default output loses every identical tone copy and nothing else', 
   // the zero keys `spacing.0`/`borders.0` (+17 untoned; the 33 per-tone
   // `focusvisible` outlines count as tone variants): 745 + 66 untoned.
   // Stability phase 3 then removed the flat `typography` family (`--font-code`, -1).
-  assert.equal(declarations.length, 811 - 341 - 1 + toneDeclarations.length);
+  // The roles' borders then became Border tokens with the color in its own field:
+  // `border-color` on the contained and outlined Surfaces and `underline-color` on the
+  // underline Input (+3 untoned; every other edge color moved field, one for one).
+  assert.equal(declarations.length, 814 - 341 - 1 + toneDeclarations.length);
   assert.ok(toneDeclarations.length > 0 && toneDeclarations.length < 341, `expected fewer than 341 tone variants, got ${toneDeclarations.length}`);
   // Every remaining variant differs from its untoned sibling.
   const map = Object.fromEntries([...css.matchAll(/(--uxdsl__(?:button|input)__[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
@@ -173,9 +179,13 @@ test('T8: the contrast gate resolves through the fallback, so its verdict on the
   // tones drawn on the page (51 Button pairs among them, 13 of those the
   // hover colors re-measured under the `focusvisible` state the phase added);
   // the phase's value fixes removed every other failure (124 before them).
+  // 116 since the underline Input's bottom edge is measured (it was not read
+  // at all while the role's `border` was `none`): its focus color in the three
+  // canvas-identity tones, 2 pairs in light mode and 3 in dark, the same class.
   const report = checkThemeContrast(resolveTheme());
   assert.equal(report.failures.filter((f) => f.family === 'button').length, 51);
-  assert.equal(report.failures.length, 111);
+  assert.equal(report.failures.length, 116);
+  assert.equal(report.failures.filter((f) => f.family === 'input' && f.component === 'underline' && f.pair === 'border').length, 5);
   assert.ok(report.failures.every((f) => ['surface', 'light', 'dark'].includes(f.tone)));
   assert.deepEqual(report.failures.filter((f) => /unresolved/.test(f.reason || '')), []);
 });
