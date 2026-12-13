@@ -56,7 +56,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
 | `border` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
-| `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/AppHeader.uxdsl`, `src/components/BreakpointEditor.uxdsl` |
+| `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `density` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `radius` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
@@ -89,7 +89,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `borders` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `breakpoints` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 | `buttons` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
-| `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/AppHeader.uxdsl`, `src/components/BreakpointEditor.uxdsl` |
+| `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `fonts` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 | `inputs` | live | live | `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorsEditor.uxdsl` |

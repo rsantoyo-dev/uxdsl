@@ -17,6 +17,14 @@ $hf-families: primary, secondary, success, info, warning, error;
   padding: density(5) xs(space(4)) md(space(6));
 }
 
+/* What the page puts between the brand line and the banners ("Name a theme", the ready-made
+   themes): one under the other. */
+.hf__play {
+  display: flex;
+  flex-direction: column;
+  gap: density(1);
+}
+
 /* The brand line and the ways in, the same for every banner. */
 .hf__head {
   display: flex;

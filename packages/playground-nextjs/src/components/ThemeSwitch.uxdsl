@@ -1,0 +1,116 @@
+/* The site's theme control (ThemeSwitch.tsx): Default or the visitor's own theme, and the steps
+   of the own one. It carries no layout of the place that holds it, so it can be moved. Every
+   value is a UXDSL token, role or directive; the literals left are layout (flex). */
+
+.thsw {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(1) density(2);
+}
+
+/* Default | Own: one pill holding the two. */
+.thsw__pair {
+  @ds-surface(outlined radius(pill));
+
+  display: inline-flex;
+  align-items: center;
+  gap: density(0);
+  padding: density(0);
+  border-color: palette(divider.main);
+}
+
+/* The theme on the page is the filled one. */
+.thsw__on {
+  @ds-button(contained primary 1 radius(pill));
+}
+
+.thsw__off {
+  @ds-button(flat primary 1 radius(pill));
+}
+
+.thsw__on,
+.thsw__off {
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  padding: density(1) density(3);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Back, where the own theme is, Forward. */
+.thsw__steps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(0);
+}
+
+.thsw__step {
+  @ds-button(flat primary 1 radius(pill));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: density(1);
+}
+
+.thsw__count {
+  @ds-typo(caption);
+
+  padding: density(0) density(1);
+  color: palette(text.secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A step kept, by its number. */
+.thsw__version {
+  @ds-button(flat primary 1 radius(pill));
+}
+
+.thsw__version-on {
+  @ds-button(outlined primary 1 radius(pill));
+}
+
+.thsw__version,
+.thsw__version-on {
+  @ds-typo(caption);
+
+  padding: density(1) density(2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.thsw__forget {
+  @ds-button(flat 1 radius(pill));
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  gap: density(1);
+  padding: density(1) density(2);
+}
+
+.thsw__note {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+}
+
+/* In the page's toolbar: the same control, closer. */
+.thsw--mini {
+  gap: density(0) density(1);
+
+  .thsw__on,
+  .thsw__off {
+    padding: density(0) density(2);
+  }
+
+  .thsw__step {
+    padding: density(0);
+  }
+}

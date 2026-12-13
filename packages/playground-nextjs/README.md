@@ -12,7 +12,7 @@ and `npm run build` first build those packages (`local-deps`).
 npm test                 # everything below
 npm run test:themes      # the four named themes inherit and generate standalone CSS
 npm run test:scheduler   # theme-edit batching (src/lib/theme-scheduler.js)
-npm run test:components  # ThemeContext.tsx, rendered for real in jsdom
+npm run test:components  # the own theme's steps (src/lib/theme-history.js) and ThemeContext.tsx, rendered for real in jsdom
 npm run test:audit       # scripts/audit-themes.mjs
 ```
 

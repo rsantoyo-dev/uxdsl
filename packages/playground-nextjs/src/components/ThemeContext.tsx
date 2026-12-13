@@ -5,10 +5,11 @@ import { applyTheme } from 'uxdsl/runtime'
 import { deepMergeTheme, validateTheme } from 'uxdsl/theme'
 import { createThemeScheduler } from '../lib/theme-scheduler'
 import { themeDiff, themeFamilies } from '../lib/theme-download'
-import { emptyStore, isGenericName, latestTheme, loadStore, nextId, nextName, persistStore, removeTheme, saveTheme, setActive } from '../lib/saved-themes'
+import { LIMIT, OWN_NAME, canBack, canForward, currentStep, emptyStore, goTo, isGenericName, loadStore, persistStore, recordStep, removeStep, setOn } from '../lib/theme-history'
+import { readyTheme } from '../lib/ready-themes'
 import { baseTheme, themes } from '../../themes'
 
-const { default: defaultTheme, green: greenTheme, purple: purpleTheme, slate: slateTheme } = themes
+const { default: defaultTheme } = themes
 
 // The id `ThemeScript` renders server-side. `applyTheme` *adopts* an existing
 // `<style>` with this id rather than creating a second one, which is what keeps
@@ -22,41 +23,62 @@ const THEME_STYLE_ID = 'uxdsl-ssr-theme'
 // style the rest of the app owns is left alone.
 const RETIRED_ELEMENT_IDS = ['uxdsl-google-fonts', 'uxdsl-typography-theme', 'uxdsl-typo-overrides']
 
-export type ThemeName = 'default' | 'green' | 'purple' | 'slate' | 'custom'
-export type NamedTheme = Exclude<ThemeName, 'custom'>
+// What the hero's image search is asked for while Default is on the page.
+const DEFAULT_BACKGROUND = 'abstract purple curves'
 
-/** A theme the visitor made, kept in this browser (src/lib/saved-themes.js). */
-export interface SavedTheme {
-  id: string
-  name: string
-  /** The named theme its first edit was made on. */
-  origin: NamedTheme
-  updatedAt: number
+// Changes to the own theme closer together than this, in milliseconds, are one step of it:
+// a dragged picker or slider is one movement, not one per frame.
+const MERGE_WINDOW = 400
+
+/** The site has two themes: the library's default, and the visitor's own. */
+export type ThemeName = 'default' | 'custom'
+/** The themes of the site's configuration (themes.js): what an own theme can be started from. */
+export type NamedTheme = 'default' | 'green' | 'purple' | 'slate'
+
+/** One state the own theme went through, as this browser keeps it (src/lib/theme-history.js). */
+type Step = { override: Record<string, unknown>; name: string; origin: NamedTheme; at: number; backgroundImage?: string }
+type OwnStore = { version: number; on: boolean; index: number; steps: Step[] }
+
+/** The steps of the own theme, oldest first, and where Back and Forward can go. */
+export interface ThemeHistory {
+  /** The step on the page (or the one the own theme was left on); -1 when there is none. */
+  index: number
+  length: number
+  /** How many steps are kept: the oldest makes room. */
+  limit: number
+  canBack: boolean
+  canForward: boolean
+  steps: { name: string; origin: NamedTheme; at: number }[]
 }
-
-type SavedRecord = SavedTheme & { override: Record<string, unknown>; backgroundImage?: string }
-type SavedStore = { version: number; active: string | null; themes: SavedRecord[] }
 
 interface ThemeContextType {
   isDark: boolean
+  /** `custom` while the visitor's own theme is on the page. */
   currentTheme: ThemeName
+  /** The own theme's name while it is on the page. */
   customThemeName: string | null
-  /** The named theme the theme on the page started from: itself, or a saved theme's origin. */
+  /** The configured theme the own theme on the page was started from. */
   customThemeOrigin: NamedTheme
-  /** Every theme made by editing, saved as it was edited. */
-  savedThemes: SavedTheme[]
-  /** The saved theme on the page, or null while a named theme is. */
-  savedThemeId: string | null
-  /** Puts a saved theme back on the page; false when it could not be applied (it is then removed). */
-  openSavedTheme: (id: string) => boolean
-  /** Forgets a saved theme; when it is on the page, the page goes back to the theme it started from. */
-  removeSavedTheme: (id: string) => void
+  /** True once a change was made in this browser: there is an own theme to return to. */
+  hasOwnTheme: boolean
+  history: ThemeHistory
+  /** Counts the moves between themes and steps (not the edits): what a status line resets on. */
+  moved: number
   backgroundImage: string | null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   activeThemeData: any
+  /** Default, or the own theme at the step it was left on. */
   switchTheme: (theme: ThemeName) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setCustomTheme: (name: string, themeData: any, options?: { replace?: boolean }) => void
+  setCustomTheme: (name: string, themeData: any, options?: { replace?: boolean; origin?: NamedTheme; backgroundImage?: string }) => void
+  /** Puts a ready-made theme of the site's configuration on the page, as a step of the own theme. */
+  applyReadyTheme: (name: NamedTheme) => void
+  /** Back (-1) or Forward (1) through the own theme's steps; false when there is nowhere to go. */
+  stepOwnTheme: (delta: -1 | 1) => boolean
+  /** The own theme at step `index`; false when it could not be applied (the step is then dropped). */
+  goToOwnStep: (index: number) => boolean
+  /** Forgets the own theme and every step of it; the page is on Default. */
+  clearOwnTheme: () => void
   toggleDarkMode: () => void
 }
 
@@ -75,42 +97,43 @@ function browserStorage(): Storage | null {
   }
 }
 
-/** A saved theme as the page applies it: its override over the base, as when it was edited. */
-function savedThemeData(record: SavedRecord) {
-  const theme = deepMergeTheme(baseTheme, record.override)
-  return record.backgroundImage ? { ...theme, backgroundImage: record.backgroundImage } : theme
+/** A step as the page applies it: its override over the base, as when it was made. */
+function themeOfStep(step: Step) {
+  return deepMergeTheme(baseTheme, step.override)
 }
 
 export function ThemeContextProvider({ children }: { children: React.ReactNode }) {
   const [isDark, setIsDark] = useState(false)
-  const [currentTheme, setCurrentTheme] = useState<ThemeName>('default')
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [customThemeData, setCustomThemeData] = useState<any>(null)
-  const [customThemeName, setCustomThemeName] = useState<string | null>(null)
-  // The saved themes. The ref is what an edit reads and writes at once; the state is what renders.
-  const storeRef = useRef<SavedStore>(emptyStore())
-  const [savedThemes, setSavedThemes] = useState<SavedTheme[]>([])
-  const [savedThemeId, setSavedThemeId] = useState<string | null>(null)
-  // The saved theme last on the page: where the header's button returns to.
-  const lastSavedRef = useRef<string | null>(null)
-  const commitStore = (next: SavedStore) => {
+  // The own theme: its steps, which one is current, and whether it is on the page. The ref is
+  // what an edit reads and writes at once; the state is what renders. Everything the page
+  // says about its theme is read from it, so the two cannot disagree.
+  const storeRef = useRef<OwnStore>(emptyStore() as OwnStore)
+  const [store, setStore] = useState<OwnStore>(storeRef.current)
+  const [moved, setMoved] = useState(0)
+  const commitStore = (next: OwnStore) => {
     if (next === storeRef.current) return
     storeRef.current = next
-    setSavedThemes(next.themes)
+    setStore(next)
     const storage = browserStorage()
     if (storage) persistStore(storage, next)
   }
-  const [backgroundImage, setBackgroundImage] = useState<string | null>('abstract purple curves')
 
-  const activeThemeData = React.useMemo(() => {
-    switch (currentTheme) {
-      case 'purple': return purpleTheme;
-      case 'green': return greenTheme;
-      case 'slate': return slateTheme;
-      case 'custom': return customThemeData || defaultTheme;
-      case 'default': default: return defaultTheme;
-    }
-  }, [currentTheme, customThemeData]);
+  const step = store.on ? (currentStep(store) as Step | null) : null
+  const currentTheme: ThemeName = step ? 'custom' : 'default'
+  const customThemeName = step ? step.name : null
+  const customThemeOrigin: NamedTheme = step ? step.origin : 'default'
+  const backgroundImage = step?.backgroundImage ?? DEFAULT_BACKGROUND
+
+  const activeThemeData = React.useMemo(() => (step ? themeOfStep(step) : defaultTheme), [step])
+
+  const history = React.useMemo<ThemeHistory>(() => ({
+    index: store.steps.length > 0 ? store.index : -1,
+    length: store.steps.length,
+    limit: LIMIT,
+    canBack: canBack(store),
+    canForward: canForward(store),
+    steps: store.steps.map(({ name, origin, at }) => ({ name, origin, at })),
+  }), [store])
 
   /**
    * Applies a theme through the runtime and reports the outcome.
@@ -153,7 +176,7 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
       onResult: (result: { ok: boolean }) => { lastApplyRef.current = result },
     })
   }
-  const pendingCustomRef = useRef<{ id: string; name: string; origin: NamedTheme; theme: unknown } | null>(null)
+  const pendingCustomRef = useRef<{ name: string; origin: NamedTheme; backgroundImage?: string; theme: unknown } | null>(null)
 
   useEffect(() => {
     const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark' ||
@@ -167,126 +190,105 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
   const scheduler = schedulerRef.current
   useEffect(() => {
     applyThemeNow(defaultTheme)
-    // Then what this browser saved: the list, and the saved theme that was on the page.
+    // Then what this browser kept: the own theme's steps, and the step that was on the page.
     const storage = browserStorage()
     if (storage) {
-      const stored = loadStore(storage) as SavedStore
-      storeRef.current = stored
-      setSavedThemes(stored.themes)
-      if (stored.active) openSavedTheme(stored.active)
+      const stored = loadStore(storage) as OwnStore
+      const resting = setOn(stored, false) as OwnStore
+      storeRef.current = resting
+      setStore(resting)
+      if (stored.on) openStep(stored.index)
     }
     return () => { scheduler?.cancel() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const openSavedTheme = (id: string) => {
-    // A queued edit from the theme being left must not land on this one.
+  const openStep = (index: number) => {
+    // A queued edit from the state being left must not land on this one.
     scheduler?.cancel()
     pendingCustomRef.current = null
-    const record = storeRef.current.themes.find((theme) => theme.id === id)
-    if (!record) return false
-    const theme = savedThemeData(record)
-    // Saved by an earlier build of the site, a theme may no longer be one it can apply.
+    const wanted = storeRef.current.steps[index]
+    if (!wanted) return false
+    const theme = themeOfStep(wanted)
+    // Kept by an earlier build of the site, a step may no longer be one it can apply.
     if (!validateTheme(themeFamilies(theme)).ok || !applyThemeNow(theme).ok) {
-      commitStore(removeTheme(storeRef.current, id))
+      commitStore(removeStep(storeRef.current, index) as OwnStore)
       return false
     }
-    setCustomThemeData(theme)
-    setCustomThemeName(record.name)
-    setSavedThemeId(id)
-    lastSavedRef.current = id
-    if (record.backgroundImage) setBackgroundImage(record.backgroundImage)
-    setCurrentTheme('custom')
-    commitStore(setActive(storeRef.current, id))
+    commitStore(goTo(storeRef.current, index) as OwnStore)
+    setMoved((count) => count + 1)
     return true
   }
 
-  const removeSavedTheme = (id: string) => {
-    const record = storeRef.current.themes.find((theme) => theme.id === id)
-    if (!record) return
-    if (savedThemeId === id) switchTheme(record.origin)
-    if (lastSavedRef.current === id) lastSavedRef.current = null
-    commitStore(removeTheme(storeRef.current, id))
+  const stepOwnTheme = (delta: -1 | 1) => {
+    const { on, index, steps } = storeRef.current
+    const to = index + delta
+    if (!on || to < 0 || to >= steps.length) return false
+    return openStep(to)
   }
 
   const switchTheme = (themeName: ThemeName) => {
     if (themeName === 'custom') {
-      // Back to the saved theme last on the page, or the one edited last.
-      const stored = storeRef.current.themes
-      const back = stored.find((theme) => theme.id === lastSavedRef.current) ?? latestTheme(stored)
-      if (back && currentTheme !== 'custom') openSavedTheme(back.id)
+      if (storeRef.current.on) return
+      // The step the own theme was left on. One this build can no longer apply is dropped,
+      // and the step that takes its place is tried.
+      while (storeRef.current.steps.length > 0 && !openStep(storeRef.current.index)) { /* dropped */ }
       return
     }
-    // A queued edit from the theme being left must not land on the new one.
+    // A queued edit from the theme being left must not land on Default.
     scheduler?.cancel()
     pendingCustomRef.current = null
 
-    let themeToApply;
-    let nextBackground: string | null = null
-    switch (themeName) {
-      case 'purple':
-        themeToApply = purpleTheme;
-        nextBackground = 'abstract purple curves';
-        break;
-      case 'green':
-        themeToApply = greenTheme;
-        nextBackground = 'nature forest texture';
-        break;
-      case 'slate':
-        themeToApply = slateTheme;
-        nextBackground = 'abstract geometric shapes';
-        break;
-      case 'default': default:
-        themeToApply = defaultTheme;
-        nextBackground = 'abstract purple curves';
-        break;
-    }
-
-    if (!themeToApply) return
     // Apply first, reflect in React only once it really landed: a rejected
     // theme must not leave the UI claiming a theme that is not on the page.
-    if (!applyThemeNow(themeToApply).ok) return
-    if (nextBackground) setBackgroundImage(nextBackground)
-    // Leaving a saved theme keeps it saved, and forgets its name here, so a later edit is
-    // not filed under it: an edit on a named theme starts a new saved theme.
-    setCustomThemeName(null)
-    setSavedThemeId(null)
-    setCurrentTheme(themeName)
-    commitStore(setActive(storeRef.current, null))
+    if (!applyThemeNow(defaultTheme).ok) return
+    // Leaving the own theme keeps every step of it: it is one click away.
+    commitStore(setOn(storeRef.current, false) as OwnStore)
+    setMoved((count) => count + 1)
+  }
+
+  const clearOwnTheme = () => {
+    scheduler?.cancel()
+    pendingCustomRef.current = null
+    if (storeRef.current.on && !applyThemeNow(defaultTheme).ok) return
+    if (storeRef.current.steps.length > 0) commitStore(emptyStore() as OwnStore)
+    setMoved((count) => count + 1)
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const setCustomTheme = (name: string, themeData: any, options?: { replace?: boolean }) => {
+  const setCustomTheme = (name: string, themeData: any, options?: { replace?: boolean; origin?: NamedTheme; backgroundImage?: string }) => {
+    // The image a theme asks the hero for is not a part of the theme the runtime applies.
+    const { backgroundImage: askedImage, ...patch } = (themeData || {}) as Record<string, unknown>
+
     // Edits layer over the active theme; replace resets overrides to the common base.
     // MIG-B7-09: an edit still waiting for its frame is part of what this one layers
     // over. `activeThemeData` only catches up when the frame commits, so two
     // independent edits inside one frame (a colour and a spacing value) were each
     // built from the same stale theme and the first one was lost.
     const base = options?.replace ? baseTheme : (pendingCustomRef.current?.theme || activeThemeData || defaultTheme)
-    const merged = deepMergeTheme(base, themeData || {})
+    const merged = deepMergeTheme(base, patch)
 
     const checked = validateTheme(merged)
     if (!checked.ok) throw new Error(checked.errors.map(issue => `${issue.path}: ${issue.message}`).join('; '))
 
-    // Which saved theme this edit belongs to. The one on the page (an edit still waiting
-    // for its frame included) when the editor passes no name of its own, or its name; a
-    // saved theme of that name otherwise; and a new one when there is neither, which is
-    // what an edit on a named theme makes.
-    const stored = storeRef.current.themes
-    const onPage = pendingCustomRef.current
-      ?? (currentTheme === 'custom' && savedThemeId ? { id: savedThemeId, name: customThemeName, origin: customThemeOrigin } : null)
+    // What the change is a step of. The own theme on the page (an edit still waiting for its
+    // frame included) when the editor passes no name of its own, or its name: the step keeps
+    // that name and the theme it was started from, however the editor rewrites it (one that
+    // passes the whole theme back with `replace` included). Under another name it is a new
+    // start: from the base when it replaces everything, from the theme on the page otherwise.
+    const here = step ? { name: step.name, origin: step.origin, backgroundImage: step.backgroundImage } : null
+    const onPage = pendingCustomRef.current ?? here
     const generic = isGenericName(name)
-    const target = generic || onPage?.name === name ? onPage : (stored.find((theme) => theme.name === name) ?? null)
-    // A saved theme keeps the theme it was started from, however an editor rewrites it
-    // (one that passes the whole theme back with `replace` included). Only a new one asks:
-    // a theme that replaces everything starts from the base, an edit from the theme on the page.
-    const origin: NamedTheme = target?.origin
-      ?? (options?.replace && !generic ? 'default' : (onPage?.origin ?? (currentTheme === 'custom' ? 'default' : currentTheme)))
+    const continues = generic || onPage?.name === name
+    const restarts = Boolean(options?.replace) && !continues
+    const image = options?.backgroundImage
+      ?? (typeof askedImage === 'string' && askedImage ? askedImage : undefined)
+      ?? (restarts ? undefined : onPage?.backgroundImage)
 
     pendingCustomRef.current = {
-      id: target?.id ?? nextId(stored),
-      name: target?.name ?? (generic ? nextName(stored) : name),
-      origin,
+      name: generic ? (onPage?.name ?? OWN_NAME) : name,
+      origin: options?.origin ?? (restarts ? 'default' : (onPage?.origin ?? 'default')),
+      backgroundImage: image,
       theme: merged,
     }
     // Queued rather than applied inline, so sixty picker events in a second
@@ -303,21 +305,14 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
       // stored the refused theme as the base every later edit layered over, so
       // one refusal made all the following edits refuse too.
       if (lastApplyRef.current && !lastApplyRef.current.ok) return
-      setCustomThemeData(pending.theme)
-      setCustomThemeName(pending.name)
-      setSavedThemeId(pending.id)
-      lastSavedRef.current = pending.id
-      if (themeData?.backgroundImage) setBackgroundImage(themeData.backgroundImage)
-      setCurrentTheme('custom')
-      // Saved the moment it is on the page, as what differs from the base theme.
-      commitStore(saveTheme(storeRef.current, {
-        id: pending.id,
+      // A step of the own theme the moment it is on the page, kept as what differs from the
+      // base theme. The own theme is then the theme on the page, at this step.
+      commitStore(recordStep(storeRef.current, {
+        override: themeDiff(themeFamilies(baseTheme), themeFamilies(pending.theme)),
         name: pending.name,
         origin: pending.origin,
-        override: themeDiff(themeFamilies(baseTheme), themeFamilies(pending.theme)),
-        backgroundImage: (pending.theme as { backgroundImage?: string }).backgroundImage,
-        now: Date.now(),
-      }) as SavedStore)
+        backgroundImage: pending.backgroundImage,
+      }, { now: Date.now(), mergeWindow: MERGE_WINDOW }) as OwnStore)
     }
     // `schedule` applies immediately when there is no frame scheduler, so the
     // commit has to follow the same rule rather than assume a frame exists.
@@ -325,9 +320,10 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
     else commit()
   }
 
-  const customThemeOrigin: NamedTheme = currentTheme === 'custom'
-    ? (savedThemes.find((theme) => theme.id === savedThemeId)?.origin ?? 'default')
-    : currentTheme
+  const applyReadyTheme = (name: NamedTheme) => {
+    const ready = readyTheme(name)
+    setCustomTheme(ready?.label ?? name, themes[name], { replace: true, origin: name, backgroundImage: ready?.backgroundImage })
+  }
 
   const toggleDarkMode = () => {
     const newIsDark = !isDark
@@ -336,7 +332,7 @@ export function ThemeContextProvider({ children }: { children: React.ReactNode }
   }
 
   return (
-    <ThemeContext.Provider value={{ isDark, currentTheme, customThemeName, customThemeOrigin, savedThemes, savedThemeId, openSavedTheme, removeSavedTheme, backgroundImage, activeThemeData, switchTheme, setCustomTheme, toggleDarkMode }}>
+    <ThemeContext.Provider value={{ isDark, currentTheme, customThemeName, customThemeOrigin, hasOwnTheme: store.steps.length > 0, history, moved, backgroundImage, activeThemeData, switchTheme, setCustomTheme, applyReadyTheme, stepOwnTheme, goToOwnStep: openStep, clearOwnTheme, toggleDarkMode }}>
       {children}
     </ThemeContext.Provider>
   )

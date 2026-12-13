@@ -106,8 +106,9 @@ function scrollToPart(id: ThemePartId) {
 
 /**
  * The Live theme handler. On top, ThemeShowcase is a dummy page that shows every change.
- * QuickLooks steps a whole family with − and +, or changes several in one click, and lists the
- * themes every edit is saved as (SavedThemes). Right under it, every part of the theme
+ * QuickLooks steps a whole family with − and +, or changes several in one click, and holds
+ * the theme control (ThemeSwitch: Default or the visitor's own theme, every change a step of
+ * it) and the ready-made themes. Right under it, every part of the theme
  * is a row that opens and closes: its header shows a drawing made of the part's own tokens, a
  * few facts read from the theme on the page and how many of its values were changed, so the
  * rows already follow a dial or a look before any is opened; open, a row holds the part's editors.

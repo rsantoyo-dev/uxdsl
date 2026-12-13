@@ -4,6 +4,7 @@ import CodeBlock from '@/components/CodeBlock'
 import ParadigmFrame from '@/components/ParadigmFrame'
 import { AIPrompt } from '@/components/AIPrompt'
 import HeroFeed from '@/components/HeroFeed'
+import ReadyThemes from '@/components/ReadyThemes'
 import ThemeHandlerInvite from '@/components/ThemeHandlerInvite'
 import { GITHUB_URL, NPM_URL } from '@/lib/docs'
 import generated from '@/generated/examples.json'
@@ -26,6 +27,7 @@ export default function Home() {
     <main className="home">
       <HeroFeed>
         <AIPrompt />
+        <ReadyThemes />
       </HeroFeed>
 
       <ThemeHandlerInvite />
