@@ -93,7 +93,9 @@ A toned `outlined` Surface keeps its `border` token and takes the tone's
 bottom edge too: the base theme reports 1032 pairs checked, 0 failing, 116
 excepted (1004/0/111 before). The 5 new excepted pairs are the `underline`
 Input's focus edge in the canvas-identity tones, the class the three shipped
-patterns already cover.
+patterns already cover. A `border-color` that names its sides apart
+(`#ffffff #000000`) is checked side by side, each color against the page,
+instead of by its last color alone.
 
 #### Breaking
 

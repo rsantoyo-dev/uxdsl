@@ -1345,7 +1345,10 @@ what PostCSS/the runtime actually emit. An unresolvable color reference
 always fails the check (never a silent pass, never treated as a 0 ratio).
 A `disabled` state is still computed and listed in `report.checked`, but
 never blocks `report.passed` on its own (`exempt: true`) — WCAG itself
-does not hold inactive controls to the normative threshold.
+does not hold inactive controls to the normative threshold. A role's
+`border-color` that names its sides apart (`#ffffff #000000`) is one
+`border` pair per distinct color, each against the page; an Input's bottom
+edge reads the bottom side.
 
 **Exceptions** (`uxdsl/theme/base.contrast-exceptions.json`) cover
 a finding that is unsupported *by the nature of the role* — never a color
