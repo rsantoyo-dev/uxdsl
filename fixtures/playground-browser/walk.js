@@ -237,7 +237,10 @@ async function checkContrast(page, report, where, themeName) {
   if (JSON.stringify(nodeSignatures) !== JSON.stringify(shown.signatures)) report.fail(where, `contrast-mismatch failing pairs for ${themeName} differ from Node's (${shown.signatures.length} vs ${nodeSignatures.length})`);
   if (JSON.stringify(nodeExcepted) !== JSON.stringify(shown.excepted)) report.fail(where, `contrast-mismatch excepted pairs for ${themeName} differ from Node's (${shown.excepted ? shown.excepted.length : 'none exposed'} vs ${nodeExcepted.length})`);
   if (shown.exceptedRows !== nodeExcepted.length) report.fail(where, `contrast-mismatch the page lists ${shown.exceptedRows} excepted pair(s) for ${themeName}, Node reports ${nodeExcepted.length}`);
-  if (shown.summary.theme !== themeName) report.fail(where, `contrast-mismatch the page says theme "${shown.summary.theme}", expected "${themeName}"`);
+  // The site has two themes, Default and the visitor's own; a configured theme is on the page as
+  // the own theme started from it (its origin).
+  const onPage = shown.summary.theme === 'custom' ? shown.summary.origin : shown.summary.theme;
+  if (onPage !== themeName) report.fail(where, `contrast-mismatch the page says theme "${onPage}", expected "${themeName}"`);
   return { themeName, ...got };
 }
 
@@ -325,14 +328,18 @@ async function walk(browser, { routes, widths, schemes, inject = null, focusWidt
       }
       process.stdout.write(`  ${scheme} ${route}\n`);
     }
-    // The contrast page against Node, for the default theme and after switching theme in the header.
+    // The contrast page against Node, for the default theme and for a ready-made theme: chosen on
+    // the home page, it is the visitor's own theme, which the next page opens from the browser's storage.
     if (routes.includes('/docs/accessibility')) {
       where = `/docs/accessibility ${scheme}`;
       await page.setViewportSize({ width: 1280, height: 900 });
       await load(page, `http://localhost:${PORT}/docs/accessibility`);
       for (const themeName of contrastThemes) {
         if (themeName !== 'default') {
-          await page.locator(`#AppHeader .theme-color-btn--${themeName}`).first().click();
+          await load(page, `http://localhost:${PORT}/`);
+          await page.locator(`[data-ready-theme="${themeName}"]`).first().click();
+          await page.waitForTimeout(300);
+          await load(page, `http://localhost:${PORT}/docs/accessibility`);
           await page.waitForTimeout(300);
         }
         const compareAs = inject === 'contrast-mismatch' ? (themeName === 'default' ? 'slate' : 'default') : themeName;

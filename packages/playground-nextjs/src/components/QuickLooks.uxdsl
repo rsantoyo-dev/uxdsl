@@ -130,3 +130,15 @@
     color: palette(error.main);
   }
 }
+
+/* Under the status line: Default or the own theme with its steps, and the ready-made themes. */
+.qlk__own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: density(1) density(4);
+  padding-block-start: density(1);
+  border-block-start: border(1);
+  border-block-start-color: palette(divider.main);
+}

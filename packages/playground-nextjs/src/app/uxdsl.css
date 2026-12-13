@@ -791,6 +791,12 @@ input[type=range]::-moz-range-thumb:hover {
 
 .app-header__container {
   padding: var(--uxdsl__space__3) var(--uxdsl__space__6);
+  gap: var(--uxdsl__space__4);
+} }
+
+@media (min-width: 1024px){
+
+.app-header__container {
   gap: var(--uxdsl__space__6);
 } }
 
@@ -850,6 +856,7 @@ input[type=range]::-moz-range-thumb:hover {
   letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
   margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
   margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  /* From the width where the links, the theme control and it fit in one row. */
   display: none;
   margin: 0;
   padding: var(--uxdsl__space__1) var(--uxdsl__space__3);
@@ -862,7 +869,7 @@ input[type=range]::-moz-range-thumb:hover {
   font-family: var(--uxdsl__font__code), monospace;
 }
 
-@media (min-width: 480px){
+@media (min-width: 1024px){
 
 .app-header__version {
   display: inline-block;
@@ -882,7 +889,7 @@ input[type=range]::-moz-range-thumb:hover {
   margin-left: auto;
 }
 
-@media (min-width: 768px){
+@media (min-width: 1024px){
 
 .app-header__links {
   gap: var(--uxdsl__space__3);
@@ -957,48 +964,6 @@ input[type=range]::-moz-range-thumb:hover {
 .app-header__themes {
   display: flex;
 } }
-
-/* Each button is filled with its theme's color, ringed by the page's divider so it shows in
-   both modes. */
-.theme-color-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: var(--uxdsl__border__2);
-  border-color: var(--uxdsl__palette__surface-main);
-  box-shadow: 0 0 0 1px var(--uxdsl__palette__divider-main);
-  background: var(--theme-color);
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.15s ease;
-}
-.theme-color-btn:hover {
-  transform: scale(1.1);
-}
-.theme-color-btn.is-active {
-  box-shadow: 0 0 0 2px var(--uxdsl__palette__surface-light), 0 0 0 4px var(--uxdsl__palette__primary-main);
-}
-.theme-color-btn:focus-visible {
-  outline: 2px solid var(--uxdsl__palette__primary-main);
-  outline-offset: 4px;
-}
-
-/* Swatches of *other* themes, which the active Palette cannot give: Color identities. */
-.theme-color-btn--default {
-  --theme-color: var(--uxdsl__color__purple-600);
-}
-
-.theme-color-btn--green {
-  --theme-color: var(--uxdsl__color__green-600);
-}
-
-.theme-color-btn--slate {
-  --theme-color: var(--uxdsl__color__slate-800);
-}
-
-.theme-color-btn--custom {
-  --theme-color: var(--uxdsl__color__pink-300);
-}
 
 .theme-toggle {
   width: 32px;
@@ -7690,6 +7655,14 @@ input[type=range]::-moz-range-thumb:hover {
   padding: var(--uxdsl__density__5) var(--uxdsl__space__6);
 } }
 
+/* What the page puts between the brand line and the banners ("Name a theme", the ready-made
+   themes): one under the other. */
+.hf__play {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__1);
+}
+
 /* The brand line and the ways in, the same for every banner. */
 .hf__head {
   display: flex;
@@ -9182,35 +9155,6 @@ input[type=range]::-moz-range-thumb:hover {
 .page-toolbar__theme-row.is-visible {
   opacity: 1;
   visibility: visible;
-}
-
-.mini-theme-btn {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__divider-main);
-  padding: 0;
-  cursor: pointer;
-}
-.mini-theme-btn.is-active {
-  box-shadow: 0 0 0 2px var(--uxdsl__palette__primary-main);
-}
-.mini-theme-btn:focus-visible {
-  outline: 2px solid var(--uxdsl__palette__primary-main);
-  outline-offset: 2px;
-}
-
-.mini-theme-btn--default {
-  background: var(--uxdsl__color__purple-600);
-}
-
-.mini-theme-btn--green {
-  background: var(--uxdsl__color__green-600);
-}
-
-.mini-theme-btn--slate {
-  background: var(--uxdsl__color__slate-800);
 }
 
 .mini-theme-toggle {
@@ -10806,6 +10750,101 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__error-main);
 }
 
+/* Under the status line: Default or the own theme with its steps, and the ready-made themes. */
+.qlk__own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uxdsl__density__1) var(--uxdsl__density__4);
+  padding-block-start: var(--uxdsl__density__1);
+  border-block-start: var(--uxdsl__border__1);
+  border-block-start-color: var(--uxdsl__palette__divider-main);
+}
+
+/* The ready-made themes (ReadyThemes.tsx): one quiet line of buttons, each with the color that
+   stands for its theme. Every value is a UXDSL token, role or directive; the literals left
+   are layout (flex). */
+.rdy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uxdsl__density__1) var(--uxdsl__density__2);
+}
+
+.rdy__title {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uxdsl__density__1);
+  color: var(--uxdsl__palette__text-primary);
+  font-weight: 600;
+}
+
+.rdy__icon {
+  flex: none;
+  color: var(--uxdsl__palette__primary-main);
+}
+
+.rdy__theme { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__primary-main); box-shadow: var(--uxdsl__surface__outlined-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uxdsl__density__1);
+  padding: var(--uxdsl__density__1) var(--uxdsl__density__3) var(--uxdsl__density__1) var(--uxdsl__density__1);
+  font-weight: 600;
+}
+
+.rdy__theme:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-tone-primary-hover-color, var(--uxdsl__button__outlined-hover-color)); border-color: var(--uxdsl__button__outlined-tone-primary-hover-border-color, var(--uxdsl__button__outlined-hover-border-color)); }
+
+.rdy__theme:focus-visible { outline: var(--uxdsl__button__outlined-tone-primary-focusvisible-outline, var(--uxdsl__button__outlined-focusvisible-outline)); outline-offset: var(--uxdsl__button__outlined-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__outlined-focusvisible-outline-offset)); }
+
+.rdy__theme.is-selected, .rdy__theme[aria-pressed="true"], .rdy__theme[aria-selected="true"] { background: var(--uxdsl__button__outlined-tone-primary-selected-bg, var(--uxdsl__button__outlined-selected-bg)); color: var(--uxdsl__button__outlined-tone-primary-selected-color, var(--uxdsl__button__outlined-selected-color)); border-color: var(--uxdsl__button__outlined-tone-primary-selected-border-color, var(--uxdsl__button__outlined-selected-border-color)); }
+
+.rdy__theme:disabled, .rdy__theme[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-tone-primary-disabled-opacity, var(--uxdsl__button__outlined-disabled-opacity)); cursor: var(--uxdsl__button__outlined-tone-primary-disabled-cursor, var(--uxdsl__button__outlined-disabled-cursor)); }
+
+/* The color of a theme that is not the one on the page, which the active Palette cannot
+   give: a Color identity, one rule per name of src/lib/ready-themes.js. */
+.rdy__swatch {
+  flex: none;
+  width: var(--uxdsl__space__5);
+  height: var(--uxdsl__space__5);
+  border: var(--uxdsl__border__1);
+  border-color: var(--uxdsl__palette__divider-main);
+  border-radius: 50%;
+}
+
+.rdy__swatch--green {
+  background: var(--uxdsl__color__green-600);
+}
+
+.rdy__swatch--slate {
+  background: var(--uxdsl__color__slate-800);
+}
+
+.rdy__note {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  color: var(--uxdsl__palette__text-secondary);
+}
+
 .live-preview-box {
   background: color-mix(in srgb, var(--uxdsl__palette__surface-dark) 5%, transparent);
   border-radius: var(--uxdsl__radius__1);
@@ -11962,103 +12001,6 @@ input[type=range]::-moz-range-thumb:hover {
   /* Negative inset expands from the center content based on density value */
   inset: calc(var(--uxdsl__density__16) * -1);
   z-index: calc(20 - 16);
-}
-
-/* The saved themes (SavedThemes.tsx): one line under the quick looks, inside their surface.
-   Every value is a UXDSL token, role or directive; the literals left are layout (flex). */
-.svt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--uxdsl__density__1) var(--uxdsl__density__2);
-  padding-block-start: var(--uxdsl__density__1);
-  border-block-start: var(--uxdsl__border__1);
-  border-block-start-color: var(--uxdsl__palette__divider-main);
-}
-
-.svt__title {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--uxdsl__density__1);
-  color: var(--uxdsl__palette__text-primary);
-  font-weight: 600;
-}
-
-.svt__icon {
-  flex: none;
-  color: var(--uxdsl__palette__primary-main);
-}
-
-/* A saved theme: its name, which opens it, and a small button that removes it, in one pill. */
-.svt__theme {
-  padding: var(--uxdsl__surface__outlined-padding);
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--uxdsl__palette__primary-main);
-  border: var(--uxdsl__surface__outlined-border);
-  border-color: var(--uxdsl__palette__primary-main);
-  box-shadow: var(--uxdsl__surface__outlined-shadow);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--uxdsl__density__0);
-  padding: var(--uxdsl__density__0);
-  /* The one on the page. */
-}
-.svt__theme.is-selected {
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 12%, transparent);
-}
-
-.svt__open { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__1) var(--uxdsl__density__1) var(--uxdsl__density__3);
-  font-weight: 600;
-}
-
-.svt__open:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-tone-primary-hover-color, var(--uxdsl__button__flat-hover-color)); }
-
-.svt__open:focus-visible { outline: var(--uxdsl__button__flat-tone-primary-focusvisible-outline, var(--uxdsl__button__flat-focusvisible-outline)); outline-offset: var(--uxdsl__button__flat-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__flat-focusvisible-outline-offset)); }
-
-.svt__open.is-selected, .svt__open[aria-pressed="true"], .svt__open[aria-selected="true"] { color: var(--uxdsl__button__flat-tone-primary-selected-color, var(--uxdsl__button__flat-selected-color)); }
-
-.svt__open:disabled, .svt__open[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-tone-primary-disabled-opacity, var(--uxdsl__button__flat-disabled-opacity)); cursor: var(--uxdsl__button__flat-tone-primary-disabled-cursor, var(--uxdsl__button__flat-disabled-cursor)); }
-
-.svt__remove { padding: var(--uxdsl__density__1); border-radius: 9999px; background: var(--uxdsl__surface__flat-bg); color: var(--uxdsl__surface__flat-color); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--uxdsl__density__1);
-}
-
-.svt__remove:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-hover-color); }
-
-.svt__remove:focus-visible { outline: var(--uxdsl__button__flat-focusvisible-outline); outline-offset: var(--uxdsl__button__flat-focusvisible-outline-offset); }
-
-.svt__remove.is-selected, .svt__remove[aria-pressed="true"], .svt__remove[aria-selected="true"] { color: var(--uxdsl__button__flat-selected-color); }
-
-.svt__remove:disabled, .svt__remove[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-disabled-opacity); cursor: var(--uxdsl__button__flat-disabled-cursor); }
-
-.svt__note {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  color: var(--uxdsl__palette__text-secondary);
 }
 
 /* The Shadows editor of the Live theme handler (/docs/theme). Every value is a UXDSL token,
@@ -14978,6 +14920,183 @@ input[type=range]::-moz-range-thumb:hover {
   margin-block-end: var(--uxdsl__typography__h5-margin-block-end);
   color: var(--uxdsl__palette__primary-main);
   font-family: var(--uxdsl__font__code), monospace;
+}
+
+/* The site's theme control (ThemeSwitch.tsx): Default or the visitor's own theme, and the steps
+   of the own one. It carries no layout of the place that holds it, so it can be moved. Every
+   value is a UXDSL token, role or directive; the literals left are layout (flex). */
+.thsw {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uxdsl__density__1) var(--uxdsl__density__2);
+}
+
+/* Default | Own: one pill holding the two. */
+.thsw__pair {
+  padding: var(--uxdsl__surface__outlined-padding);
+  border-radius: 9999px;
+  background: var(--uxdsl__surface__outlined-bg);
+  color: var(--uxdsl__surface__outlined-color);
+  border: var(--uxdsl__surface__outlined-border);
+  border-color: var(--uxdsl__surface__outlined-border-color);
+  box-shadow: var(--uxdsl__surface__outlined-shadow);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uxdsl__density__0);
+  padding: var(--uxdsl__density__0);
+  border-color: var(--uxdsl__palette__divider-main);
+}
+
+/* The theme on the page is the filled one. */
+.thsw__on { padding: var(--uxdsl__density__1); border-radius: 9999px; background: var(--uxdsl__palette__primary-main); color: var(--uxdsl__palette__primary-contrast); border: var(--uxdsl__surface__contained-border); border-color: var(--uxdsl__surface__contained-border-color); box-shadow: var(--uxdsl__surface__contained-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+}
+.thsw__on:hover:not(:where(:disabled, [aria-disabled="true"])) { background: var(--uxdsl__button__contained-tone-primary-hover-bg, var(--uxdsl__button__contained-hover-bg)); color: var(--uxdsl__button__contained-tone-primary-hover-color, var(--uxdsl__button__contained-hover-color)); }
+.thsw__on:focus-visible { outline: var(--uxdsl__button__contained-tone-primary-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline)); outline-offset: var(--uxdsl__button__contained-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset)); }
+.thsw__on.is-selected, .thsw__on[aria-pressed="true"], .thsw__on[aria-selected="true"] { background: var(--uxdsl__button__contained-tone-primary-selected-bg, var(--uxdsl__button__contained-selected-bg)); color: var(--uxdsl__button__contained-tone-primary-selected-color, var(--uxdsl__button__contained-selected-color)); }
+.thsw__on:disabled, .thsw__on[aria-disabled="true"] { opacity: var(--uxdsl__button__contained-tone-primary-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity)); cursor: var(--uxdsl__button__contained-tone-primary-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor)); }
+
+.thsw__off { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+}
+
+.thsw__off:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-tone-primary-hover-color, var(--uxdsl__button__flat-hover-color)); }
+
+.thsw__off:focus-visible { outline: var(--uxdsl__button__flat-tone-primary-focusvisible-outline, var(--uxdsl__button__flat-focusvisible-outline)); outline-offset: var(--uxdsl__button__flat-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__flat-focusvisible-outline-offset)); }
+
+.thsw__off.is-selected, .thsw__off[aria-pressed="true"], .thsw__off[aria-selected="true"] { color: var(--uxdsl__button__flat-tone-primary-selected-color, var(--uxdsl__button__flat-selected-color)); }
+
+.thsw__off:disabled, .thsw__off[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-tone-primary-disabled-opacity, var(--uxdsl__button__flat-disabled-opacity)); cursor: var(--uxdsl__button__flat-tone-primary-disabled-cursor, var(--uxdsl__button__flat-disabled-cursor)); }
+
+.thsw__on,
+.thsw__off {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--uxdsl__density__1) var(--uxdsl__density__3);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Back, where the own theme is, Forward. */
+.thsw__steps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uxdsl__density__0);
+}
+
+.thsw__step { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--uxdsl__density__1);
+}
+
+.thsw__step:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-tone-primary-hover-color, var(--uxdsl__button__flat-hover-color)); }
+
+.thsw__step:focus-visible { outline: var(--uxdsl__button__flat-tone-primary-focusvisible-outline, var(--uxdsl__button__flat-focusvisible-outline)); outline-offset: var(--uxdsl__button__flat-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__flat-focusvisible-outline-offset)); }
+
+.thsw__step.is-selected, .thsw__step[aria-pressed="true"], .thsw__step[aria-selected="true"] { color: var(--uxdsl__button__flat-tone-primary-selected-color, var(--uxdsl__button__flat-selected-color)); }
+
+.thsw__step:disabled, .thsw__step[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-tone-primary-disabled-opacity, var(--uxdsl__button__flat-disabled-opacity)); cursor: var(--uxdsl__button__flat-tone-primary-disabled-cursor, var(--uxdsl__button__flat-disabled-cursor)); }
+
+.thsw__count {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  padding: var(--uxdsl__density__0) var(--uxdsl__density__1);
+  color: var(--uxdsl__palette__text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A step kept, by its number. */
+.thsw__version { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+}
+.thsw__version:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-tone-primary-hover-color, var(--uxdsl__button__flat-hover-color)); }
+.thsw__version:focus-visible { outline: var(--uxdsl__button__flat-tone-primary-focusvisible-outline, var(--uxdsl__button__flat-focusvisible-outline)); outline-offset: var(--uxdsl__button__flat-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__flat-focusvisible-outline-offset)); }
+.thsw__version.is-selected, .thsw__version[aria-pressed="true"], .thsw__version[aria-selected="true"] { color: var(--uxdsl__button__flat-tone-primary-selected-color, var(--uxdsl__button__flat-selected-color)); }
+.thsw__version:disabled, .thsw__version[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-tone-primary-disabled-opacity, var(--uxdsl__button__flat-disabled-opacity)); cursor: var(--uxdsl__button__flat-tone-primary-disabled-cursor, var(--uxdsl__button__flat-disabled-cursor)); }
+
+.thsw__version-on { padding: var(--uxdsl__density__1); border-radius: 9999px; background: transparent; color: var(--uxdsl__palette__primary-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__primary-main); box-shadow: var(--uxdsl__surface__outlined-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);
+}
+
+.thsw__version-on:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-tone-primary-hover-color, var(--uxdsl__button__outlined-hover-color)); border-color: var(--uxdsl__button__outlined-tone-primary-hover-border-color, var(--uxdsl__button__outlined-hover-border-color)); }
+
+.thsw__version-on:focus-visible { outline: var(--uxdsl__button__outlined-tone-primary-focusvisible-outline, var(--uxdsl__button__outlined-focusvisible-outline)); outline-offset: var(--uxdsl__button__outlined-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__outlined-focusvisible-outline-offset)); }
+
+.thsw__version-on.is-selected, .thsw__version-on[aria-pressed="true"], .thsw__version-on[aria-selected="true"] { background: var(--uxdsl__button__outlined-tone-primary-selected-bg, var(--uxdsl__button__outlined-selected-bg)); color: var(--uxdsl__button__outlined-tone-primary-selected-color, var(--uxdsl__button__outlined-selected-color)); border-color: var(--uxdsl__button__outlined-tone-primary-selected-border-color, var(--uxdsl__button__outlined-selected-border-color)); }
+
+.thsw__version-on:disabled, .thsw__version-on[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-tone-primary-disabled-opacity, var(--uxdsl__button__outlined-disabled-opacity)); cursor: var(--uxdsl__button__outlined-tone-primary-disabled-cursor, var(--uxdsl__button__outlined-disabled-cursor)); }
+
+.thsw__version,
+.thsw__version-on {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.thsw__forget { padding: var(--uxdsl__density__1); border-radius: 9999px; background: var(--uxdsl__surface__flat-bg); color: var(--uxdsl__surface__flat-color); border: var(--uxdsl__surface__flat-border); box-shadow: var(--uxdsl__surface__flat-shadow);
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uxdsl__density__1);
+  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
+}
+
+.thsw__forget:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__flat-hover-color); }
+
+.thsw__forget:focus-visible { outline: var(--uxdsl__button__flat-focusvisible-outline); outline-offset: var(--uxdsl__button__flat-focusvisible-outline-offset); }
+
+.thsw__forget.is-selected, .thsw__forget[aria-pressed="true"], .thsw__forget[aria-selected="true"] { color: var(--uxdsl__button__flat-selected-color); }
+
+.thsw__forget:disabled, .thsw__forget[aria-disabled="true"] { opacity: var(--uxdsl__button__flat-disabled-opacity); cursor: var(--uxdsl__button__flat-disabled-cursor); }
+
+.thsw__note {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  color: var(--uxdsl__palette__text-secondary);
+}
+
+/* In the page's toolbar: the same control, closer. */
+.thsw--mini {
+  gap: var(--uxdsl__density__0) var(--uxdsl__density__1);
+}
+.thsw--mini .thsw__on,
+.thsw--mini .thsw__off {
+  padding: var(--uxdsl__density__0) var(--uxdsl__density__2);
+}
+.thsw--mini .thsw__step {
+  padding: var(--uxdsl__density__0);
 }
 
 /* "From this page to your project" on /docs/theme (ThemeTakeHome.tsx). Every value is a UXDSL

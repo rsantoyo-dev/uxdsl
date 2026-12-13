@@ -7,12 +7,7 @@ import { useBreakpoints } from '@/components/BreakpointsProvider'
 import { useState, useEffect, Fragment } from 'react'
 import Link from 'next/link'
 import { useTheme } from '@/components/ThemeContext'
-
-const MINI_THEMES = [
-  { name: 'default', title: 'Default theme' },
-  { name: 'green', title: 'Green theme' },
-  { name: 'slate', title: 'Slate theme' },
-] as const
+import ThemeSwitch from '@/components/ThemeSwitch'
 
 export default function PageToolbar() {
   const { toggle } = useNav()
@@ -22,7 +17,7 @@ export default function PageToolbar() {
   const [windowWidth, setWindowWidth] = useState(0)
   const [showControls, setShowControls] = useState(false)
 
-  const { isDark, currentTheme, switchTheme, toggleDarkMode } = useTheme()
+  const { isDark, toggleDarkMode } = useTheme()
 
   useEffect(() => {
     const handleResize = () => {
@@ -101,17 +96,7 @@ export default function PageToolbar() {
 
         <div className="page-toolbar__right">
           <div className={`page-toolbar__theme-row ${showControls ? 'is-visible' : ''}`}>
-            {MINI_THEMES.map(({ name, title }) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => switchTheme(name)}
-                className={`mini-theme-btn mini-theme-btn--${name} ${currentTheme === name ? 'is-active' : ''}`}
-                title={title}
-                aria-label={title}
-                aria-pressed={currentTheme === name}
-              />
-            ))}
+            <ThemeSwitch variant="mini" />
             <button type="button" onClick={toggleDarkMode} className="mini-theme-toggle" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
               {isDark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
             </button>

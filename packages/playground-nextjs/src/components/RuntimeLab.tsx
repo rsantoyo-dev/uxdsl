@@ -19,7 +19,7 @@ import { useTheme } from './ThemeContext'
 type SiteEntry = { n: number; primary: string; families: number }
 
 export function SiteThemeState() {
-  const { currentTheme, isDark } = useTheme()
+  const { currentTheme, customThemeName, isDark } = useTheme()
   const [applied, setApplied] = useState<{ primary: string; families: string[] }>({ primary: '', families: [] })
   const [computed, setComputed] = useState('')
   const [entries, setEntries] = useState<SiteEntry[]>([])
@@ -49,7 +49,7 @@ export function SiteThemeState() {
     <div className="cap-card" data-testid="site-theme-state">
       <h3 className="cap-card__title">This site, right now</h3>
       <dl className="cap-facts">
-        <dt>Theme selected in the header</dt><dd><code>{currentTheme}</code></dd>
+        <dt>Theme selected in the header</dt><dd><code>{currentTheme === 'custom' ? `own: ${customThemeName}` : 'default'}</code></dd>
         <dt><code>getAppliedTheme()</code> — families in the applied override</dt><dd>{applied.families.length ? applied.families.join(', ') : '{} (not initialized yet)'}</dd>
         <dt><code>getAppliedTheme().palette.primary.main</code></dt><dd><code>{applied.primary}</code></dd>
         <dt><code>getComputedStyle(document.documentElement).getPropertyValue(&apos;--uxdsl__palette__primary-main&apos;)</code> — the computed custom property</dt><dd><code>{computed}</code></dd>

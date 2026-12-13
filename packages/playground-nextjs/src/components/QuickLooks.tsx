@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Minus, Plus, RotateCcw, Sparkles, Type } from 'lucide-react'
 import { useTheme } from './ThemeContext'
-import SavedThemes from './SavedThemes'
+import ThemeSwitch from './ThemeSwitch'
+import ReadyThemes from './ReadyThemes'
 import { DIALS, HOME, TOP, dialById, dialLevel, dialStep, dialHint, LOOKS, lookById, lookPatch, lookIsOn, lookOffPatch } from '../lib/quick-looks'
 import { FONT_GROUPS, FONT_PRESETS, fontPresetPatch, presetOf } from '../lib/typography-editing'
 import { checkPatch } from '../lib/theme-patch'
@@ -16,28 +17,26 @@ import { themes } from '../../themes'
  * (fonts.families.ui) is one choice in a list, with the presets the Typography part offers;
  * the brands are one click each. They all combine. The level a dial shows, the font named
  * and the brand that is pressed are read from the theme on the page, not remembered: an edit
- * in a part, another theme or "Start over" shows here at once, and a dial whose family was
- * edited by hand steps from those values. Level 2, what
- * taking a brand off gives back and where "Start over" goes is the named theme the theme on
- * the page was started from (Green stays green; a saved theme remembers its own). Each step
- * goes through applyTheme like any edit in the parts; the parts below then count the values
- * it moved, and the download bar takes the result to a project. Under the status line,
- * SavedThemes lists the themes these edits were saved as.
+ * in a part, another theme, Back or Forward shows here at once, and a dial whose family was
+ * edited by hand steps from those values. Level 2, and what taking a brand off gives back, is
+ * the configured theme the theme on the page was started from (Green stays green: each step
+ * of the own theme remembers its own). "Start over" is Default; the own theme keeps its steps.
+ * Each step goes through applyTheme like any edit in the parts; the parts below then count
+ * the values it moved, and the download bar takes the result to a project. Under the status
+ * line, ThemeSwitch is Default or the own theme with every step kept, and ReadyThemes the
+ * ready-made themes to start one from.
  */
 export default function QuickLooks() {
-  const { activeThemeData, currentTheme, setCustomTheme, customThemeName, customThemeOrigin: origin, savedThemeId, switchTheme } = useTheme()
+  const { activeThemeData, currentTheme, setCustomTheme, customThemeName, customThemeOrigin: origin, moved, switchTheme } = useTheme()
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // What a step said holds while its theme is on the page. A named theme chosen in the
-  // header, or another saved theme opened, starts again; a step's own first save (a named
-  // theme becoming a saved one) does not.
-  const [seen, setSeen] = useState({ theme: currentTheme, saved: savedThemeId })
-  if (seen.theme !== currentTheme || seen.saved !== savedThemeId) {
-    setSeen({ theme: currentTheme, saved: savedThemeId })
-    if (currentTheme !== 'custom' || (seen.saved !== null && savedThemeId !== null)) {
-      setMessage(null)
-      setError(null)
-    }
+  // What a change said holds while its theme is on the page: Default, another step of the own
+  // theme, Back or Forward start again.
+  const [seen, setSeen] = useState(moved)
+  if (seen !== moved) {
+    setSeen(moved)
+    setMessage(null)
+    setError(null)
   }
   const startTheme = themes[origin]
 
@@ -89,7 +88,7 @@ export default function QuickLooks() {
   }
 
   const startOver = () => {
-    switchTheme(origin)
+    switchTheme('default')
     setMessage(null)
     setError(null)
   }
@@ -147,14 +146,17 @@ export default function QuickLooks() {
             </button>
           )
         })}
-        <button type="button" className="qlk__reset" onClick={startOver}>
+        <button type="button" className="qlk__reset" title="Back to Default. Your own theme keeps its steps." disabled={currentTheme === 'default'} onClick={startOver}>
           <RotateCcw size={12} aria-hidden="true" /> Start over
         </button>
       </div>
       <p className={`qlk__status${error ? ' is-invalid' : ''}`} role="status">
         {error ?? (currentTheme === 'custom' ? message : null) ?? `Each dial steps one family of the theme from 0 to ${TOP}, a little at a time, and the whole site follows: ${HOME} is the theme you started from. They combine with the font and a brand.`}
       </p>
-      <SavedThemes />
+      <div className="qlk__own">
+        <ThemeSwitch variant="full" />
+        <ReadyThemes note={false} />
+      </div>
     </section>
   )
 }
