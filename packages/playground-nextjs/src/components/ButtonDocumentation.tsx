@@ -9,6 +9,7 @@ export function ButtonRules() {
       <h2 id="button-rules">Rules</h2>
       <ul>
         <li>A button role is a surface plus <code>base</code> overrides and per-state fields. Base roles: {list(Object.keys(DEFAULT_BUTTONS))}. Fields: {list(Object.keys(BUTTON_PROPERTIES))}. States: {list(Object.keys(BUTTON_STATES))}.</li>
+        <li>The edge is two fields, as on a surface: <code>border</code> is a Border token (width and style) and <code>border-color</code> its color, so a state recolors the edge with <code>border-color</code> alone and the width follows the Border system.</li>
         <li><code>selected</code> matches <code>.is-selected</code>, <code>aria-pressed=&quot;true&quot;</code> and <code>aria-selected=&quot;true&quot;</code>; <code>disabled</code> matches <code>:disabled</code> and <code>aria-disabled=&quot;true&quot;</code>, and <code>hover</code>/<code>active</code> exclude a disabled control. Styling is not behavior: <code>aria-disabled</code> does not stop a click.</li>
         <li>The base roles ship <code>hover</code>, <code>focusvisible</code> (a 2px outline in the tone), <code>selected</code> and <code>disabled</code>; <code>active</code> and <code>focus</code> are yours to add.</li>
         <li>In a role’s value, <code>tone(main | dark | contrast)</code> follows the tone the component asks for; an explicit <code>palette(primary.dark)</code> keeps its meaning whatever the tone.</li>

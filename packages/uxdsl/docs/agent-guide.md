@@ -578,15 +578,33 @@ This excerpt assumes its referenced tokens and breakpoints exist.
   `@media (--<breakpoint>)` (see Breakpoints), which works on both paths; to
   change one property, put a responsive expression on it instead
   (`padding: xs(1rem) md(2rem);`).
-- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`, `shadow`.
-  Values can be CSS literals, token references or responsive expressions.
+- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`,
+  `border-color`, `shadow`. Values can be CSS literals, token references or
+  responsive expressions.
+- A role's edge is two fields. `border` names a Border token (`border(1)`),
+  which gives the edge its width and style at every breakpoint;
+  `border-color` paints it. The base roles are written that way (`contained`:
+  `border(1)` in `palette(surface.dark)`; `outlined`: `border(1)` in
+  `palette(neutral.main)`; `flat`: `border(0)` and no `border-color`), so a
+  change to `borders.1` reaches every role. A role that defines no
+  `border-color` shows the token's own color. The directive emits `border`
+  and then `border-color`, so wherever a role already defines `border-color`
+  — inherited from a base role included — a `border` written alone keeps
+  that color: to recolor a role's edge, write `border-color`; do not put the
+  color in a `border` literal. The same holds in a Button or Input state the
+  role already colors (`outlined` Button `hover`/`selected`, `contained` and
+  `outlined` Input `focus`/`invalid`).
+- Two Surface roles named `x` and `x-border` collide
+  (`UXD_SURFACE_NAME_COLLISION`: `x.border-color` and `x-border.color` both
+  produce `x-border-color`); rename one.
 - Default roles are contained, outlined and flat. Partial overrides inherit
   missing fields from the matching default; custom roles inherit contained.
   A supplied field replaces the entire expression, not individual breakpoints.
 - Preserve references: radius consumes Radius, not Spacing. Changes to shared
   dependencies can affect many Surfaces and their other consumers.
 - Tone is an intentional Palette-family override. Outlined uses transparent bg,
-  main foreground and a 1px solid main border. Flat uses transparent bg and main
+  main foreground and main as its `border-color`, keeping the role's `border`
+  token. Flat uses transparent bg and main
   foreground, preserving its border. Contained/custom roles use main bg and
   contrast foreground, preserving the configured border.
 - `surface`, `light` and `dark` are canvas identities; use them as a tone only
@@ -658,8 +676,11 @@ Surfaces own the container composition. HTML/application code own interaction.
   per-tone variable the project's theme defined, because a theme compiled
   into the CSS (`@uxdsl theme;`) keeps defining it with the old value and
   would beat the fallback.
-- Supported fields: padding, radius, bg, color, border, shadow, opacity, outline,
-  outline-offset, transform, cursor, font-weight. States: hover, active, focus,
+- Supported fields: padding, radius, bg, color, border, border-color, shadow,
+  opacity, outline, outline-offset, transform, cursor, font-weight. `border`
+  and `border-color` are the Surface's pair (see Surfaces): a state recolors
+  the edge with `border-color` alone, as the base `outlined` role's `hover`
+  and `selected` do, and the width follows the Border token. States: hover, active, focus,
   focusvisible, disabled, selected. The base roles supply hover, focusvisible
   (`outline: 2px solid tone(main)`, `outline-offset: 2px` — a keyboard focus
   ring in the tone, on every `@ds-button`), selected and disabled (`opacity:
@@ -704,11 +725,16 @@ labels, validation and errors. Preserve intent, not just the current computed va
 - Default roles: contained, outlined, underline. Custom roles inherit contained;
   choose an existing Surface. Partial base/state fields merge; supplied responsive
   expressions replace the whole field. Explicit base fields win over composition.
-- Fields: padding, radius, bg, color, border, shadow, caret, placeholder, underline,
-  opacity, outline, outline-offset, transform, cursor, font-weight. States: hover,
+- Fields: padding, radius, bg, color, border, border-color, shadow, caret,
+  placeholder, underline, underline-color, opacity, outline, outline-offset,
+  transform, cursor, font-weight. States: hover,
   focus, focusvisible, readonly, invalid, disabled. Placeholder emits its own
-  pseudo-element, including within states. Underline maps to border-bottom; the
-  built-in underline role explicitly clears full borders and shadows.
+  pseudo-element, including within states. Underline maps to border-bottom and
+  `underline-color` to border-bottom-color: the same pair as `border` and
+  `border-color` (see Surfaces), so the base roles' `focus` and `invalid`
+  states set only the color. The built-in underline role clears full borders
+  (`border(0)`) and shadows, and its bottom edge is `border(1)` in
+  `palette(neutral.dark)`.
 - Tone overrides Surface colors and default caret/focus treatment when the effective
   theme supplies that Palette family; a field follows it by saying
   `tone(main|dark|contrast)` (the base theme's caret and focus border do). Explicit
@@ -1242,9 +1268,10 @@ Google Fonts encoder — this guide's own "Build time, runtime and one source
 of truth" section above already reflects all four) is fully landed across
 its 4 phases, closing that story. `checkThemeContrast` against
 `theme/base.json` with the shipped `theme/base.contrast-exceptions.json`
-(three patterns, stability phase 5) reports `passed: true`: 1004 pairs
-checked, 0 failing, 111 excepted, no exception issue (824/0/98 before the
-phase added the Button `focusvisible`/`disabled` states; before the phase: 123
+(three patterns, stability phase 5) reports `passed: true`: 1032 pairs
+checked, 0 failing, 116 excepted, no exception issue (1004/0/111 before the
+underline Input's bottom edge was checked; 824/0/98 before stability phase 5
+added the Button `focusvisible`/`disabled` states; before the phase: 123
 failing with the single exact record, 124 without; 156 before FEAT-009's
 MIG-B7-01). Reproduce after building `packages/uxdsl`, from the repository root:
 `node -e "const r=require('./packages/uxdsl/dist/entries/engine'); const x=require('./packages/uxdsl/src/theme/base.contrast-exceptions.json'); const p=r.checkThemeContrast(r.resolveTheme(), { exceptions: x }); console.log(p.passed, p.failures.length, p.excepted.length, p.exceptionIssues)"`.

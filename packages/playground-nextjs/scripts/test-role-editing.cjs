@@ -10,7 +10,7 @@ const { checkPatch } = require('../src/lib/theme-patch');
 test('a value change to a Surface, a Button or an Input state applies', () => {
   assert.deepEqual(checkPatch(baseTheme, r.rolePatch('surfaces', 'outlined', 'bg', 'palette(primary.light)')), { ok: true });
   assert.deepEqual(checkPatch(baseTheme, r.rolePatch('buttons', 'contained', 'bg', 'tone(main)', { state: 'hover' })), { ok: true });
-  assert.deepEqual(checkPatch(baseTheme, r.rolePatch('inputs', 'outlined', 'border', '2px solid tone(main)', { state: 'focus' })), { ok: true });
+  assert.deepEqual(checkPatch(baseTheme, r.rolePatch('inputs', 'outlined', 'border-color', 'tone(dark)', { state: 'focus' })), { ok: true });
   // Overriding in a Button's base a field its Surface already gives emits the same declarations.
   assert.deepEqual(checkPatch(baseTheme, r.rolePatch('buttons', 'contained', 'padding', 'density(4)')), { ok: true });
 });
@@ -33,12 +33,15 @@ test('a Button’s base fields come from its Surface unless it sets its own', ()
   const buttons = getButtonTokens(baseTheme);
   const surfaces = getSurfaceTokens(baseTheme);
   const fields = r.baseFields(buttons.contained, surfaces.contained, BUTTON_PROPERTIES);
-  assert.deepEqual(fields.map((f) => f.field), ['padding', 'radius', 'bg', 'color', 'border', 'shadow']);
+  assert.deepEqual(fields.map((f) => f.field), ['padding', 'radius', 'bg', 'color', 'border', 'border-color', 'shadow']);
   assert.ok(fields.every((f) => f.source === 'surface'));
   const inputs = getInputTokens(baseTheme);
   const underline = r.baseFields(inputs.underline, surfaces.flat, INPUT_PROPERTIES);
   assert.equal(underline.find((f) => f.field === 'border').source, 'role');
   assert.equal(underline.find((f) => f.field === 'underline').value, inputs.underline.base.underline);
+  // Flat has no edge color, so the underline role shows none; its underline has its own.
+  assert.equal(underline.some((f) => f.field === 'border-color'), false);
+  assert.equal(underline.find((f) => f.field === 'underline-color').source, 'role');
 });
 
 test('states come in the engine order; surfaces list who builds on them; suggestions fit the field', () => {

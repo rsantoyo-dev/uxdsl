@@ -1006,7 +1006,7 @@ Every custom property this compiler emits or consumes carries the shared
 `--uxdsl__density__2`, `--uxdsl__radius__2`/`--uxdsl__border__1`,
 `--uxdsl__shadow__1`, `--uxdsl__surface__contained-padding`,
 `--uxdsl__button__contained-hover-bg`,
-`--uxdsl__input__outlined-focus-border`, `--uxdsl__typography__h1-font-size`,
+`--uxdsl__input__outlined-focus-border-color`, `--uxdsl__typography__h1-font-size`,
 `--uxdsl__font__ui`, `--uxdsl__palette__primary-main`,
 `--uxdsl__color__gray-300`. One shared, always-`uxdsl__`-prefixed
 namespace is what makes a UXDSL-generated variable unambiguous to spot in
@@ -1345,7 +1345,10 @@ what PostCSS/the runtime actually emit. An unresolvable color reference
 always fails the check (never a silent pass, never treated as a 0 ratio).
 A `disabled` state is still computed and listed in `report.checked`, but
 never blocks `report.passed` on its own (`exempt: true`) — WCAG itself
-does not hold inactive controls to the normative threshold.
+does not hold inactive controls to the normative threshold. A role's
+`border-color` that names its sides apart (`#ffffff #000000`) is one
+`border` pair per distinct color, each against the page; an Input's bottom
+edge reads the bottom side.
 
 **Exceptions** (`uxdsl/theme/base.contrast-exceptions.json`) cover
 a finding that is unsupported *by the nature of the role* — never a color
@@ -1405,9 +1408,10 @@ of phase 3's three findings — `inputs.*.base.placeholder` follows the
 requested tone on `contained`, the only Input role whose background
 actually tints — and stability phase 5 (`0.5.0-beta.9`) closed
 the rest: `checkThemeContrast(resolveTheme(), { exceptions })` with the
-shipped exceptions file reports **`passed: true` — 1004 pairs checked, 0
-failing, 111 excepted, no exception issue** (824/0/98 before the same phase
-added the Button `focusvisible`/`disabled` states), and `uxdsl theme --contrast` in
+shipped exceptions file reports **`passed: true` — 1032 pairs checked, 0
+failing, 116 excepted, no exception issue** (824/0/98 before the same phase
+added the Button `focusvisible`/`disabled` states; 1004/0/111 before the
+underline Input's bottom edge was checked), and `uxdsl theme --contrast` in
 a project with no theme override exits 0 with the same report. What
 changed: `warning` was re-chosen for light mode (`main` `#b45309`, `dark`
 `#92400e`, `contrast` `#ffffff`) and given its own dark-mode `dark`
@@ -1416,7 +1420,7 @@ and hover gray) and `light.dark` (`#334155`) were corrected — the
 CHANGELOG's "Visual changes" table has every before/after; and the
 canvas-identity families (`light`/`dark`/`surface` used as a tone, drawing
 their own color on the page) are excepted as the structural class they are,
-three patterns, every covered pair still listed. The 111 excepted pairs are
+three patterns, every covered pair still listed. The 116 excepted pairs are
 all of that class; reverting any corrected value makes the gate fail again,
 not through an exception (`test/base-theme-contrast.test.js`).
 

@@ -31,6 +31,22 @@ export function splitSelectorList(selector: string): string[] {
   return parts;
 }
 
+/** The fields that draw an edge, in the order the cascade needs. */
+const EDGE_FIELD_ORDER = ['border', 'border-color', 'underline', 'underline-color'];
+/**
+ * A role's fields in the order its declarations are emitted: as the theme
+ * wrote them, except that the edge fields among them take cascade order
+ * within the places they hold. A shorthand (`border`, an Input's
+ * `underline`) written after its color would reset it, and `border-color`
+ * after `underline` would recolor the underline; the order of a theme's keys
+ * must not decide either.
+ */
+function orderEdgeFields(fields: string[]): string[] {
+  const edges = EDGE_FIELD_ORDER.filter(field => fields.includes(field));
+  let next = 0;
+  return fields.map(field => (EDGE_FIELD_ORDER.includes(field) ? edges[next++] : field));
+}
+
 export interface ControlRole { surface?: string; base?: Record<string, string>; states?: Record<string, Record<string, string>> }
 export interface ControlTheme extends SurfaceTheme { [key: string]: any }
 
@@ -159,7 +175,7 @@ function generateCss(theme: ControlTheme = {}, breakpoints: BreakpointMap = { ..
 function declarations(theme: ControlTheme, role = 'contained', tone = '', size = '', radiusOverride = '', shadowOverride = '') {
   const pack = getTokens(theme)[role];
   if (!pack) throw fail(`UXD_INPUT_ROLE: Undefined ${role}.`);
-  const refs = (state: string, style: Record<string,string>) => Object.fromEntries(Object.keys(style).map(key => [properties[key], tone ? `var(${buildVarName(family, `${role}-tone-${tone}-${state}-${key}`)}, var(${buildVarName(family, `${role}-${state}-${key}`)}))` : `var(${buildVarName(family, `${role}-${state}-${key}`)})`]));
+  const refs = (state: string, style: Record<string,string>) => Object.fromEntries(orderEdgeFields(Object.keys(style)).map(key => [properties[key], tone ? `var(${buildVarName(family, `${role}-tone-${tone}-${state}-${key}`)}, var(${buildVarName(family, `${role}-${state}-${key}`)}))` : `var(${buildVarName(family, `${role}-${state}-${key}`)})`]));
   const composed = surfaceDeclarations(theme, pack.surface, tone, size, radiusOverride, shadowOverride);
   const base: Record<string,string> = { ...nativeDefaults, ...composed, ...refs('base', pack.base) };
   // An explicit radius()/shadow() override argument is a per-usage-site

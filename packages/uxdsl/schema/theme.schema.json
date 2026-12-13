@@ -239,6 +239,12 @@
                 "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                 "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
               },
+              "border-color": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+              },
               "shadow": {
                 "type": "string",
                 "minLength": 1,
@@ -298,6 +304,12 @@
                 "minLength": 1,
                 "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                 "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+              },
+              "underline-color": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
               }
             }
           },
@@ -339,6 +351,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -394,6 +412,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -435,6 +459,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -490,6 +520,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -531,6 +567,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -586,6 +628,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -627,6 +675,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -682,6 +736,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -723,6 +783,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -778,6 +844,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -819,6 +891,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -874,6 +952,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "underline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "underline-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -935,6 +1019,12 @@
                 "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                 "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
               },
+              "border-color": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+              },
               "shadow": {
                 "type": "string",
                 "minLength": 1,
@@ -1012,6 +1102,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "border": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "border-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -1095,6 +1191,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -1168,6 +1270,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "border": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "border-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -1251,6 +1359,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -1329,6 +1443,12 @@
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
+                  "border-color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
                   "shadow": {
                     "type": "string",
                     "minLength": 1,
@@ -1402,6 +1522,12 @@
                     "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
                   },
                   "border": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+                    "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+                  },
+                  "border-color": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "^\\s*[^\\s;{}][^;{}]*$",
@@ -1490,6 +1616,12 @@
             "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
           },
           "border": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\s*[^\\s;{}][^;{}]*$",
+            "description": "A CSS value, a token reference (space(2), palette(primary.main), radius(2), …), a responsive expression (xs(…) md(…)) or var(). Nonempty; no \";\", \"{\" or \"}\"; parentheses must balance."
+          },
+          "border-color": {
             "type": "string",
             "minLength": 1,
             "pattern": "^\\s*[^\\s;{}][^;{}]*$",

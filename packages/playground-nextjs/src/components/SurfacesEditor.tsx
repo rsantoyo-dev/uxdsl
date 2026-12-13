@@ -86,13 +86,14 @@ export default function SurfacesEditor() {
           )}
           <p className="esf__note">
             A tone replaces the role’s colors with a Palette family: contained takes its main as background and contrast as text,
-            outlined and flat take its main as text (outlined as border too). Every other field stays the role’s.
+            outlined and flat take its main as text (outlined as border-color too). Every other field stays the role’s.
           </p>
         </div>
 
         <div className="esf__editor">
           <code className="esf__written">surfaces.{role}</code>
-          {Object.entries(SURFACE_PROPERTIES as Record<string, string>).map(([field, property]) => (
+          {/* The fields this role defines: flat has no border-color, and adding one is a rebuild. */}
+          {Object.entries(SURFACE_PROPERTIES as Record<string, string>).filter(([field]) => tokens[role]?.[field] !== undefined).map(([field, property]) => (
             <RoleField
               key={`${role}-${field}`}
               field={field}
@@ -103,6 +104,10 @@ export default function SurfacesEditor() {
               onWrite={(value) => write(field, value)}
             />
           ))}
+          <span className="esf__note">
+            <code>border</code> names a Border token, the edge’s width and style; <code>border-color</code> paints it.
+            {tokens[role]?.['border-color'] === undefined && <> This role defines no <code>border-color</code>, so its edge keeps the token’s own color; giving it one adds a declaration, which is a rebuild.</>}
+          </span>
           <div className="esf__users">
             <span className="esf__title">Built on @ds-surface({role})</span>
             {users.length > 0
