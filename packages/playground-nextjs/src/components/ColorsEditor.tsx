@@ -39,7 +39,7 @@ type Follower = { role: string; via: string | null }
  * Edits the color collection of the active theme (`colors`): pick a shade, change its value,
  * and see what follows it. A Palette role that says color(gray.900) changes with it, in the
  * mode where it says so, and so does every role linked to that one with palette(…). Changes go
- * through setCustomTheme → applyTheme like every part, so the Palette editor below and the JSON
+ * through setCustomTheme → applyTheme like every part, so the Palette editor and the JSON
  * part show them too.
  */
 export default function ColorsEditor({ defaultKey = 'purple.700' }: { defaultKey?: string }) {
@@ -159,7 +159,7 @@ export default function ColorsEditor({ defaultKey = 'purple.700' }: { defaultKey
       </div>
       <UsageExample
         subject="Colors"
-        note={<>Use <code>color()</code> where the color itself is the point: a swatch, a scrim, a chart series. For the parts of an interface (actions, text, surfaces) name a Palette role (below), so a theme can recolor them.</>}
+        note={<>Use <code>color()</code> where the color itself is the point: a swatch, a scrim, a chart series. For the parts of an interface (actions, text, surfaces) name a Palette role, so a theme can recolor them.</>}
         blocks={[{ label: 'In a stylesheet (.uxdsl)', code: usage.stylesheet }, jsonBlock(usage.excerpt)]}
       >
         {/* The two declarations as the engine compiles them, so the boxes follow any shade, added ones included. */}

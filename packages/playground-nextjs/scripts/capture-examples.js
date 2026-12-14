@@ -116,14 +116,21 @@ const EXAMPLES = [
     tokens: ['--uxdsl__space__5', '--uxdsl__space__6'],
   },
   {
-    id: 'colors',
+    // A role in the component; the theme says which color it is, in light and in dark.
+    id: 'palette',
     theme: json({
-      colors: { blue: { 500: '#3b82f6', 700: '#1d4ed8' } },
-      palette: { primary: { main: 'color(blue.700)', contrast: 'color(white)' } },
-      modes: { dark: { palette: { primary: { main: 'color(blue.500)', contrast: 'color(black)' } } } },
+      palette: { primary: { main: 'color(purple.700)', contrast: 'color(white)' } },
+      modes: { dark: { palette: { primary: { main: 'color(purple.200)', contrast: 'color(black)' } } } },
     }),
-    source: uxdsl('.cta {\n  background: palette(primary.main);\n  color: palette(primary.contrast);\n}\n.swatch { background: color(blue.700); }\n.scrim { background: color(black, 0.5); }\n'),
-    tokens: ['--uxdsl__color__blue-500', '--uxdsl__color__blue-700', '--uxdsl__palette__primary-main', '--uxdsl__palette__primary-contrast'],
+    source: uxdsl('.cta {\n  background: palette(primary.main);\n  color: palette(primary.contrast);\n}\n.badge { background: palette(primary.main, 0.15); }\n'),
+    tokens: ['--uxdsl__palette__primary-main', '--uxdsl__palette__primary-contrast'],
+  },
+  {
+    // A color named for itself: one custom property, the same in both modes.
+    id: 'colors',
+    theme: json({ colors: { blue: { 500: '#3b82f6', 700: '#1d4ed8' } } }),
+    source: uxdsl('.swatch { background: color(blue.700); }\n.scrim { background: color(black, 0.5); }\n'),
+    tokens: ['--uxdsl__color__blue-500', '--uxdsl__color__blue-700', '--uxdsl__color__black'],
   },
   {
     id: 'typography',

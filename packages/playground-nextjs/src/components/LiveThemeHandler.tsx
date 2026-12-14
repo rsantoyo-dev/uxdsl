@@ -60,7 +60,7 @@ function scrollToPart(id: ThemePartId) {
  * it) and the ready-made themes. Right under it, every part of the theme is a row that opens
  * and closes (ThemePart): its header already follows a dial or a look before any is opened;
  * open, a row holds the part's editors. A documentation page can hold one of those rows on
- * its own (ThemePartHere, as /docs/breakpoints, /docs/densities and /docs/spacing do).
+ * its own (ThemePartHere, as the pages of the tokens do: /docs/palette, /docs/breakpoints, /docs/densities…).
  * ThemeDownload takes the result to a project as its uxdsl.theme.json. Everything reads and
  * writes the same active theme (ThemeContext → applyTheme), so a change in one place shows in
  * the others and on the page.

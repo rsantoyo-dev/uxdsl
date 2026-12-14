@@ -158,16 +158,14 @@
       },
       "bytes": 127
     },
-    "colors": {
-      "id": "colors",
+    "palette": {
+      "id": "palette",
       "themePath": "uxdsl.theme.json",
-      "theme": "{\n  \"colors\": {\n    \"blue\": {\n      \"500\": \"#3b82f6\",\n      \"700\": \"#1d4ed8\"\n    }\n  },\n  \"palette\": {\n    \"primary\": {\n      \"main\": \"color(blue.700)\",\n      \"contrast\": \"color(white)\"\n    }\n  },\n  \"modes\": {\n    \"dark\": {\n      \"palette\": {\n        \"primary\": {\n          \"main\": \"color(blue.500)\",\n          \"contrast\": \"color(black)\"\n        }\n      }\n    }\n  }\n}",
+      "theme": "{\n  \"palette\": {\n    \"primary\": {\n      \"main\": \"color(purple.700)\",\n      \"contrast\": \"color(white)\"\n    }\n  },\n  \"modes\": {\n    \"dark\": {\n      \"palette\": {\n        \"primary\": {\n          \"main\": \"color(purple.200)\",\n          \"contrast\": \"color(black)\"\n        }\n      }\n    }\n  }\n}",
       "sourcePath": "example.uxdsl",
-      "source": ".cta {\n  background: palette(primary.main);\n  color: palette(primary.contrast);\n}\n.swatch { background: color(blue.700); }\n.scrim { background: color(black, 0.5); }",
-      "output": ":root {\n  --uxdsl__palette__primary-main: var(--uxdsl__color__blue-700);\n  --uxdsl__palette__primary-contrast: var(--uxdsl__color__white);\n  --uxdsl__color__blue-500: #3b82f6;\n  --uxdsl__color__blue-700: #1d4ed8;\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme='light']) {\n    --uxdsl__palette__primary-main: var(--uxdsl__color__blue-500);\n    --uxdsl__palette__primary-contrast: var(--uxdsl__color__black);\n  }\n}\n:root[data-theme='dark'] {\n  --uxdsl__palette__primary-main: var(--uxdsl__color__blue-500);\n  --uxdsl__palette__primary-contrast: var(--uxdsl__color__black);\n}\n.cta {\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n}\n.swatch { background: var(--uxdsl__color__blue-700); }\n.scrim {\n  background: color-mix(in srgb, var(--uxdsl__color__black) 50%, transparent);\n}",
+      "source": ".cta {\n  background: palette(primary.main);\n  color: palette(primary.contrast);\n}\n.badge { background: palette(primary.main, 0.15); }",
+      "output": ":root {\n  --uxdsl__palette__primary-main: var(--uxdsl__color__purple-700);\n  --uxdsl__palette__primary-contrast: var(--uxdsl__color__white);\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme='light']) {\n    --uxdsl__palette__primary-main: var(--uxdsl__color__purple-200);\n    --uxdsl__palette__primary-contrast: var(--uxdsl__color__black);\n  }\n}\n:root[data-theme='dark'] {\n  --uxdsl__palette__primary-main: var(--uxdsl__color__purple-200);\n  --uxdsl__palette__primary-contrast: var(--uxdsl__color__black);\n}\n.cta {\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n}\n.badge {\n  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 15%, transparent);\n}",
       "tokens": [
-        "--uxdsl__color__blue-500",
-        "--uxdsl__color__blue-700",
         "--uxdsl__palette__primary-main",
         "--uxdsl__palette__primary-contrast"
       ],
@@ -178,7 +176,28 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 258
+      "bytes": 209
+    },
+    "colors": {
+      "id": "colors",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{\n  \"colors\": {\n    \"blue\": {\n      \"500\": \"#3b82f6\",\n      \"700\": \"#1d4ed8\"\n    }\n  }\n}",
+      "sourcePath": "example.uxdsl",
+      "source": ".swatch { background: color(blue.700); }\n.scrim { background: color(black, 0.5); }",
+      "output": ":root {\n  --uxdsl__color__black: #000000;\n  --uxdsl__color__blue-500: #3b82f6;\n  --uxdsl__color__blue-700: #1d4ed8;\n}\n.swatch { background: var(--uxdsl__color__blue-700); }\n.scrim {\n  background: color-mix(in srgb, var(--uxdsl__color__black) 50%, transparent);\n}",
+      "tokens": [
+        "--uxdsl__color__blue-500",
+        "--uxdsl__color__blue-700",
+        "--uxdsl__color__black"
+      ],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 147
     },
     "typography": {
       "id": "typography",

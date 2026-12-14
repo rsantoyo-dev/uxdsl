@@ -1,0 +1,87 @@
+/* The live pieces of /docs/colors (ColorLive.tsx). A swatch's color is ColorFill's; the marks
+   shared with the other token pages are DocLive.uxdsl. Every value is a UXDSL token, role or
+   directive; the literals left are layout (flex, position). */
+
+/* A color, next to its name. */
+.cld__dot {
+  display: inline-block;
+  width: space(4);
+  height: space(4);
+  border: border(1);
+  border-radius: radius(circle);
+  vertical-align: middle;
+}
+
+/* The collection: a family per row, its shades side by side. */
+.cld__families td:first-child,
+.cld__families td:last-child {
+  white-space: nowrap;
+}
+
+.cld__shades {
+  display: flex;
+  overflow: hidden;
+  width: fit-content;
+  border: border(1);
+  border-radius: radius(1);
+}
+
+.cld__chip {
+  width: space(6);
+  height: space(6);
+}
+
+.cld__line {
+  display: flex;
+  align-items: center;
+  gap: density(1);
+}
+
+/* An alpha: the same text under three scrims. */
+.cld__scrims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: density(3);
+  margin-block: density(4);
+  padding: density(0);
+  list-style: none;
+}
+
+.cld__scrim-case {
+  @ds-typo(body-sm);
+
+  display: flex;
+  flex-direction: column;
+  gap: density(1);
+}
+
+.cld__under {
+  @ds-typo(subtitle2);
+
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: density(3) density(4);
+  border: border(1);
+  border-radius: radius(2);
+  background: color(white);
+  color: color(black);
+  text-align: center;
+}
+
+.cld__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.cld__scrim--25 {
+  background: color(black, 0.25);
+}
+
+.cld__scrim--50 {
+  background: color(black, 0.5);
+}
+
+.cld__scrim--75 {
+  background: color(black, 0.75);
+}

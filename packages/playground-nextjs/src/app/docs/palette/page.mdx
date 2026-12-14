@@ -1,0 +1,31 @@
+import PaletteFamilyEditor from '@/components/PaletteFamilyEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  PaletteIntro,
+  PaletteRolesSection,
+  PaletteUse,
+  PaletteDarkMode,
+  PaletteDefinition,
+  PaletteRules,
+} from '@/components/PaletteDocumentation'
+import { PageTitle } from '@/components/PageTitle'
+
+export const metadata = { title: 'Palette' }
+
+<PageTitle title="Palette" subtitle="Colors with a job: a component names the role, the theme says which color it is, in light and in dark." />
+
+<PaletteIntro />
+
+<ThemePartHere id="palette">
+  <PaletteFamilyEditor />
+</ThemePartHere>
+
+<PaletteRolesSection />
+
+<PaletteUse />
+
+<PaletteDarkMode />
+
+<PaletteDefinition />
+
+<PaletteRules />
