@@ -39,15 +39,15 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 21 | 21 |
+| inlineStyleObjects | 20 | 20 |
 | hexColorsInTsx | 10 | 10 |
 
 ## Directives
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `ds-button` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
-| `ds-input` | live | live | `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorsEditor.uxdsl` |
+| `ds-button` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `ds-input` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `ds-surface` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
 | `ds-typo` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 
@@ -55,23 +55,23 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `border` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `border` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 | `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `density` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `radius` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `shadow` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AgentGuidance.uxdsl` |
-| `space` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `space` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 
 ## Breakpoint functions
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
 | `lg` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
-| `md` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `md` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/AppHeader.uxdsl` |
 | `sm` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl`, `src/components/HeroFeed.uxdsl` |
 | `xl` | live | live | `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/HeroFeed.uxdsl` |
-| `xs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
+| `xs` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
 
 ## Breakpoint media queries
 
@@ -86,18 +86,18 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `borders` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
-| `breakpoints` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
-| `buttons` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
+| `borders` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
+| `breakpoints` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `buttons` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl` |
 | `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `fonts` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
-| `inputs` | live | live | `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorsEditor.uxdsl` |
+| `inputs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `modes` | live | live | `src/app/docs/theme/page.tsx`, `src/components/CodeBlock.tsx`, `src/components/ColorDocumentation.tsx` |
 | `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `radii` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `shadows` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AgentGuidance.uxdsl` |
-| `spacing` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `spacing` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 | `surfaces` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
 | `typography_details` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 
@@ -107,12 +107,12 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `button.contained` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/DemoButtons.tsx`, `src/components/EdgesEditor.uxdsl` |
 | `button.flat` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/DemoButtons.tsx`, `src/components/EdgesEditor.uxdsl` |
-| `button.outlined` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `button.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
 | `input.contained` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx` |
-| `input.outlined` | live | live | `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorsEditor.uxdsl` |
+| `input.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
 | `input.underline` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx`, `src/components/TypographyEditor.uxdsl` |
 | `surface.contained` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
-| `surface.flat` | live | live | `src/components/ControlsEditor.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/LiveThemeHandler.uxdsl` |
+| `surface.flat` | live | live | `src/components/ControlsEditor.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/SideNav.uxdsl` |
 | `surface.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl` |
 
 ## Interaction states
@@ -157,7 +157,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `inspectEdgeTheme` | live | live | `src/components/DemoBorders.tsx` |
 | `inspectInputTheme` | live | live | `src/components/InputDemo.tsx` |
 | `inspectReferences` | live | live | `src/components/RuntimeEngines.tsx` |
-| `inspectResponsiveValue` | live | live | `src/components/DemoBreakpoints.tsx`, `src/components/DemoDensity.tsx`, `src/components/DensityEditor.tsx` |
+| `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DemoDensity.tsx`, `src/components/DensityEditor.tsx` |
 | `inspectShadowTheme` | live | live | `src/components/DemoShadows.tsx` |
 | `inspectSurfaceTheme` | live | live | `src/components/DemoSurfaces.tsx` |
 | `loadPersistedTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
@@ -210,7 +210,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `.` | live | live | `package.json` |
 | `./config` | live | live | `uxdsl.config.cjs` |
 | `./engine` | live | live | `src/components/BreakpointEditor.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ColorCollection.tsx` |
-| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/DemoBreakpoints.tsx`, `src/components/DemoDensity.tsx` |
+| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DemoDensity.tsx` |
 | `./postcss` | live | live | `package.json` |
 | `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |
 | `./schema/theme.schema.json` | live | live | `uxdsl.theme.green.json` |

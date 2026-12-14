@@ -1,94 +1,131 @@
-/* Breakpoints Page Styles - Scoped */
+/* /docs/breakpoints: the live pieces of the explanation (BreakpointLive.tsx). The handler's
+   part at the top of the page is styled by ThemePart.uxdsl and BreakpointsEditor.uxdsl. Every
+   value is a UXDSL token, role or directive; the literals left are layout. */
 #BreakpointsPage {
-  .demo-section {
+  /* A width read from the page, in a sentence. */
+  .bpd__now {
+    color: palette(primary.main);
+    white-space: nowrap;
+  }
+
+  /* The row or column of the breakpoint a width is in. */
+  .bpd__scale tr.is-active > td,
+  .bpd__values .is-active {
+    background: palette(primary.main, 0.08);
+  }
+
+  .bpd__tag {
+    @ds-surface(contained primary 1 radius(pill));
+    @ds-typo(caption);
+
+    display: inline-block;
+    margin-inline-start: density(2);
+    padding-block: density(0);
+    padding-inline: density(2);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Under a value: where it comes from. */
+  .bpd__moved,
+  .bpd__kept {
+    @ds-typo(caption);
+
+    display: block;
+    color: palette(text.secondary);
+  }
+
+  .bpd__moved {
+    color: palette(warning.main);
+    font-weight: 600;
+  }
+
+  .bpd__from {
+    @ds-typo(caption);
+
+    color: palette(text.secondary);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  /* A value an earlier breakpoint set: still there, but not said here. */
+  .bpd__values td.is-kept > code {
+    color: palette(text.secondary);
+  }
+
+  /* The declaration may wrap, so what it gives stays in view on a phone; the values do not. */
+  .bpd__values td:not(:first-child),
+  .bpd__values th {
+    white-space: nowrap;
+  }
+
+  .bpd__values td:first-child > code {
+    display: inline-block;
+    min-width: space(15);
+  }
+
+  /* The inspector: its width control, what that width is, and the table. */
+  .bpd__inspect {
+    @ds-surface(outlined radius(3));
+
     display: flex;
     flex-direction: column;
-    gap: density(3);
-    margin-bottom: density(6);
-  }
-
-  .demo-subtitle {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: palette(neutral.dark);
-    margin-bottom: density(2);
-  }
-
-  .demo-description {
-    font-size: 1rem;
-    color: palette(neutral.main);
-    line-height: 1.6;
-    max-width: 800px;
-    margin-bottom: density(3);
-  }
-
-  .demo-card {
-    @ds-surface(outlined);
-    padding: density(4);
-    border-radius: radius(3);
+    gap: density(2);
+    margin-block: density(4);
     background: palette(surface.main);
+  }
+
+  .bpd__inspect-bar {
     display: flex;
-    flex-direction: column;
-    gap: density(3);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: density(2) density(3);
   }
 
-  .demo-card-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: palette(neutral.dark);
-    margin-bottom: density(2);
-    border-bottom: border(1);
-    border-bottom-color: palette(neutral.light);
-    padding-bottom: density(2);
+  .bpd__inspect-label {
+    @ds-typo(subtitle2);
+
+    color: palette(surface.contrast);
   }
 
-  .demo-grid-2 {
-    display: grid;
-    grid-template-columns: xs(1fr) md(1fr 1fr);
-    gap: density(4);
+  .bpd__slider {
+    flex: 1 1 12rem;
+    min-width: 0;
+    accent-color: palette(primary.main);
   }
 
-  .demo-code {
-    background: palette(neutral.light);
-    padding: density(3);
-    border-radius: radius(2);
-    font-family: font(code);
-    font-size: 0.9rem;
-    color: palette(neutral.dark);
-    overflow-x: auto;
-    border: border(1);
-    border-color: palette(neutral.main);
+  .bpd__number {
+    @ds-typo(body-sm);
+
+    display: inline-flex;
+    align-items: center;
+    gap: density(1);
+    color: palette(text.secondary);
   }
 
-  .demo-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
+  .bpd__input {
+    @ds-input(outlined 1);
+    @ds-typo(code);
+
+    width: space(12);
   }
 
-  .demo-table th {
-    text-align: left;
-    padding: density(2);
-    border-bottom: border(2);
-    border-bottom-color: palette(neutral.light);
-    color: palette(neutral.dark);
-    font-weight: 600;
+  .bpd__button {
+    @ds-button(outlined 2);
+    @ds-typo(body-sm);
+
+    cursor: pointer;
   }
 
-  .demo-table td {
-    padding: density(2);
-    border-bottom: border(1);
-    border-bottom-color: palette(neutral.light);
-    color: palette(neutral.main);
+  .bpd__inspect-status {
+    @ds-typo(body-sm);
+
+    margin: density(0);
+    color: palette(text.secondary);
   }
 
-  .demo-table code {
-    background: palette(neutral.light);
-    padding: 2px 6px;
-    border-radius: radius(1);
-    font-family: font(code);
-    font-size: 0.85em;
-    color: palette(primary.dark);
+  .bpd__inspect .doc-section__table-wrap {
+    margin-block: density(0);
   }
 
   /* Breakpoint blocks: each chip is outlined below its breakpoint and takes the contained
@@ -99,7 +136,7 @@
     flex-wrap: wrap;
     gap: density(2);
     margin-block: density(3);
-    padding: 0;
+    padding: density(0);
     list-style: none;
   }
 
