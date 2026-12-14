@@ -277,6 +277,37 @@ $pfe-palette: (
   @ds-button(outlined 2);
 }
 
+/* "Update tones": the role's light, dark and contrast, made from its main. */
+.pfe__tones {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  padding-top: density(3);
+  border-top: border(1);
+  border-top-color: palette(divider.main);
+}
+
+.pfe__tones-title {
+  @ds-typo(subtitle2);
+}
+
+.pfe__tones-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(3);
+}
+
+.pfe__tones-go {
+  @ds-button(contained primary 2);
+}
+
+.pfe__tones-note {
+  @ds-typo(caption);
+
+  color: palette(success.main);
+}
+
 .pfe__error {
   @ds-typo(caption);
 

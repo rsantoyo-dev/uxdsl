@@ -19,6 +19,7 @@ import {
   toHex6,
   PICKER_FALLBACK,
 } from '../lib/palette-editing'
+import { isToneFamily, tonesPatch } from '../lib/palette-tones'
 
 // A Palette variant's color comes from a class PaletteFamilyEditor.uxdsl generates for every
 // family and variant of the theme: .pfe-fill--primary-main { background: palette(primary.main) }.
@@ -29,6 +30,9 @@ const ink = (key: string) => `pfe-ink--${key.replace('.', '-')}`
 
 type Mode = 'light' | 'dark'
 type Source = 'collection' | 'role' | 'free'
+/** "light, dark and contrast". */
+const listed = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(''))
+type TonesResult = { ok: true; patch: Record<string, unknown>; written: Array<{ path: string; value: string }> } | { ok: false; reason: string }
 
 const SOURCES: Array<{ id: Source; label: string; hint: string }> = [
   { id: 'collection', label: 'Color collection', hint: 'Writes color(family.shade): the variant follows that shade of the theme’s colors.' },
@@ -81,6 +85,10 @@ export default function PaletteFamilyEditor({ defaultFamily = 'primary' }: { def
   const sampleRef = useRef<HTMLDivElement>(null)
   const currentRef = useRef<HTMLSpanElement>(null)
   const edited = `${family}.${variant}`
+  // "Update tones": light, dark and contrast made from main, for the mode on the page or for both.
+  const isTone = useMemo(() => isToneFamily(activeThemeData, family), [activeThemeData, family])
+  const [tonesBoth, setTonesBoth] = useState(false)
+  const [tonesNote, setTonesNote] = useState<string | null>(null)
 
   // Selecting another variant, or a change from elsewhere (the JSON part, another theme),
   // shows the source that value is written with.
@@ -108,6 +116,27 @@ export default function PaletteFamilyEditor({ defaultFamily = 'primary' }: { def
       setCustomTheme(customThemeName || 'Custom Theme', patchFor(mode, family, variant, value))
       setError(null)
     } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause))
+    }
+  }
+
+  // What was made is said until another role or mode is on screen.
+  useEffect(() => { setTonesNote(null) }, [family, mode])
+
+  const updateTones = () => {
+    const made = tonesPatch(activeThemeData, family, { mode, both: tonesBoth }) as TonesResult
+    if (!made.ok) {
+      setTonesNote(null)
+      setError(made.reason)
+      return
+    }
+    try {
+      setCustomTheme(customThemeName || 'Custom Theme', made.patch)
+      setError(null)
+      const names = Array.from(new Set(made.written.map((entry) => entry.path.split('.').pop() || '').filter((name) => name !== 'main')))
+      setTonesNote(`${listed(names)} of ${family} made from main, for ${tonesBoth ? 'light and dark mode; the other mode got a main of the same hue' : `${mode} mode`}.`)
+    } catch (cause) {
+      setTonesNote(null)
       setError(cause instanceof Error ? cause.message : String(cause))
     }
   }
@@ -275,6 +304,28 @@ export default function PaletteFamilyEditor({ defaultFamily = 'primary' }: { def
                 placeholder="Any CSS color: hex, rgb(), oklch()…"
               />
               <button type="button" className="pfe__apply" onClick={applyFreeText}>Apply</button>
+            </div>
+          )}
+
+          {isTone && (
+            <div className="pfe__tones">
+              <span className="pfe__tones-title">Tones of {family}</span>
+              <div className="pfe__tones-row">
+                <div className="pfe__segmented" role="radiogroup" aria-label="Modes to make the tones for">
+                  <button type="button" role="radio" aria-checked={!tonesBoth} className={`pfe__segment${selected(!tonesBoth)}`} onClick={() => setTonesBoth(false)}>
+                    {mode === 'dark' ? 'Dark only' : 'Light only'}
+                  </button>
+                  <button type="button" role="radio" aria-checked={tonesBoth} className={`pfe__segment${selected(tonesBoth)}`} onClick={() => setTonesBoth(true)}>
+                    Light and dark
+                  </button>
+                </div>
+                <button type="button" className="pfe__tones-go" onClick={updateTones}>Update tones</button>
+              </div>
+              <p className="pfe__hint">
+                Makes {listed(variants.filter((name) => name === 'light' || name === 'dark' || name === 'contrast'))} from <code>{family}.main</code>
+                {tonesBoth ? `, and gives ${mode === 'dark' ? 'light' : 'dark'} mode a main of the same hue with its own tones.` : `, in ${mode} mode.`}
+              </p>
+              {tonesNote && <p className="pfe__tones-note" role="status">{tonesNote}</p>}
             </div>
           )}
 
