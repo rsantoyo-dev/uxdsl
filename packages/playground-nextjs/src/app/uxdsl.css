@@ -8208,9 +8208,9 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-secondary);
 }
 
-/* The live pieces of /docs/palette (PaletteLive.tsx). The swatches' colors are the classes of
-   PaletteFamilyEditor.uxdsl; the marks shared with the other token pages are DocLive.uxdsl.
-   Every value is a UXDSL token, role or directive; the literals left are layout (flex). */
+/* The live pieces of /docs/palette (PaletteLive.tsx). A swatch's color is PaletteFill's; the
+   marks shared with the other token pages are DocLive.uxdsl. Every value is a UXDSL token,
+   role or directive; the literals left are layout (flex). */
 /* A role's color, next to its name. */
 .pld__dot {
   display: inline-block;

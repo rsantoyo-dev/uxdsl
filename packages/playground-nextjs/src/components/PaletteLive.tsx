@@ -3,24 +3,23 @@
 import { useMemo } from 'react'
 import { getToneFamilies } from 'uxdsl/language'
 import { useTheme } from './ThemeContext'
+import { PaletteFill } from './ColorCollection'
 import { contrastRatio, groupRoles, isInherited, paletteFor, roleGroups } from '../lib/palette-editing'
 import { colorAt, paletteVariables } from '../lib/palette-colors'
 
 // The live pieces of /docs/palette. Each reads the Palette of the theme the page is running
 // (ThemeContext, the one the Palette part of the theme handler at the top of the page edits)
 // and the mode the page is in. So a role recolored there, or the page switched to dark, moves
-// every value here; nothing is typed by hand. A swatch is a class PaletteFamilyEditor.uxdsl
-// writes for every role of the base theme (.pfe-fill--primary-main is
-// `background: palette(primary.main)`), so it is the token itself. The marks shared with the
-// other token pages (dlv__*) are DocLive.uxdsl.
+// every value here; nothing is typed by hand. A swatch is PaletteFill, what
+// `background: palette(role)` compiles to, so a role added to the theme (in the JSON part of
+// the handler) is drawn like the base theme's. The marks shared with the other token pages
+// (dlv__*) are DocLive.uxdsl.
 
 type Mode = 'light' | 'dark'
 type Palette = Record<string, Record<string, string>>
 type Group = { label: string; roles: Array<{ family: string; keys: string[] }> }
 
 const MODES: Mode[] = ['light', 'dark']
-const fill = (key: string) => `pfe-fill--${key.replace('.', '-')}`
-const ink = (key: string) => `pfe-ink--${key.replace('.', '-')}`
 const variantOf = (key: string) => key.slice(key.indexOf('.') + 1)
 // The colors of the page itself: as a tone they only make sense filled (contained).
 const CANVAS = new Set(['surface', 'light', 'dark'])
@@ -51,7 +50,7 @@ export function PaletteNow({ role }: { role: string }) {
   const [family, variant] = role.split('.')
   return (
     <strong className="dlv__now">
-      <span className={`pld__dot ${fill(role)}`} aria-hidden="true" /> <code>{palettes[mode]?.[family]?.[variant] ?? ''}</code>
+      <PaletteFill role={role} className="pld__dot" aria-hidden="true" /> <code>{palettes[mode]?.[family]?.[variant] ?? ''}</code>
     </strong>
   )
 }
@@ -97,7 +96,7 @@ export function PaletteRoles() {
                       const kept = m === 'dark' && isInherited(theme, role.family, variant)
                       return (
                         <span key={key} className={`pld__line${kept ? ' is-kept' : ''}`}>
-                          {m === mode && <span className={`pld__dot ${fill(key)}`} aria-hidden="true" />}
+                          {m === mode && <PaletteFill role={key} className="pld__dot" aria-hidden="true" />}
                           <code>{variant}</code>
                           <span className="dlv__from">{palettes[m]?.[role.family]?.[variant] ?? ''}{kept && ' · light kept'}</span>
                         </span>
@@ -136,7 +135,7 @@ export function PalettePairs() {
     <ul className="pld__pairs" aria-label={`Each tone's main with its contrast, in ${mode} mode`}>
       {pairs.map(({ family, ratio }) => (
         <li key={family} className="pld__pair" data-testid={`palette-pair-${family}`}>
-          <span className={`pld__sample ${fill(`${family}.main`)} ${ink(`${family}.contrast`)}`}>{family}</span>
+          <PaletteFill role={`${family}.main`} ink={`${family}.contrast`} className="pld__sample">{family}</PaletteFill>
           <span className={ratio !== null && ratio < AA ? 'dlv__warn' : 'dlv__note'}>
             {ratio === null ? 'not a plain color' : `${ratio.toFixed(1)}:1${ratio < AA ? ', under 4.5' : ''}`}
           </span>

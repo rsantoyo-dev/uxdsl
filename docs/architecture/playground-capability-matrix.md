@@ -39,7 +39,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 15 | 15 |
+| inlineStyleObjects | 16 | 16 |
 | hexColorsInTsx | 12 | 12 |
 
 ## Directives
