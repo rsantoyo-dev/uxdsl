@@ -1211,6 +1211,7 @@ Review these documentation sources for alignment:
 - `packages/playground-nextjs/src/components/SpacingDocumentation.tsx`
 - `packages/playground-nextjs/src/components/SpacingAgentGuidance.tsx`
 - `packages/playground-nextjs/src/components/SpacingPrinciple.tsx`
+- `packages/playground-nextjs/src/components/PaletteDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ColorDocumentation.tsx`
 - `packages/playground-nextjs/src/components/BreakpointDocumentation.tsx`
 - `packages/playground-nextjs/src/components/TypographyDocumentation.tsx`

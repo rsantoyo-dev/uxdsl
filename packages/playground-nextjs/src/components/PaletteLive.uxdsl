@@ -1,0 +1,84 @@
+/* The live pieces of /docs/palette (PaletteLive.tsx). A swatch's color is PaletteFill's; the
+   marks shared with the other token pages are DocLive.uxdsl. Every value is a UXDSL token,
+   role or directive; the literals left are layout (flex). */
+
+/* A role's color, next to its name. */
+.pld__dot {
+  display: inline-block;
+  width: space(4);
+  height: space(4);
+  border: border(1);
+  border-radius: radius(circle);
+  vertical-align: middle;
+}
+
+/* The roles: a family per row, a mode per column, a variant per line. */
+.pld__roles td,
+.pld__roles th {
+  white-space: nowrap;
+}
+
+.pld__group > th {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+  text-transform: uppercase;
+}
+
+.pld__line {
+  display: flex;
+  align-items: center;
+  gap: density(1);
+}
+
+.pld__line.is-kept > code {
+  color: palette(text.secondary);
+}
+
+/* main behind, contrast in front: one sample per tone. */
+.pld__pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: density(3);
+  margin-block: density(4);
+  padding: density(0);
+  list-style: none;
+}
+
+.pld__pair {
+  display: flex;
+  flex-direction: column;
+  gap: density(1);
+}
+
+.pld__sample {
+  @ds-typo(subtitle2);
+
+  display: block;
+  padding: density(2) density(3);
+  border: border(1);
+  border-radius: radius(2);
+  text-align: center;
+}
+
+/* The mode switch of the Dark mode section. */
+.pld__switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(2) density(3);
+}
+
+.pld__switch-note {
+  @ds-typo(caption);
+
+  flex: 1 1 space(14);
+  color: palette(text.secondary);
+}
+
+.pld__button {
+  @ds-button(outlined 2);
+  @ds-typo(body-sm);
+
+  cursor: pointer;
+}

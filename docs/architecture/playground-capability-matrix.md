@@ -39,8 +39,8 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 18 | 18 |
-| hexColorsInTsx | 10 | 10 |
+| inlineStyleObjects | 16 | 16 |
+| hexColorsInTsx | 12 | 12 |
 
 ## Directives
 
@@ -93,7 +93,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `fonts` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 | `inputs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
-| `modes` | live | live | `src/app/docs/theme/page.tsx`, `src/components/CodeBlock.tsx`, `src/components/ColorDocumentation.tsx` |
+| `modes` | live | live | `src/app/docs/theme/page.tsx`, `src/components/CodeBlock.tsx`, `src/components/PaletteDocumentation.tsx` |
 | `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `radii` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `shadows` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AgentGuidance.uxdsl` |
@@ -120,7 +120,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
 | `button.active` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx`, `src/lib/language-reference.ts` |
+| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx`, `src/components/PaletteDocumentation.tsx` |
 | `button.focus` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
 | `button.focusvisible` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
 | `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
@@ -150,7 +150,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `generateThemeCss` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/ThemeScript.tsx` |
 | `getAppliedTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
 | `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/DensityEditor.tsx` |
-| `getToneFamilies` | live | live | `src/components/RuntimeEngines.tsx` |
+| `getToneFamilies` | live | live | `src/components/PaletteLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `googleFontsImportUrls` | live | live | `src/app/docs/theme/page.tsx`, `src/components/RuntimeEngines.tsx` |
 | `inputDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
 | `inspectButtonTheme` | live | live | `src/components/DemoButtons.tsx` |

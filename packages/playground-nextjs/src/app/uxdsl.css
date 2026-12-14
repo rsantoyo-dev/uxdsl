@@ -1849,6 +1849,103 @@ input[type=range]::-moz-range-thumb:hover {
   outline-offset: var(--uxdsl__space__1);
 }
 
+/* The live pieces of /docs/colors (ColorLive.tsx). A swatch's color is ColorFill's; the marks
+   shared with the other token pages are DocLive.uxdsl. Every value is a UXDSL token, role or
+   directive; the literals left are layout (flex, position). */
+/* A color, next to its name. */
+.cld__dot {
+  display: inline-block;
+  width: var(--uxdsl__space__4);
+  height: var(--uxdsl__space__4);
+  border: var(--uxdsl__border__1);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* The collection: a family per row, its shades side by side. */
+.cld__families td:first-child,
+.cld__families td:last-child {
+  white-space: nowrap;
+}
+
+.cld__shades {
+  display: flex;
+  overflow: hidden;
+  width: fit-content;
+  border: var(--uxdsl__border__1);
+  border-radius: var(--uxdsl__radius__1);
+}
+
+.cld__chip {
+  width: var(--uxdsl__space__6);
+  height: var(--uxdsl__space__6);
+}
+
+.cld__line {
+  display: flex;
+  align-items: center;
+  gap: var(--uxdsl__density__1);
+}
+
+/* An alpha: the same text under three scrims. */
+.cld__scrims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uxdsl__density__3);
+  margin-block: var(--uxdsl__density__4);
+  padding: var(--uxdsl__density__0);
+  list-style: none;
+}
+
+.cld__scrim-case {
+  font-family: var(--uxdsl__typography__body-sm-font-family);
+  font-size: var(--uxdsl__typography__body-sm-font-size);
+  line-height: var(--uxdsl__typography__body-sm-line-height);
+  font-weight: var(--uxdsl__typography__body-sm-font-weight);
+  letter-spacing: var(--uxdsl__typography__body-sm-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__body-sm-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__body-sm-margin-block-end);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__1);
+}
+
+.cld__under {
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: var(--uxdsl__density__3) var(--uxdsl__density__4);
+  border: var(--uxdsl__border__1);
+  border-radius: var(--uxdsl__radius__2);
+  background: var(--uxdsl__color__white);
+  color: var(--uxdsl__color__black);
+  text-align: center;
+}
+
+.cld__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.cld__scrim--25 {
+  background: color-mix(in srgb, var(--uxdsl__color__black) 25%, transparent);
+}
+
+.cld__scrim--50 {
+  background: color-mix(in srgb, var(--uxdsl__color__black) 50%, transparent);
+}
+
+.cld__scrim--75 {
+  background: color-mix(in srgb, var(--uxdsl__color__black) 75%, transparent);
+}
+
 /* The Colors editor of the Live theme handler (/docs/theme). Every value is a UXDSL token,
    role or directive; the literals left are layout (grid, flex). */
 .cle__hint {
@@ -3055,568 +3152,6 @@ input[type=range]::-moz-range-thumb:hover {
 }
 #DemoButtons label {
   margin-inline-end: var(--uxdsl__density__2);
-}
-
-/* DemoColors styles - Scoped */
-#DemoColors .demo-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__3);
-}
-#DemoColors .demo-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoColors .demo-title {
-  font-family: var(--uxdsl__typography__h4-font-family);
-  font-size: var(--uxdsl__typography__h4-font-size);
-  line-height: var(--uxdsl__typography__h4-line-height);
-  font-weight: var(--uxdsl__typography__h4-font-weight);
-  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);
-  margin: 0;
-}
-#DemoColors .demo-subtitle {
-  font-family: var(--uxdsl__typography__body-font-family);
-  font-size: var(--uxdsl__typography__body-font-size);
-  line-height: var(--uxdsl__typography__body-line-height);
-  font-weight: var(--uxdsl__typography__body-font-weight);
-  letter-spacing: var(--uxdsl__typography__body-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__body-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__body-margin-block-end);
-  max-width: 720px;
-}
-#DemoColors .colors-stack {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: var(--uxdsl__density__4);
-}
-#DemoColors .color-family {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoColors .family-title {
-  font-family: var(--uxdsl__typography__h5-font-family);
-  font-size: var(--uxdsl__typography__h5-font-size);
-  line-height: var(--uxdsl__typography__h5-line-height);
-  font-weight: var(--uxdsl__typography__h5-font-weight);
-  letter-spacing: var(--uxdsl__typography__h5-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h5-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h5-margin-block-end);
-  margin: 0;
-  text-transform: capitalize;
-}
-#DemoColors .family-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__1);
-}
-#DemoColors .color-token {
-  border-radius: var(--uxdsl__radius__1);
-  padding: var(--uxdsl__density__1);
-  background: color-mix(in srgb, var(--uxdsl__palette__surface-main) 20%, transparent);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  height: var(--uxdsl__density__8);
-  min-width: 0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-#DemoColors .color-token:hover {
-  transform: scale(1.05);
-  z-index: 1;
-  box-shadow: var(--uxdsl__shadow__2);
-}
-#DemoColors .token-shade {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-weight: bold;
-  opacity: 0.9;
-  pointer-events: none;
-}
-#DemoColors .token-values {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--uxdsl__space__1);
-  position: absolute;
-  bottom: var(--uxdsl__density__1);
-  right: var(--uxdsl__density__1);
-  pointer-events: none;
-}
-#DemoColors .token-hex {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-family: monospace;
-  font-weight: bold;
-  font-size: 0.75em;
-}
-#DemoColors .token-rgb {
-  font-family: var(--uxdsl__typography__tag-font-family);
-  font-size: var(--uxdsl__typography__tag-font-size);
-  line-height: var(--uxdsl__typography__tag-line-height);
-  font-weight: var(--uxdsl__typography__tag-font-weight);
-  letter-spacing: var(--uxdsl__typography__tag-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__tag-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__tag-margin-block-end);
-  font-family: monospace;
-  opacity: 0.7;
-  font-size: 0.65em;
-}
-#DemoColors {
-  /* Interactive Playground */
-}
-#DemoColors .surfaces-playground-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoColors .surface-playground {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__3);
-  padding: var(--uxdsl__surface__outlined-padding);
-  border-radius: var(--uxdsl__surface__outlined-radius);
-  background: var(--uxdsl__surface__outlined-bg);
-  color: var(--uxdsl__surface__outlined-color);
-  border: var(--uxdsl__surface__outlined-border);
-  border-color: var(--uxdsl__surface__outlined-border-color);
-  box-shadow: var(--uxdsl__surface__outlined-shadow);
-  padding: var(--uxdsl__density__3);
-  background: color-mix(in srgb, var(--uxdsl__palette__surface-light) 30%, transparent);
-}
-@media (min-width: 768px){
-#DemoColors .surface-playground {
-  flex-direction: row;
-  align-items: flex-start;
-} }
-#DemoColors .surface-playground__controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-  min-width: 250px;
-}
-#DemoColors .surface-playground__controls label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__1);
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-#DemoColors .surface-playground__controls select { box-sizing: border-box; font: inherit; width: 100%; padding: var(--uxdsl__surface__outlined-padding); border-radius: var(--uxdsl__surface__outlined-radius); background: transparent; color: var(--uxdsl__palette__neutral-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__neutral-main); box-shadow: var(--uxdsl__surface__outlined-shadow); caret-color: var(--uxdsl__input__outlined-tone-neutral-base-caret, var(--uxdsl__input__outlined-base-caret)); --uxdsl__input__tone-main: var(--uxdsl__palette__neutral-main); --uxdsl__input__tone-dark: var(--uxdsl__palette__neutral-dark); --uxdsl__input__tone-contrast: var(--uxdsl__palette__neutral-contrast);
-  padding: var(--uxdsl__density__1);
-}
-#DemoColors .surface-playground__controls select::placeholder { color: var(--uxdsl__input__outlined-tone-neutral-base-placeholder, var(--uxdsl__input__outlined-base-placeholder)); }
-#DemoColors .surface-playground__controls select:focus { border-color: var(--uxdsl__input__outlined-tone-neutral-focus-border-color, var(--uxdsl__input__outlined-focus-border-color)); }
-#DemoColors .surface-playground__controls select:invalid, #DemoColors .surface-playground__controls select[aria-invalid="true"] { border-color: var(--uxdsl__input__outlined-tone-neutral-invalid-border-color, var(--uxdsl__input__outlined-invalid-border-color)); }
-#DemoColors .surface-playground__controls select:disabled, #DemoColors .surface-playground__controls select[aria-disabled="true"] { opacity: var(--uxdsl__input__outlined-tone-neutral-disabled-opacity, var(--uxdsl__input__outlined-disabled-opacity)); cursor: var(--uxdsl__input__outlined-tone-neutral-disabled-cursor, var(--uxdsl__input__outlined-disabled-cursor)); }
-#DemoColors .surface-playground__preview {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoColors .demo-code-block {
-  padding: var(--uxdsl__surface__outlined-padding);
-  border-radius: var(--uxdsl__surface__outlined-radius);
-  background: var(--uxdsl__surface__outlined-bg);
-  color: var(--uxdsl__surface__outlined-color);
-  border: var(--uxdsl__surface__outlined-border);
-  border-color: var(--uxdsl__surface__outlined-border-color);
-  box-shadow: var(--uxdsl__surface__outlined-shadow);
-  border-radius: var(--uxdsl__radius__2);
-  overflow: hidden;
-}
-#DemoColors .code-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
-  background: var(--uxdsl__palette__neutral-dark);
-  color: var(--uxdsl__palette__neutral-contrast);
-}
-#DemoColors .code-file {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  opacity: 0.8;
-}
-#DemoColors .chip--blue-50 {
-  background: var(--uxdsl__color__blue-50);
-}
-#DemoColors .chip--blue-100 {
-  background: var(--uxdsl__color__blue-100);
-}
-#DemoColors .chip--blue-200 {
-  background: var(--uxdsl__color__blue-200);
-}
-#DemoColors .chip--blue-300 {
-  background: var(--uxdsl__color__blue-300);
-}
-#DemoColors .chip--blue-400 {
-  background: var(--uxdsl__color__blue-400);
-}
-#DemoColors .chip--blue-500 {
-  background: var(--uxdsl__color__blue-500);
-}
-#DemoColors .chip--blue-600 {
-  background: var(--uxdsl__color__blue-600);
-}
-#DemoColors .chip--blue-700 {
-  background: var(--uxdsl__color__blue-700);
-}
-#DemoColors .chip--blue-800 {
-  background: var(--uxdsl__color__blue-800);
-}
-#DemoColors .chip--blue-900 {
-  background: var(--uxdsl__color__blue-900);
-}
-#DemoColors .chip--indigo-50 {
-  background: var(--uxdsl__color__indigo-50);
-}
-#DemoColors .chip--indigo-100 {
-  background: var(--uxdsl__color__indigo-100);
-}
-#DemoColors .chip--indigo-200 {
-  background: var(--uxdsl__color__indigo-200);
-}
-#DemoColors .chip--indigo-300 {
-  background: var(--uxdsl__color__indigo-300);
-}
-#DemoColors .chip--indigo-400 {
-  background: var(--uxdsl__color__indigo-400);
-}
-#DemoColors .chip--indigo-500 {
-  background: var(--uxdsl__color__indigo-500);
-}
-#DemoColors .chip--indigo-600 {
-  background: var(--uxdsl__color__indigo-600);
-}
-#DemoColors .chip--indigo-700 {
-  background: var(--uxdsl__color__indigo-700);
-}
-#DemoColors .chip--indigo-800 {
-  background: var(--uxdsl__color__indigo-800);
-}
-#DemoColors .chip--indigo-900 {
-  background: var(--uxdsl__color__indigo-900);
-}
-#DemoColors .chip--purple-50 {
-  background: var(--uxdsl__color__purple-50);
-}
-#DemoColors .chip--purple-100 {
-  background: var(--uxdsl__color__purple-100);
-}
-#DemoColors .chip--purple-200 {
-  background: var(--uxdsl__color__purple-200);
-}
-#DemoColors .chip--purple-300 {
-  background: var(--uxdsl__color__purple-300);
-}
-#DemoColors .chip--purple-400 {
-  background: var(--uxdsl__color__purple-400);
-}
-#DemoColors .chip--purple-500 {
-  background: var(--uxdsl__color__purple-500);
-}
-#DemoColors .chip--purple-600 {
-  background: var(--uxdsl__color__purple-600);
-}
-#DemoColors .chip--purple-700 {
-  background: var(--uxdsl__color__purple-700);
-}
-#DemoColors .chip--purple-800 {
-  background: var(--uxdsl__color__purple-800);
-}
-#DemoColors .chip--purple-900 {
-  background: var(--uxdsl__color__purple-900);
-}
-#DemoColors .chip--pink-50 {
-  background: var(--uxdsl__color__pink-50);
-}
-#DemoColors .chip--pink-100 {
-  background: var(--uxdsl__color__pink-100);
-}
-#DemoColors .chip--pink-200 {
-  background: var(--uxdsl__color__pink-200);
-}
-#DemoColors .chip--pink-300 {
-  background: var(--uxdsl__color__pink-300);
-}
-#DemoColors .chip--pink-400 {
-  background: var(--uxdsl__color__pink-400);
-}
-#DemoColors .chip--pink-500 {
-  background: var(--uxdsl__color__pink-500);
-}
-#DemoColors .chip--pink-600 {
-  background: var(--uxdsl__color__pink-600);
-}
-#DemoColors .chip--pink-700 {
-  background: var(--uxdsl__color__pink-700);
-}
-#DemoColors .chip--pink-800 {
-  background: var(--uxdsl__color__pink-800);
-}
-#DemoColors .chip--pink-900 {
-  background: var(--uxdsl__color__pink-900);
-}
-#DemoColors .chip--red-50 {
-  background: var(--uxdsl__color__red-50);
-}
-#DemoColors .chip--red-100 {
-  background: var(--uxdsl__color__red-100);
-}
-#DemoColors .chip--red-200 {
-  background: var(--uxdsl__color__red-200);
-}
-#DemoColors .chip--red-300 {
-  background: var(--uxdsl__color__red-300);
-}
-#DemoColors .chip--red-400 {
-  background: var(--uxdsl__color__red-400);
-}
-#DemoColors .chip--red-500 {
-  background: var(--uxdsl__color__red-500);
-}
-#DemoColors .chip--red-600 {
-  background: var(--uxdsl__color__red-600);
-}
-#DemoColors .chip--red-700 {
-  background: var(--uxdsl__color__red-700);
-}
-#DemoColors .chip--red-800 {
-  background: var(--uxdsl__color__red-800);
-}
-#DemoColors .chip--red-900 {
-  background: var(--uxdsl__color__red-900);
-}
-#DemoColors .chip--orange-50 {
-  background: var(--uxdsl__color__orange-50);
-}
-#DemoColors .chip--orange-100 {
-  background: var(--uxdsl__color__orange-100);
-}
-#DemoColors .chip--orange-200 {
-  background: var(--uxdsl__color__orange-200);
-}
-#DemoColors .chip--orange-300 {
-  background: var(--uxdsl__color__orange-300);
-}
-#DemoColors .chip--orange-400 {
-  background: var(--uxdsl__color__orange-400);
-}
-#DemoColors .chip--orange-500 {
-  background: var(--uxdsl__color__orange-500);
-}
-#DemoColors .chip--orange-600 {
-  background: var(--uxdsl__color__orange-600);
-}
-#DemoColors .chip--orange-700 {
-  background: var(--uxdsl__color__orange-700);
-}
-#DemoColors .chip--orange-800 {
-  background: var(--uxdsl__color__orange-800);
-}
-#DemoColors .chip--orange-900 {
-  background: var(--uxdsl__color__orange-900);
-}
-#DemoColors .chip--yellow-50 {
-  background: var(--uxdsl__color__yellow-50);
-}
-#DemoColors .chip--yellow-100 {
-  background: var(--uxdsl__color__yellow-100);
-}
-#DemoColors .chip--yellow-200 {
-  background: var(--uxdsl__color__yellow-200);
-}
-#DemoColors .chip--yellow-300 {
-  background: var(--uxdsl__color__yellow-300);
-}
-#DemoColors .chip--yellow-400 {
-  background: var(--uxdsl__color__yellow-400);
-}
-#DemoColors .chip--yellow-500 {
-  background: var(--uxdsl__color__yellow-500);
-}
-#DemoColors .chip--yellow-600 {
-  background: var(--uxdsl__color__yellow-600);
-}
-#DemoColors .chip--yellow-700 {
-  background: var(--uxdsl__color__yellow-700);
-}
-#DemoColors .chip--yellow-800 {
-  background: var(--uxdsl__color__yellow-800);
-}
-#DemoColors .chip--yellow-900 {
-  background: var(--uxdsl__color__yellow-900);
-}
-#DemoColors .chip--green-50 {
-  background: var(--uxdsl__color__green-50);
-}
-#DemoColors .chip--green-100 {
-  background: var(--uxdsl__color__green-100);
-}
-#DemoColors .chip--green-200 {
-  background: var(--uxdsl__color__green-200);
-}
-#DemoColors .chip--green-300 {
-  background: var(--uxdsl__color__green-300);
-}
-#DemoColors .chip--green-400 {
-  background: var(--uxdsl__color__green-400);
-}
-#DemoColors .chip--green-500 {
-  background: var(--uxdsl__color__green-500);
-}
-#DemoColors .chip--green-600 {
-  background: var(--uxdsl__color__green-600);
-}
-#DemoColors .chip--green-700 {
-  background: var(--uxdsl__color__green-700);
-}
-#DemoColors .chip--green-800 {
-  background: var(--uxdsl__color__green-800);
-}
-#DemoColors .chip--green-900 {
-  background: var(--uxdsl__color__green-900);
-}
-#DemoColors .chip--teal-50 {
-  background: var(--uxdsl__color__teal-50);
-}
-#DemoColors .chip--teal-100 {
-  background: var(--uxdsl__color__teal-100);
-}
-#DemoColors .chip--teal-200 {
-  background: var(--uxdsl__color__teal-200);
-}
-#DemoColors .chip--teal-300 {
-  background: var(--uxdsl__color__teal-300);
-}
-#DemoColors .chip--teal-400 {
-  background: var(--uxdsl__color__teal-400);
-}
-#DemoColors .chip--teal-500 {
-  background: var(--uxdsl__color__teal-500);
-}
-#DemoColors .chip--teal-600 {
-  background: var(--uxdsl__color__teal-600);
-}
-#DemoColors .chip--teal-700 {
-  background: var(--uxdsl__color__teal-700);
-}
-#DemoColors .chip--teal-800 {
-  background: var(--uxdsl__color__teal-800);
-}
-#DemoColors .chip--teal-900 {
-  background: var(--uxdsl__color__teal-900);
-}
-#DemoColors .chip--cyan-50 {
-  background: var(--uxdsl__color__cyan-50);
-}
-#DemoColors .chip--cyan-100 {
-  background: var(--uxdsl__color__cyan-100);
-}
-#DemoColors .chip--cyan-200 {
-  background: var(--uxdsl__color__cyan-200);
-}
-#DemoColors .chip--cyan-300 {
-  background: var(--uxdsl__color__cyan-300);
-}
-#DemoColors .chip--cyan-400 {
-  background: var(--uxdsl__color__cyan-400);
-}
-#DemoColors .chip--cyan-500 {
-  background: var(--uxdsl__color__cyan-500);
-}
-#DemoColors .chip--cyan-600 {
-  background: var(--uxdsl__color__cyan-600);
-}
-#DemoColors .chip--cyan-700 {
-  background: var(--uxdsl__color__cyan-700);
-}
-#DemoColors .chip--cyan-800 {
-  background: var(--uxdsl__color__cyan-800);
-}
-#DemoColors .chip--cyan-900 {
-  background: var(--uxdsl__color__cyan-900);
-}
-#DemoColors .chip--gray-50 {
-  background: var(--uxdsl__color__gray-50);
-}
-#DemoColors .chip--gray-100 {
-  background: var(--uxdsl__color__gray-100);
-}
-#DemoColors .chip--gray-200 {
-  background: var(--uxdsl__color__gray-200);
-}
-#DemoColors .chip--gray-300 {
-  background: var(--uxdsl__color__gray-300);
-}
-#DemoColors .chip--gray-400 {
-  background: var(--uxdsl__color__gray-400);
-}
-#DemoColors .chip--gray-500 {
-  background: var(--uxdsl__color__gray-500);
-}
-#DemoColors .chip--gray-600 {
-  background: var(--uxdsl__color__gray-600);
-}
-#DemoColors .chip--gray-700 {
-  background: var(--uxdsl__color__gray-700);
-}
-#DemoColors .chip--gray-800 {
-  background: var(--uxdsl__color__gray-800);
-}
-#DemoColors .chip--gray-900 {
-  background: var(--uxdsl__color__gray-900);
-}
-
-/* MIG-B7-17 phase B (4): were inline style={{}} in DemoColors.tsx (the text color of each chip
-   and of the live preview is computed at runtime and stays inline). */
-#DemoColors .color-token {
-  position: relative;
-}
-
-.color-picker-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.color-live-preview {
-  padding: var(--uxdsl__space__4);
-  border-radius: var(--uxdsl__space__2);
-  text-align: center;
-  font-weight: bold;
-  font-size: 1.2rem;
-  transition: all 0.2s ease;
 }
 
 /* DemoShadows styles - Scoped */
@@ -8673,223 +8208,116 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-secondary);
 }
 
-/* Palette Playground Scoped Styles */
-#PalettePlayground {
-  height: 100%; /* MIG-B7-17 phase B (4): was inline style={{}} on the root */
+/* The live pieces of /docs/palette (PaletteLive.tsx). A swatch's color is PaletteFill's; the
+   marks shared with the other token pages are DocLive.uxdsl. Every value is a UXDSL token,
+   role or directive; the literals left are layout (flex). */
+/* A role's color, next to its name. */
+.pld__dot {
+  display: inline-block;
+  width: var(--uxdsl__space__4);
+  height: var(--uxdsl__space__4);
+  border: var(--uxdsl__border__1);
+  border-radius: 50%;
+  vertical-align: middle;
 }
-#PalettePlayground .playground-wrapper {
+
+/* The roles: a family per row, a mode per column, a variant per line. */
+.pld__roles td,
+.pld__roles th {
+  white-space: nowrap;
+}
+
+.pld__group > th {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  color: var(--uxdsl__palette__text-secondary);
+  text-transform: uppercase;
+}
+
+.pld__line {
   display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__3);
+  align-items: center;
+  gap: var(--uxdsl__density__1);
 }
-#PalettePlayground .playground-controls {
+
+.pld__line.is-kept > code {
+  color: var(--uxdsl__palette__text-secondary);
+}
+
+/* main behind, contrast in front: one sample per tone. */
+.pld__pairs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--uxdsl__density__2);
-  align-items: center;
-  width: 100%;
+  gap: var(--uxdsl__density__3);
+  margin-block: var(--uxdsl__density__4);
+  padding: var(--uxdsl__density__0);
+  list-style: none;
 }
-#PalettePlayground .control-group {
+
+.pld__pair {
   display: flex;
   flex-direction: column;
   gap: var(--uxdsl__density__1);
-  flex: 1;
-  min-width: 140px;
 }
-#PalettePlayground .control-label {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  color: var(--uxdsl__palette__neutral-dark);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-#PalettePlayground .control-select {
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
+
+.pld__sample {
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
+  display: block;
+  padding: var(--uxdsl__density__2) var(--uxdsl__density__3);
   border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-  border-radius: var(--uxdsl__radius__1);
-  background: var(--uxdsl__palette__surface-main);
-  color: var(--uxdsl__palette__surface-contrast);
-  font-size: 0.9rem;
-  cursor: pointer;
-  width: 100%;
-}
-#PalettePlayground .control-select:hover {
-  border-color: var(--uxdsl__palette__primary-main);
-}
-#PalettePlayground .control-select:focus {
-  outline: none;
-  border-color: var(--uxdsl__palette__primary-main);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
-}
-#PalettePlayground .preview-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__3);
-  background: var(--uxdsl__palette__surface-light);
-  padding: var(--uxdsl__density__3);
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: var(--uxdsl__palette__neutral-light);
   border-radius: var(--uxdsl__radius__2);
+  text-align: center;
 }
-#PalettePlayground .live-preview {
-  /* These will be set inline by React, but we provide defaults */
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--uxdsl__radius__2);
-  box-shadow: var(--uxdsl__shadow__1);
-  transition: all 0.3s ease;
-}
-#PalettePlayground .code-block {
-  padding: var(--uxdsl__surface__contained-padding);
-  border-radius: var(--uxdsl__surface__contained-radius);
-  background: var(--uxdsl__surface__contained-bg);
-  color: var(--uxdsl__surface__contained-color);
-  border: var(--uxdsl__surface__contained-border);
-  border-color: var(--uxdsl__surface__contained-border-color);
-  box-shadow: var(--uxdsl__surface__contained-shadow);
-  background: var(--uxdsl__palette__neutral-dark); /* Force dark background for code */
-  border-radius: var(--uxdsl__radius__2);
-  overflow: hidden;
-}
-#PalettePlayground .code-header {
-  background: color-mix(in srgb, var(--uxdsl__palette__neutral-dark) 50%, transparent); /* Slightly lighter than main bg */
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 10%, transparent);
-}
-#PalettePlayground .code-filename {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-family: monospace;
-  color: var(--uxdsl__palette__neutral-light);
-}
-#PalettePlayground {
-  /* MIG-B7-17 phase B (4): the toolbar, the preview's static half and the "CSS Usage" panel were
-     inline style={{}} in PalettePlayground.tsx (the preview's two colors are chosen at runtime and
-     stay inline). Values on the scale use space(), palette reads use palette(). */
-}
-#PalettePlayground .pp-toolbar {
+
+/* The mode switch of the Dark mode section. */
+.pld__switch {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--uxdsl__space__5);
-  width: 100%;
-}
-#PalettePlayground .pp-toolbar__column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__3);
-  flex: 1 1 200px;
-}
-#PalettePlayground .pp-toolbar__heading {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--uxdsl__palette__text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-#PalettePlayground .pp-toolbar__row {
-  display: flex;
-  gap: var(--uxdsl__space__3);
-}
-#PalettePlayground .control-group.pp-toolbar__control {
-  flex: 1;
-}
-#PalettePlayground .control-label.pp-toolbar__label {
-  font-size: 0.7rem;
-}
-#PalettePlayground .control-select.pp-toolbar__select {
-  padding: var(--uxdsl__space__2);
-  font-size: 0.8rem;
-}
-#PalettePlayground .live-preview.pp-preview {
-  padding: var(--uxdsl__space__4);
-  text-align: center;
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-#PalettePlayground .pp-usage {
-  margin-top: var(--uxdsl__space__6);
-  padding: var(--uxdsl__space__5);
-  background: var(--uxdsl__palette__surface-light);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-  border-radius: 6px;
-  text-align: left;
-}
-#PalettePlayground .pp-usage__header {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--uxdsl__space__3);
+  gap: var(--uxdsl__density__2) var(--uxdsl__density__3);
 }
-#PalettePlayground .pp-usage__title {
-  font-size: 0.8rem;
+
+.pld__switch-note {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  flex: 1 1 var(--uxdsl__space__14);
   color: var(--uxdsl__palette__text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
-#PalettePlayground .pp-code {
-  background: var(--uxdsl__palette__surface-dark);
-  padding: var(--uxdsl__space__4);
-  border-radius: 6px;
-  font-family: var(--uxdsl__font__code);
-  font-size: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__2);
-  overflow-x: auto;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-dark);
+
+.pld__button { padding: var(--uxdsl__density__2); border-radius: var(--uxdsl__radius__2); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow);
+  font-family: var(--uxdsl__typography__body-sm-font-family);
+  font-size: var(--uxdsl__typography__body-sm-font-size);
+  line-height: var(--uxdsl__typography__body-sm-line-height);
+  font-weight: var(--uxdsl__typography__body-sm-font-weight);
+  letter-spacing: var(--uxdsl__typography__body-sm-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__body-sm-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__body-sm-margin-block-end);
+  cursor: pointer;
 }
-#PalettePlayground .pp-code__line {
-  display: flex;
-  align-items: center;
-}
-#PalettePlayground .pp-code__indent {
-  padding-left: var(--uxdsl__space__5);
-}
-#PalettePlayground .pp-code__selector {
-  color: var(--uxdsl__palette__secondary-light);
-}
-#PalettePlayground .pp-code__property {
-  color: var(--uxdsl__palette__primary-light);
-}
-#PalettePlayground .pp-code__function {
-  color: var(--uxdsl__palette__text-primary);
-}
-#PalettePlayground .pp-code__argument {
-  color: var(--uxdsl__palette__warning-light);
-}
-#PalettePlayground .pp-code__punct {
-  color: var(--uxdsl__palette__text-disabled);
-}
-#PalettePlayground .pp-code__gap {
-  margin-left: var(--uxdsl__space__3);
-}
-#PalettePlayground .pp-usage__note {
-  margin-top: var(--uxdsl__space__4);
-  font-size: 0.8rem;
-  color: var(--uxdsl__palette__text-secondary);
-  line-height: 1.5;
-}
-#PalettePlayground .pp-usage__note strong {
-  color: var(--uxdsl__palette__text-primary);
-}
+
+.pld__button:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-hover-color); border-color: var(--uxdsl__button__outlined-hover-border-color); }
+
+.pld__button:focus-visible { outline: var(--uxdsl__button__outlined-focusvisible-outline); outline-offset: var(--uxdsl__button__outlined-focusvisible-outline-offset); }
+
+.pld__button.is-selected, .pld__button[aria-pressed="true"], .pld__button[aria-selected="true"] { background: var(--uxdsl__button__outlined-selected-bg); color: var(--uxdsl__button__outlined-selected-color); border-color: var(--uxdsl__button__outlined-selected-border-color); }
+
+.pld__button:disabled, .pld__button[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-disabled-opacity); cursor: var(--uxdsl__button__outlined-disabled-cursor); }
 
 /* The home page's resizable frame. Its geometry comes in as three custom properties set by the
    component (--frame-width, --frame-height, --frame-scale); the frame is drawn scaled, so its
@@ -14854,15 +14282,6 @@ input[type=range]::-moz-range-thumb:hover {
     border-color: var(--uxdsl__surface__contained-border-color);
     box-shadow: var(--uxdsl__surface__contained-shadow);
   }
-}
-
-/* /docs/palette. MIG-B7-17 phase B (4): were inline style={{}} in page.mdx. */
-.palette-docs__usage {
-  margin-bottom: 3rem;
-}
-
-.palette-docs__legacy-editor {
-  margin-top: 3rem;
 }
 
 /* /docs/theme, the Live theme handler's page: a small head (the title, one line and the three
