@@ -1,14 +1,31 @@
-import { TypographyDemos } from '@/components/TypographyDemos'
-import WriteGet from '@/components/WriteGet'
-import TypographyRules from '@/components/TypographyDocumentation'
+import TypographyEditor from '@/components/TypographyEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  TypographyIntro,
+  TypographyRolesSection,
+  TypographyUse,
+  TypographyFonts,
+  TypographyDefinition,
+  TypographyRules,
+} from '@/components/TypographyDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Typography' }
 
-<PageTitle title="Typography" subtitle="A text role is defined once with its size and line height per breakpoint; a component names the role." />
+<PageTitle title="Typography" subtitle="Text with a role: a component names the role, the theme says its font, its weight and its size at each width." />
 
-<TypographyDemos />
+<TypographyIntro />
 
-<WriteGet id="typography" />
+<ThemePartHere id="typography">
+  <TypographyEditor />
+</ThemePartHere>
+
+<TypographyRolesSection />
+
+<TypographyUse />
+
+<TypographyFonts />
+
+<TypographyDefinition />
 
 <TypographyRules />

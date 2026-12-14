@@ -146,4 +146,36 @@ function presetOf(stack) {
   return FONT_PRESETS.find((preset) => preset.stack === stack) || null;
 }
 
-module.exports = { FIELD_ORDER, FONT_KINDS, FONT_PRESETS, FONT_GROUPS, roleOrder, fieldsOf, fieldPatch, cssName, familyOptions, googleName, fontPresetPatch, presetOf };
+/** The `fonts.google` entry that loads a family's font: the one whose name its stack lists. */
+function googleEntry(fonts, name) {
+  const stack = ((fonts && fonts.families) || {})[name];
+  if (!stack) return null;
+  return ((fonts && fonts.google) || []).find((entry) => stackNames(stack, googleName(entry))) || null;
+}
+
+const FONT_VARIABLE = /var\(\s*--uxdsl__font__([a-z0-9-]+)/gi;
+
+/**
+ * The `fonts.families` names a fontFamily value points at, in the order written:
+ * `var(--uxdsl__font__ui-2, var(--uxdsl__font__ui))` → ['ui-2', 'ui'].
+ */
+function fontNames(value) {
+  return [...String(value || '').matchAll(FONT_VARIABLE)].map((match) => match[1]);
+}
+
+/**
+ * The roles each family is the font of: { ui: ['h1', …], code: ['code', 'pre'] }. A role's
+ * fontFamily is its own or `default`'s; of the families it names, the first the theme defines
+ * is the one in effect, because a var() uses its fallback when the property is not defined.
+ */
+function fontUsers(details, families) {
+  const users = Object.fromEntries(Object.keys(families || {}).map((name) => [name, []]));
+  for (const role of roleOrder(details)) {
+    const family = fieldsOf(details, role).find((item) => item.field === 'fontFamily');
+    const name = family ? fontNames(family.value).find((candidate) => candidate in users) : undefined;
+    if (name) users[name].push(role);
+  }
+  return users;
+}
+
+module.exports = { FIELD_ORDER, FONT_KINDS, FONT_PRESETS, FONT_GROUPS, roleOrder, fieldsOf, fieldPatch, cssName, familyOptions, googleName, googleEntry, fontNames, fontUsers, fontPresetPatch, presetOf };

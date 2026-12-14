@@ -39,8 +39,8 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 16 | 16 |
-| hexColorsInTsx | 12 | 12 |
+| inlineStyleObjects | 13 | 13 |
+| hexColorsInTsx | 11 | 11 |
 
 ## Directives
 
@@ -56,7 +56,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
 | `border` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
-| `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorLive.uxdsl` |
 | `density` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `radius` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
@@ -89,7 +89,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `borders` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 | `breakpoints` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
 | `buttons` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl` |
-| `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/BreakpointEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/ColorLive.uxdsl` |
 | `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
 | `fonts` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 | `inputs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
@@ -164,7 +164,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `resetTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
 | `resolveTheme` | live | live | `src/components/ContrastReport.tsx`, `src/components/RuntimeEngines.tsx` |
-| `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx` |
+| `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/TypographyLive.tsx` |
 | `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
 | `spacingValueToCss` | live | live | `src/components/DensityLive.tsx` |
 | `subscribeTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
@@ -209,7 +209,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `.` | live | live | `package.json` |
 | `./config` | live | live | `uxdsl.config.cjs` |
-| `./engine` | live | live | `src/components/BreakpointEditor.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ColorCollection.tsx` |
+| `./engine` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ColorCollection.tsx`, `src/components/ControlsEditor.tsx` |
 | `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx` |
 | `./postcss` | live | live | `package.json` |
 | `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |

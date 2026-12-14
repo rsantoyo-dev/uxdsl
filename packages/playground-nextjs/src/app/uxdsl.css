@@ -479,8 +479,8 @@ input[type=range]::-moz-range-thumb:hover {
 }
 
 /* A full-width monospace textarea for the theme/JSON editors in the demos (DemoBorders,
-   DemoButtons, DemoShadows, DemoSurfaces, InputDemo, BreakpointEditor). MIG-B7-17 phase B (4):
-   was the same inline style={{}} in all six. */
+   DemoButtons, DemoShadows, DemoSurfaces, InputDemo). MIG-B7-17 phase B (4): was the same
+   inline style={{}} in each. */
 .code-textarea {
   width: 100%;
   font-family: monospace;
@@ -984,43 +984,6 @@ input[type=range]::-moz-range-thumb:hover {
 .theme-toggle:focus-visible {
   outline: 2px solid var(--uxdsl__palette__primary-main);
   outline-offset: 2px;
-}
-
-.editor-content {
-  padding: var(--uxdsl__density__6);
-  display: grid;
-  gap: var(--uxdsl__density__4);
-  max-height: 60vh;
-  overflow-y: auto;
-}
-
-.font-selector {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-
-/* MIG-B7-17 phase B (4): the dialog's frame was inline style={{}} in BreakpointEditor.tsx. */
-.breakpoint-editor__backdrop {
-  position: fixed;
-  inset: 0;
-  background: color-mix(in srgb, var(--uxdsl__color__black) 50%, transparent);
-  z-index: 100;
-  display: grid;
-  place-items: center;
-}
-
-.breakpoint-editor__dialog {
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__space__7);
-  border-radius: 1rem;
-  width: min(560px, 90vw);
-}
-
-.breakpoint-editor__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--uxdsl__space__5);
 }
 
 /* The breakpoints editor of the Live theme handler (/docs/theme). Every value is a UXDSL
@@ -8893,843 +8856,6 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-secondary);
 }
 
-.live-preview-box {
-  background: color-mix(in srgb, var(--uxdsl__palette__surface-dark) 5%, transparent);
-  border-radius: var(--uxdsl__radius__1);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  /* Subtle top/bottom dashed lines to define line-height visually */
-  border-top: var(--uxdsl__border__1);
-  border-top-style: dashed;
-  border-top-color: color-mix(in srgb, var(--uxdsl__palette__neutral-light) 50%, transparent);
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-style: dashed;
-  border-bottom-color: color-mix(in srgb, var(--uxdsl__palette__neutral-light) 50%, transparent);
-  /* Architectonic Corner Marks */
-}
-.live-preview-box::before, .live-preview-box::after, .live-preview-box .top-right-corner::before, .live-preview-box .bottom-left-corner::after {
-  content: "";
-  position: absolute;
-  width: 10px; /* Small corner piece */
-  height: 10px;
-  border-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 30%, transparent);
-  border-style: solid;
-  z-index: 1; /* Above text */
-}
-.live-preview-box::before { /* Top-left corner */
-  top: 0;
-  left: 0;
-  border-width: 1px 0 0 1px;
-}
-.live-preview-box::after { /* Bottom-right corner */
-  bottom: 0;
-  right: 0;
-  border-width: 0 1px 1px 0;
-}
-.live-preview-box {
-  /* Optional additional corners for more explicit bounding box */
-}
-.live-preview-box .top-right-corner::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 30%, transparent);
-  border-style: solid;
-  border-width: 1px 1px 0 0;
-  z-index: 1;
-}
-.live-preview-box .bottom-left-corner::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  border-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 30%, transparent);
-  border-style: solid;
-  border-width: 0 0 1px 1px;
-  z-index: 1;
-}
-
-.demo-layout-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__4);
-}
-
-.demo-logic-column {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--uxdsl__density__4);
-  align-items: start;
-}
-
-@media (min-width: 1024px){
-
-.demo-logic-column {
-  grid-template-columns: 2fr 1fr;
-  gap: var(--uxdsl__density__6);
-} }
-
-.live-preview-section {
-  /* Full width block */
-}
-
-.typography-showcase {
-  margin-top: var(--uxdsl__density__6);
-  padding: var(--uxdsl__density__4);
-  background: var(--uxdsl__palette__surface-main);
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__divider-main);
-}
-
-.showcase-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--uxdsl__palette__text-secondary);
-  text-transform: uppercase;
-  margin-bottom: var(--uxdsl__density__4);
-  letter-spacing: 0.05em;
-}
-
-.showcase-grid {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.showcase-item {
-  display: grid;
-  grid-template-columns: 4rem 1fr;
-  align-items: center;
-  gap: var(--uxdsl__density__4);
-  padding: var(--uxdsl__density__2) 0;
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-style: dashed;
-  border-bottom-color: var(--uxdsl__palette__divider-main);
-}
-.showcase-item:last-child {
-  border-bottom: var(--uxdsl__border__0);
-}
-
-.showcase-tag {
-  font-family: font(code);
-  font-size: 0.75rem;
-  color: var(--uxdsl__palette__text-secondary);
-  text-align: right;
-  padding-right: var(--uxdsl__density__2);
-  border-right: var(--uxdsl__border__2);
-  border-right-color: var(--uxdsl__palette__primary-main);
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.showcase-text {
-  color: var(--uxdsl__palette__text-primary);
-  margin: 0 !important;
-  padding: 0 !important;
-  border: var(--uxdsl__border__1);
-  border-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 20%, transparent);
-  background: var(--uxdsl__palette__surface-main);
-  width: 100%;
-  text-align: left;
-}
-
-.live-preview-section {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-color: var(--uxdsl__palette__neutral-light);
-  display: flex;
-  justify-content: flex-start;
-  background: var(--uxdsl__palette__surface-dark);
-  border-radius: 8px;
-  padding: 2rem 1rem;
-  overflow: hidden;
-}
-
-.live-preview-box {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  margin: 0 auto;
-  background: transparent;
-  border-left: var(--uxdsl__border__1);
-  border-left-color: var(--uxdsl__palette__divider-main);
-  border-right: var(--uxdsl__border__1);
-  border-right-color: var(--uxdsl__palette__divider-main);
-  min-height: 120px;
-  padding: 0;
-}
-
-.architectural-guide-center {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  background: var(--uxdsl__palette__divider-main);
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.text-container-wrapper {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  justify-content: flex-start;
-}
-
-.line-height-indicator {
-  position: absolute;
-  left: -8px;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  border-left: var(--uxdsl__border__1);
-  border-left-color: var(--uxdsl__palette__primary-main);
-  border-top: var(--uxdsl__border__1);
-  border-top-color: var(--uxdsl__palette__primary-main);
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-color: var(--uxdsl__palette__primary-main);
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-.content-bounds-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: var(--uxdsl__palette__primary-light);
-  opacity: 0.15;
-  pointer-events: none;
-}
-
-.controls-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  width: 100%;
-}
-
-.controls-row-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  width: 100%;
-  gap: 1rem;
-}
-
-.controls-group {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__space__1);
-  border-radius: 6px;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-main);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.control-button {
-  padding: var(--uxdsl__space__2) var(--uxdsl__space__4);
-  background: transparent;
-  color: var(--uxdsl__palette__text-secondary);
-  border: var(--uxdsl__border__0);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.8rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.control-button.active {
-  background: var(--uxdsl__palette__primary-light);
-  color: var(--uxdsl__palette__primary-contrast);
-}
-.control-button.is-default {
-  padding: var(--uxdsl__space__2) var(--uxdsl__space__3);
-}
-
-.element-select-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1 1 180px;
-  min-width: 0;
-}
-.element-select-group label {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-.element-select-group select { box-sizing: border-box; font: inherit; width: 100%; padding: var(--uxdsl__density__2); border-radius: var(--uxdsl__radius__2); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow); caret-color: var(--uxdsl__input__outlined-base-caret);
-  width: auto;
-  cursor: pointer;
-  min-width: 120px;
-  max-width: 100%;
-}
-.element-select-group select::placeholder { color: var(--uxdsl__input__outlined-base-placeholder); }
-.element-select-group select:focus { border-color: var(--uxdsl__input__outlined-focus-border-color); }
-.element-select-group select:invalid, .element-select-group select[aria-invalid="true"] { border-color: var(--uxdsl__input__outlined-invalid-border-color); }
-.element-select-group select:disabled, .element-select-group select[aria-disabled="true"] { opacity: var(--uxdsl__input__outlined-disabled-opacity); cursor: var(--uxdsl__input__outlined-disabled-cursor); }
-
-.ai-prompt-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-width: 0;
-  flex-wrap: nowrap;
-}
-.ai-prompt-group .input-wrapper {
-  position: relative;
-  flex: 0 1 66%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  /* The field's pill: it used to come from AIPrompt's global .input-wrapper rule, which
-     reached this element by accident; it is written here now that AIPrompt has its own class. */
-  padding: var(--uxdsl__density__2);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__divider-main);
-  border-radius: 9999px;
-  background: var(--uxdsl__palette__surface-paper);
-  transition: border-color 0.2s ease;
-}
-.ai-prompt-group .input-wrapper:focus-within {
-  border-color: var(--uxdsl__palette__primary-main);
-  box-shadow: 0 0 0 2px var(--uxdsl__palette__primary-light);
-}
-.ai-prompt-group .input-wrapper .ai-icon-btn {
-  position: absolute;
-  left: 4px;
-  background: transparent;
-  border: var(--uxdsl__border__0);
-  cursor: pointer;
-  color: var(--uxdsl__palette__neutral-main);
-  opacity: 0.5;
-  padding: var(--uxdsl__space__1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-.ai-prompt-group .input-wrapper .ai-icon-btn:hover {
-  opacity: 1;
-  color: var(--uxdsl__palette__primary-main);
-}
-.ai-prompt-group .input-wrapper input {
-  min-width: 0; box-sizing: border-box; font: inherit; width: 100%; padding: var(--uxdsl__density__2); border-radius: var(--uxdsl__radius__2); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow); caret-color: var(--uxdsl__input__outlined-base-caret);
-  height: 32px;
-  padding-left: 30px;
-}
-.ai-prompt-group .input-wrapper input::placeholder { color: var(--uxdsl__input__outlined-base-placeholder); }
-.ai-prompt-group .input-wrapper input:focus { border-color: var(--uxdsl__input__outlined-focus-border-color); }
-.ai-prompt-group .input-wrapper input:invalid, .ai-prompt-group .input-wrapper input[aria-invalid="true"] { border-color: var(--uxdsl__input__outlined-invalid-border-color); }
-.ai-prompt-group .input-wrapper input:disabled, .ai-prompt-group .input-wrapper input[aria-disabled="true"] { opacity: var(--uxdsl__input__outlined-disabled-opacity); cursor: var(--uxdsl__input__outlined-disabled-cursor); }
-.ai-prompt-group .actions {
-  display: flex;
-  gap: 0.25rem;
-  flex-shrink: 0;
-  flex: 0 0 33%;
-  justify-content: flex-end;
-}
-.ai-prompt-group .actions button.fix-single {
-  background: var(--uxdsl__palette__primary-main);
-  color: var(--uxdsl__palette__primary-contrast);
-  border: var(--uxdsl__border__0);
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ai-prompt-group .actions button.fix-all {
-  background: transparent;
-  color: var(--uxdsl__palette__primary-main);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__primary-main);
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ai-prompt-group .loading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--uxdsl__palette__primary-main);
-  font-size: 0.8rem;
-}
-
-.json-preview-container {
-  background: var(--uxdsl__palette__surface-main);
-  padding: 1rem;
-  border-radius: 6px;
-  margin-bottom: 1.5rem;
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: var(--uxdsl__palette__neutral-main);
-  color: var(--uxdsl__palette__primary-dark);
-  text-align: left;
-  overflow-x: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.json-preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-.json-preview-header span {
-  font-size: 0.8rem;
-  color: var(--uxdsl__palette__text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.css-usage-container {
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: var(--uxdsl__palette__surface-light);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-  border-radius: 6px;
-}
-
-.css-usage-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-.css-usage-header span {
-  font-size: 0.8rem;
-  color: var(--uxdsl__palette__text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.css-code-block {
-  background: var(--uxdsl__palette__surface-dark);
-  padding: 0.75rem;
-  border-radius: 6px;
-  color: var(--uxdsl__palette__text-primary);
-  display: flex;
-  align-items: center;
-  overflow-x: auto;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-dark);
-}
-.css-code-block .selector {
-  color: var(--uxdsl__palette__secondary-light);
-}
-.css-code-block .bracket {
-  margin-left: 0.5rem;
-  color: var(--uxdsl__palette__text-disabled);
-}
-.css-code-block .mixin {
-  margin-left: 0.5rem;
-  color: var(--uxdsl__palette__primary-light);
-}
-.css-code-block .paren {
-  color: var(--uxdsl__palette__text-primary);
-}
-.css-code-block .argument {
-  color: var(--uxdsl__palette__warning-light);
-}
-.css-code-block .semicolon {
-  color: var(--uxdsl__palette__text-disabled);
-}
-
-.css-usage-description {
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: var(--uxdsl__palette__text-secondary);
-  line-height: 1.5;
-}
-.css-usage-description strong {
-  color: var(--uxdsl__palette__text-primary);
-}
-
-.editable-typography-element {
-  margin: 0;
-  transition: all 0.2s ease;
-  outline: none;
-  min-width: 10px;
-  cursor: text;
-  text-align: left;
-  width: 100%;
-  position: relative;
-  z-index: 2;
-}
-.editable-typography-element.default {
-  font-family: var(--uxdsl__typography__default-font-family);
-  font-size: var(--uxdsl__typography__default-font-size);
-  line-height: var(--uxdsl__typography__default-line-height);
-  font-weight: var(--uxdsl__typography__default-font-weight);
-  letter-spacing: var(--uxdsl__typography__default-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__default-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__default-margin-block-end);
-}
-.editable-typography-element.h1 {
-  font-family: var(--uxdsl__typography__h1-font-family);
-  font-size: var(--uxdsl__typography__h1-font-size);
-  line-height: var(--uxdsl__typography__h1-line-height);
-  font-weight: var(--uxdsl__typography__h1-font-weight);
-  letter-spacing: var(--uxdsl__typography__h1-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h1-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h1-margin-block-end);
-}
-.editable-typography-element.h2 {
-  font-family: var(--uxdsl__typography__h2-font-family);
-  font-size: var(--uxdsl__typography__h2-font-size);
-  line-height: var(--uxdsl__typography__h2-line-height);
-  font-weight: var(--uxdsl__typography__h2-font-weight);
-  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);
-}
-.editable-typography-element.h3 {
-  font-family: var(--uxdsl__typography__h3-font-family);
-  font-size: var(--uxdsl__typography__h3-font-size);
-  line-height: var(--uxdsl__typography__h3-line-height);
-  font-weight: var(--uxdsl__typography__h3-font-weight);
-  letter-spacing: var(--uxdsl__typography__h3-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h3-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h3-margin-block-end);
-}
-.editable-typography-element.h4 {
-  font-family: var(--uxdsl__typography__h4-font-family);
-  font-size: var(--uxdsl__typography__h4-font-size);
-  line-height: var(--uxdsl__typography__h4-line-height);
-  font-weight: var(--uxdsl__typography__h4-font-weight);
-  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);
-}
-.editable-typography-element.h5 {
-  font-family: var(--uxdsl__typography__h5-font-family);
-  font-size: var(--uxdsl__typography__h5-font-size);
-  line-height: var(--uxdsl__typography__h5-line-height);
-  font-weight: var(--uxdsl__typography__h5-font-weight);
-  letter-spacing: var(--uxdsl__typography__h5-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h5-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h5-margin-block-end);
-}
-.editable-typography-element.h6 {
-  font-family: var(--uxdsl__typography__h6-font-family);
-  font-size: var(--uxdsl__typography__h6-font-size);
-  line-height: var(--uxdsl__typography__h6-line-height);
-  font-weight: var(--uxdsl__typography__h6-font-weight);
-  letter-spacing: var(--uxdsl__typography__h6-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h6-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h6-margin-block-end);
-}
-.editable-typography-element.p {
-  font-family: var(--uxdsl__typography__p-font-family);
-  font-size: var(--uxdsl__typography__p-font-size);
-  line-height: var(--uxdsl__typography__p-line-height);
-  font-weight: var(--uxdsl__typography__p-font-weight);
-  letter-spacing: var(--uxdsl__typography__p-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__p-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__p-margin-block-end);
-}
-.editable-typography-element.body {
-  font-family: var(--uxdsl__typography__body-font-family);
-  font-size: var(--uxdsl__typography__body-font-size);
-  line-height: var(--uxdsl__typography__body-line-height);
-  font-weight: var(--uxdsl__typography__body-font-weight);
-  letter-spacing: var(--uxdsl__typography__body-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__body-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__body-margin-block-end);
-}
-.editable-typography-element.caption {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-}
-.editable-typography-element.span {
-  font-family: var(--uxdsl__typography__span-font-family);
-  font-size: var(--uxdsl__typography__span-font-size);
-  line-height: var(--uxdsl__typography__span-line-height);
-  font-weight: var(--uxdsl__typography__span-font-weight);
-  letter-spacing: var(--uxdsl__typography__span-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__span-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__span-margin-block-end);
-}
-.editable-typography-element.small {
-  font-family: var(--uxdsl__typography__small-font-family);
-  font-size: var(--uxdsl__typography__small-font-size);
-  line-height: var(--uxdsl__typography__small-line-height);
-  font-weight: var(--uxdsl__typography__small-font-weight);
-  letter-spacing: var(--uxdsl__typography__small-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__small-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__small-margin-block-end);
-}
-.editable-typography-element.pre {
-  font-family: var(--uxdsl__typography__pre-font-family);
-  font-size: var(--uxdsl__typography__pre-font-size);
-  line-height: var(--uxdsl__typography__pre-line-height);
-  font-weight: var(--uxdsl__typography__pre-font-weight);
-  letter-spacing: var(--uxdsl__typography__pre-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__pre-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__pre-margin-block-end);
-}
-.editable-typography-element.code {
-  font-family: var(--uxdsl__typography__code-font-family);
-  font-size: var(--uxdsl__typography__code-font-size);
-  line-height: var(--uxdsl__typography__code-line-height);
-  font-weight: var(--uxdsl__typography__code-font-weight);
-  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
-}
-
-.showcase-text.sample-default {
-  font-family: var(--uxdsl__typography__default-font-family);
-  font-size: var(--uxdsl__typography__default-font-size);
-  line-height: var(--uxdsl__typography__default-line-height);
-  font-weight: var(--uxdsl__typography__default-font-weight);
-  letter-spacing: var(--uxdsl__typography__default-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__default-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__default-margin-block-end);
-}
-.showcase-text.sample-h1 {
-  font-family: var(--uxdsl__typography__h1-font-family);
-  font-size: var(--uxdsl__typography__h1-font-size);
-  line-height: var(--uxdsl__typography__h1-line-height);
-  font-weight: var(--uxdsl__typography__h1-font-weight);
-  letter-spacing: var(--uxdsl__typography__h1-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h1-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h1-margin-block-end);
-}
-.showcase-text.sample-h2 {
-  font-family: var(--uxdsl__typography__h2-font-family);
-  font-size: var(--uxdsl__typography__h2-font-size);
-  line-height: var(--uxdsl__typography__h2-line-height);
-  font-weight: var(--uxdsl__typography__h2-font-weight);
-  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);
-}
-.showcase-text.sample-h3 {
-  font-family: var(--uxdsl__typography__h3-font-family);
-  font-size: var(--uxdsl__typography__h3-font-size);
-  line-height: var(--uxdsl__typography__h3-line-height);
-  font-weight: var(--uxdsl__typography__h3-font-weight);
-  letter-spacing: var(--uxdsl__typography__h3-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h3-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h3-margin-block-end);
-}
-.showcase-text.sample-h4 {
-  font-family: var(--uxdsl__typography__h4-font-family);
-  font-size: var(--uxdsl__typography__h4-font-size);
-  line-height: var(--uxdsl__typography__h4-line-height);
-  font-weight: var(--uxdsl__typography__h4-font-weight);
-  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);
-}
-.showcase-text.sample-h5 {
-  font-family: var(--uxdsl__typography__h5-font-family);
-  font-size: var(--uxdsl__typography__h5-font-size);
-  line-height: var(--uxdsl__typography__h5-line-height);
-  font-weight: var(--uxdsl__typography__h5-font-weight);
-  letter-spacing: var(--uxdsl__typography__h5-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h5-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h5-margin-block-end);
-}
-.showcase-text.sample-h6 {
-  font-family: var(--uxdsl__typography__h6-font-family);
-  font-size: var(--uxdsl__typography__h6-font-size);
-  line-height: var(--uxdsl__typography__h6-line-height);
-  font-weight: var(--uxdsl__typography__h6-font-weight);
-  letter-spacing: var(--uxdsl__typography__h6-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__h6-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__h6-margin-block-end);
-}
-.showcase-text.sample-p {
-  font-family: var(--uxdsl__typography__p-font-family);
-  font-size: var(--uxdsl__typography__p-font-size);
-  line-height: var(--uxdsl__typography__p-line-height);
-  font-weight: var(--uxdsl__typography__p-font-weight);
-  letter-spacing: var(--uxdsl__typography__p-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__p-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__p-margin-block-end);
-}
-.showcase-text.sample-body {
-  font-family: var(--uxdsl__typography__body-font-family);
-  font-size: var(--uxdsl__typography__body-font-size);
-  line-height: var(--uxdsl__typography__body-line-height);
-  font-weight: var(--uxdsl__typography__body-font-weight);
-  letter-spacing: var(--uxdsl__typography__body-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__body-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__body-margin-block-end);
-}
-.showcase-text.sample-caption {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-}
-.showcase-text.sample-span {
-  font-family: var(--uxdsl__typography__span-font-family);
-  font-size: var(--uxdsl__typography__span-font-size);
-  line-height: var(--uxdsl__typography__span-line-height);
-  font-weight: var(--uxdsl__typography__span-font-weight);
-  letter-spacing: var(--uxdsl__typography__span-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__span-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__span-margin-block-end);
-}
-.showcase-text.sample-small {
-  font-family: var(--uxdsl__typography__small-font-family);
-  font-size: var(--uxdsl__typography__small-font-size);
-  line-height: var(--uxdsl__typography__small-line-height);
-  font-weight: var(--uxdsl__typography__small-font-weight);
-  letter-spacing: var(--uxdsl__typography__small-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__small-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__small-margin-block-end);
-}
-.showcase-text.sample-pre {
-  font-family: var(--uxdsl__typography__pre-font-family);
-  font-size: var(--uxdsl__typography__pre-font-size);
-  line-height: var(--uxdsl__typography__pre-line-height);
-  font-weight: var(--uxdsl__typography__pre-font-weight);
-  letter-spacing: var(--uxdsl__typography__pre-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__pre-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__pre-margin-block-end);
-}
-.showcase-text.sample-code {
-  font-family: var(--uxdsl__typography__code-font-family);
-  font-size: var(--uxdsl__typography__code-font-size);
-  line-height: var(--uxdsl__typography__code-line-height);
-  font-weight: var(--uxdsl__typography__code-font-weight);
-  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
-}
-.showcase-text.sample-code {
-  font-family: var(--uxdsl__typography__pre-font-family);
-  font-size: var(--uxdsl__typography__pre-font-size);
-  line-height: var(--uxdsl__typography__pre-line-height);
-  font-weight: var(--uxdsl__typography__pre-font-weight);
-  letter-spacing: var(--uxdsl__typography__pre-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__pre-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__pre-margin-block-end);
-}
-
-.json-property-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding-left: 2ch;
-}
-
-/* font-weight used to come from a global .json-key rule in DensityPlayground.uxdsl, a component
-   nothing rendered (removed in MIG-B7-17 phase B (5)); it now lives with the only consumer. */
-.json-key {
-  font-weight: 600;
-  color: var(--uxdsl__palette__secondary-main);
-}
-
-.json-value-inherited {
-  color: var(--uxdsl__palette__text-disabled);
-}
-
-.json-comment {
-  font-size: 0.75rem;
-  color: var(--uxdsl__palette__text-disabled);
-  margin-left: 0.5rem;
-}
-
-.json-action-group {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.json-action-button {
-  background: transparent;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__divider-main);
-  border-radius: 4px;
-  padding: var(--uxdsl__space__2);
-  cursor: pointer;
-  color: var(--uxdsl__palette__text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
-.json-action-button:hover {
-  color: var(--uxdsl__palette__primary-main);
-  border-color: var(--uxdsl__palette__primary-main);
-}
-.json-action-button.delete-button {
-  border: var(--uxdsl__border__0);
-  color: var(--uxdsl__palette__text-disabled);
-}
-.json-action-button.delete-button:hover {
-  color: var(--uxdsl__palette__error-main);
-  background: transparent;
-}
-
-.editable-typography-element {
-  margin: 0;
-  transition: all 0.2s ease;
-  outline: none;
-  min-width: 10px;
-  cursor: text;
-  text-align: left;
-  width: 100%;
-  position: relative;
-  z-index: 2;
-}
-
-/* MIG-B7-17 phase B (4): was inline style={{ height: '100%' }} on the root. */
-.responsive-syntax-explainer {
-  height: 100%;
-}
-
-/* MIG-B7-17 phase E: the editable samples are reachable by Tab (contentEditable) and their
-   `outline: none` hid keyboard focus. */
-.editable-typography-element:focus-visible {
-  outline: 2px dashed var(--uxdsl__palette__primary-main);
-  outline-offset: 4px;
-}
-
 /* One field of a Surface, Button or Input role in the Live theme handler. */
 .rf {
   display: flex;
@@ -13812,6 +12938,91 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-primary);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* The live pieces of /docs/typography (TypographyLive.tsx). A sample's type is TypeSample's:
+   the declarations @ds-typo would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (flex). */
+/* The scale: a role per row, a breakpoint per column. Nothing wraps, the table scrolls. */
+.tyd__scale th,
+.tyd__scale td {
+  white-space: nowrap;
+}
+
+.tyd__sample {
+  display: block;
+  color: var(--uxdsl__palette__surface-contrast);
+}
+
+/* One role, field by field. */
+.tyd__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__2);
+  margin-block: var(--uxdsl__density__4);
+}
+
+.tyd__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uxdsl__density__1);
+}
+
+.tyd__role { padding: var(--uxdsl__density__1); border-radius: var(--uxdsl__radius__1); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow);
+  font-family: var(--uxdsl__typography__code-font-family);
+  font-size: var(--uxdsl__typography__code-font-size);
+  line-height: var(--uxdsl__typography__code-line-height);
+  font-weight: var(--uxdsl__typography__code-font-weight);
+  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
+}
+
+.tyd__role:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-hover-color); border-color: var(--uxdsl__button__outlined-hover-border-color); }
+
+.tyd__role:focus-visible { outline: var(--uxdsl__button__outlined-focusvisible-outline); outline-offset: var(--uxdsl__button__outlined-focusvisible-outline-offset); }
+
+.tyd__role.is-selected, .tyd__role[aria-pressed="true"], .tyd__role[aria-selected="true"] { background: var(--uxdsl__button__outlined-selected-bg); color: var(--uxdsl__button__outlined-selected-color); border-color: var(--uxdsl__button__outlined-selected-border-color); }
+
+.tyd__role:disabled, .tyd__role[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-disabled-opacity); cursor: var(--uxdsl__button__outlined-disabled-cursor); }
+
+.tyd__specimen {
+  padding: var(--uxdsl__density__3);
+  border-radius: var(--uxdsl__radius__3);
+  background: var(--uxdsl__surface__outlined-bg);
+  color: var(--uxdsl__surface__outlined-color);
+  border: var(--uxdsl__surface__outlined-border);
+  border-color: var(--uxdsl__surface__outlined-border-color);
+  box-shadow: var(--uxdsl__surface__outlined-shadow);
+  margin: var(--uxdsl__density__0);
+  overflow-wrap: anywhere;
+}
+
+/* A value is read whole: nothing wraps, the table scrolls. */
+.tyd__table td,
+.tyd__table th {
+  white-space: nowrap;
+}
+
+/* The fonts: the family, drawn in itself. Only the list of roles wraps. */
+.tyd__fonts td:nth-child(-n+4) {
+  white-space: nowrap;
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.tyd__fonts td:last-child {
+  min-width: var(--uxdsl__space__16);
+}
+
+.tyd__font {
+  font-family: var(--uxdsl__typography__h4-font-family);
+  font-size: var(--uxdsl__typography__h4-font-size);
+  line-height: var(--uxdsl__typography__h4-line-height);
+  font-weight: var(--uxdsl__typography__h4-font-weight);
+  letter-spacing: var(--uxdsl__typography__h4-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__h4-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__h4-margin-block-end);
 }
 
 /* The "Use it in your project" block that ends every part of the Live theme handler
