@@ -16,7 +16,7 @@ const paradigm = generated.examples.paradigm
 const themeExcerpt = JSON.stringify(JSON.parse(paradigm.theme), null, 2)
 
 const PILLARS = [
-  { href: '/docs/spacing', title: 'Tokens that step', text: 'Spacing, density, type, radii and shadows are defined once with their breakpoint progression. A component names the token.' },
+  { href: '/docs/densities', title: 'Tokens that step', text: 'Spacing, density, type, radii and shadows are defined once with their breakpoint progression. A component names the token.' },
   { href: '/docs/surfaces', title: 'Roles, not recipes', text: '@ds-surface, @ds-button and @ds-input apply a role from the theme: padding, corners, colors, border, shadow and states.' },
   { href: '/docs/diagnostics', title: 'Nothing silent', text: 'An unknown token, breakpoint or role stops the build with a UXD_* code, the file, line and column, and what exists instead.' },
   { href: '/docs/runtime', title: 'One JSON, three uses', text: 'The theme the build compiles is the one applyTheme changes in the browser and uxdsl theme --contrast audits.' },

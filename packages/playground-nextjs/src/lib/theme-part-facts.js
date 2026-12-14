@@ -9,7 +9,8 @@ const PART_FAMILIES = {
   palette: ['palette', 'modes'],
   colors: ['colors'],
   breakpoints: ['breakpoints'],
-  spacing: ['spacing', 'densities'],
+  density: ['densities'],
+  spacing: ['spacing'],
   typography: ['fonts', 'typography_details'],
   edges: ['borders', 'radii'],
   shadows: ['shadows'],
@@ -45,6 +46,9 @@ function partFacts(theme) {
   const font = String((t.fonts && t.fonts.families && t.fonts.families.ui) || '').split(',')[0].trim().replace(/^["']|["']$/g, '');
   const textRoles = keys(t.typography_details).filter((role) => role !== 'default');
   const surfaces = keys(t.surfaces);
+  // The last size of the scale, as the theme writes it.
+  const sizes = keys(t.spacing);
+  const largest = sizes.length > 0 ? String(t.spacing[sizes[sizes.length - 1]]) : '';
   // A color is a family of shades (gray.300) or one value (white).
   const shades = Object.values(t.colors || {}).flatMap((color) => (keys(color).length > 0 ? keys(color) : [color]));
   return {
@@ -54,7 +58,8 @@ function partFacts(theme) {
     ],
     colors: [count(keys(t.colors), 'color', 'colors'), count(shades, 'shade', 'shades')],
     breakpoints,
-    spacing: [count(keys(t.spacing), 'size', 'sizes'), count(keys(t.densities), 'density', 'densities')],
+    density: [count(keys(t.densities), 'density', 'densities')],
+    spacing: [count(keys(t.spacing), 'size', 'sizes'), ...(largest ? [`up to ${largest}`] : [])],
     typography: [...(font ? [font] : []), count(textRoles, 'text role', 'text roles')],
     edges: [count(keys(t.borders), 'border', 'borders'), count(keys(t.radii), 'radius', 'radii')],
     shadows: [count(keys(t.shadows), 'shadow', 'shadows')],

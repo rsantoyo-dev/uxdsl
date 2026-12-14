@@ -29,7 +29,8 @@ export const DOCS_SECTIONS: NavSection[] = [
     title: 'Tokens',
     links: [
       { href: '/docs/breakpoints', label: 'Breakpoints' },
-      { href: '/docs/spacing', label: 'Spacing & density' },
+      { href: '/docs/densities', label: 'Density' },
+      { href: '/docs/spacing', label: 'Spacing' },
       { href: '/docs/colors', label: 'Colors & palette' },
       { href: '/docs/typography', label: 'Typography' },
       { href: '/docs/borders', label: 'Borders & radii' },

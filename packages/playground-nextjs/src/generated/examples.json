@@ -116,13 +116,13 @@
       },
       "bytes": 460
     },
-    "spacing": {
-      "id": "spacing",
+    "density": {
+      "id": "density",
       "themePath": "uxdsl.theme.json",
       "theme": "{\n  \"spacing\": {\n    \"4\": \"0.75rem\",\n    \"5\": \"1rem\",\n    \"6\": \"1.5rem\"\n  },\n  \"densities\": {\n    \"4\": \"xs(space(4)) md(space(5)) xl(space(6))\"\n  }\n}",
       "sourcePath": "example.uxdsl",
-      "source": ".card { padding: density(4); }\n.toolbar { gap: space(4); }",
-      "output": ":root {\n  --uxdsl__space__4: 0.75rem;\n  --uxdsl__space__5: 1rem;\n  --uxdsl__space__6: 1.5rem;\n}\n:root { --uxdsl__density__4: var(--uxdsl__space__4); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__5); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__6); }\n}\n.card { padding: var(--uxdsl__density__4); }\n.toolbar { gap: var(--uxdsl__space__4); }",
+      "source": ".card { padding: density(4); }\n.list {\n  display: grid;\n  gap: density(4);\n}",
+      "output": ":root {\n  --uxdsl__space__4: 0.75rem;\n  --uxdsl__space__5: 1rem;\n  --uxdsl__space__6: 1.5rem;\n}\n:root { --uxdsl__density__4: var(--uxdsl__space__4); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__5); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__6); }\n}\n.card { padding: var(--uxdsl__density__4); }\n.list {\n  display: grid;\n  gap: var(--uxdsl__density__4);\n}",
       "tokens": [
         "--uxdsl__space__4",
         "--uxdsl__space__5",
@@ -136,7 +136,27 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 91
+      "bytes": 107
+    },
+    "spacing": {
+      "id": "spacing",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{\n  \"spacing\": {\n    \"5\": \"1rem\",\n    \"6\": \"1.5rem\"\n  }\n}",
+      "sourcePath": "example.uxdsl",
+      "source": ".icon {\n  width: space(6);\n  height: space(6);\n}\n.rule { margin-block: space(5); }",
+      "output": ":root {\n  --uxdsl__space__5: 1rem;\n  --uxdsl__space__6: 1.5rem;\n}\n.icon {\n  width: var(--uxdsl__space__6);\n  height: var(--uxdsl__space__6);\n}\n.rule { margin-block: var(--uxdsl__space__5); }",
+      "tokens": [
+        "--uxdsl__space__5",
+        "--uxdsl__space__6"
+      ],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 127
     },
     "colors": {
       "id": "colors",

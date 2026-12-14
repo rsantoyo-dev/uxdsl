@@ -31,3 +31,13 @@ test('an edited step is a theme value the validator accepts, and its consumers m
   // A density that names it still points at the variable, so it follows without its own edit.
   assert.match(generateThemeCss(edited), /--uxdsl__density__4: var\(--uxdsl__space__4\)/);
 });
+
+test('a consumer is named the way it is written where it is used', () => {
+  assert.equal(s.consumerReference('densities', '4'), 'density(4)');
+  assert.equal(s.consumerReference('radii', '3'), 'radius(3)');
+  assert.equal(s.consumerReference('borders', '5'), 'border(5)');
+  assert.equal(s.consumerReference('shadows', '2'), 'shadow(2)');
+  // A role has no token function: its path in the theme is its name.
+  assert.equal(s.consumerReference('typography_details', 'caption.fontSize'), 'caption.fontSize');
+  for (const family of Object.keys(consumers('4'))) assert.equal(typeof s.FAMILY_LABELS[family], 'string', family);
+});

@@ -69,13 +69,6 @@
   gap: density(1);
 }
 
-/* Editors that share a part are stacked. */
-.lth__stack {
-  display: flex;
-  flex-direction: column;
-  gap: density(4);
-}
-
 /* The showcase, on top under its own heading. */
 .lth__watch {
   display: flex;

@@ -71,6 +71,14 @@ test('the facts are read from the theme', () => {
   // The Palette and the Colors are two parts: a shade edited counts in Colors, not in the Palette.
   assert.equal(partChanges(diffOf(deepMergeTheme(themes.default, { colors: { gray: { 300: '#cccccc' } } }))).colors, 1);
   assert.match(facts.colors[1], /^\d+ shades$/);
+  // Density and Spacing are two parts too: a density edited counts in Density, a size in Spacing.
+  const stepped = partChanges(diffOf(deepMergeTheme(themes.default, { densities: { 4: 'xs(space(5)) xl(space(7))' } })));
+  assert.deepEqual([stepped.density, stepped.spacing], [1, 0]);
+  const sized = partChanges(diffOf(deepMergeTheme(themes.default, { spacing: { 4: '0.8rem' } })));
+  assert.deepEqual([sized.density, sized.spacing], [0, 1]);
+  assert.match(facts.density[0], /^\d+ densities$/);
+  assert.match(facts.spacing[0], /^\d+ sizes$/);
+  assert.equal(partFacts(deepMergeTheme(themes.default, { spacing: { 16: '20rem' } })).spacing[1], 'up to 20rem');
   for (const [part, list] of Object.entries(facts)) {
     assert.ok(list.length > 0, part);
     for (const fact of list) assert.equal(typeof fact, 'string', part);

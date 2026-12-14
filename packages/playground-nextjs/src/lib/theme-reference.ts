@@ -11,7 +11,7 @@ export type FamilyReference = { what: string; consumedBy: string; page?: string 
 export const FAMILIES: Record<string, FamilyReference> = {
   breakpoints: { what: 'The viewport widths, in px, where responsive values step. The base (xs) must be 0.', consumedBy: 'xs() … xl() and every responsive value in the theme', page: '/docs/breakpoints' },
   spacing: { what: 'The spacing scale: a key per step, one value each, the same at every width.', consumedBy: 'space(k); densities, radii and typography reference it', page: '/docs/spacing' },
-  densities: { what: 'Spacing steps that move at breakpoints: each value is usually a responsive expression over space().', consumedBy: 'density(k); surface sizes', page: '/docs/spacing' },
+  densities: { what: 'Spacing steps that move at breakpoints: each value is usually a responsive expression over space().', consumedBy: 'density(k); surface sizes', page: '/docs/densities' },
   colors: { what: 'The color collection: families of shades (gray.50 … gray.950) or single named colors.', consumedBy: 'color(family.shade); palette values reference it', page: '/docs/colors' },
   palette: { what: 'Semantic roles (primary, surface, text, …), each a family of variants (main, light, dark, contrast, …).', consumedBy: 'palette(family.variant); every role and directive', page: '/docs/colors' },
   modes: { what: 'Dark mode: modes.dark.palette redefines palette values, and only those; nothing else has a dark variant.', consumedBy: 'the same palette() references, under prefers-color-scheme and data-theme', page: '/docs/colors' },

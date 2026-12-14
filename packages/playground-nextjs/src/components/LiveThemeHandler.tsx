@@ -29,13 +29,9 @@ const EDITORS: Record<ThemePartId, ReactNode> = {
   palette: <PaletteFamilyEditor />,
   colors: <ColorsEditor />,
   breakpoints: <BreakpointsEditor />,
-  // Two editors, one part: Density is built from Spacing, so an edit above shows below.
-  spacing: (
-    <div className="lth__stack">
-      <SpacingEditor />
-      <DensityEditor />
-    </div>
-  ),
+  // Two parts: Density is built from Spacing, so a size edited in Spacing shows in Density.
+  density: <DensityEditor />,
+  spacing: <SpacingEditor />,
   typography: <TypographyEditor />,
   edges: <EdgesEditor />,
   shadows: <ShadowsEditor />,
@@ -64,7 +60,7 @@ function scrollToPart(id: ThemePartId) {
  * it) and the ready-made themes. Right under it, every part of the theme is a row that opens
  * and closes (ThemePart): its header already follows a dial or a look before any is opened;
  * open, a row holds the part's editors. A documentation page can hold one of those rows on
- * its own (ThemePartHere, as /docs/breakpoints does).
+ * its own (ThemePartHere, as /docs/breakpoints, /docs/densities and /docs/spacing do).
  * ThemeDownload takes the result to a project as its uxdsl.theme.json. Everything reads and
  * writes the same active theme (ThemeContext → applyTheme), so a change in one place shows in
  * the others and on the page.

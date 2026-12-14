@@ -185,7 +185,8 @@
   color: palette(text.secondary);
 }
 
-/* The last part is the whole theme as one JSON: it closes the grid on a row of its own. */
+/* The last part is the whole theme as one JSON: it takes the two cells the ten parts before
+   it leave in the last row, and closes the grid. */
 .thi__item:last-child {
-  grid-column: 1 / -1;
+  grid-column: span 2;
 }
