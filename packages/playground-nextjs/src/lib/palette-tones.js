@@ -16,14 +16,22 @@
 // mode the same hue is given the lightness a main has there (light on the dark page, deep on
 // the light one), moved until it is readable on that page, and its tones are made the same way.
 //
+// What is not asked for does not move. Dark mode inherits every light value it does not write,
+// so a patch for light mode alone also writes, under `modes.dark.palette`, the values dark mode
+// was inheriting, as they were written; and a patch from dark mode for both keeps dark's
+// inherited `main` the same way. A `main` that follows one of the variants about to be made
+// (`palette(primary.dark)`, directly or through another role) is refused: making that variant
+// would move the main it is made from.
+//
 // The canvas families (`surface`, `light`, `dark`) are not tones made this way: their variants
 // are the page, its paper and its edge, with their own rules.
 //
 // Plain JS so scripts/test-palette-tones.cjs can test it with node:test.
 
-const { relativeLuminance, contrastRatio } = require('uxdsl/engine');
+const { contrastRatio, parseLiteralColor } = require('uxdsl/engine');
 const { toOklch, withLightness, shift, hexOf } = require('./oklch');
 const { paletteVariables, colorAt } = require('./palette-colors');
+const { classifyValue, paletteFor, isInherited } = require('./palette-editing');
 
 const AA = 4.5; // WCAG AA for text
 const AIM = 4.6; // what a made color is moved to: a little past AA, since it is written in 8 bits
@@ -42,6 +50,20 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 function isToneFamily(theme, family) {
   const entry = theme && theme.palette && theme.palette[family];
   return isObject(entry) && 'main' in entry && 'contrast' in entry && !CANVAS.has(family);
+}
+
+/** The first of `targets` that `start` follows through `palette()` links, or null. */
+function followed(palette, start, targets) {
+  const seen = new Set();
+  let key = start;
+  while (key && !seen.has(key)) {
+    seen.add(key);
+    const [family, variant] = key.split('.');
+    const link = classifyValue(palette && palette[family] && palette[family][variant]);
+    key = link.source === 'role' ? link.key : null;
+    if (key && targets.includes(key)) return key;
+  }
+  return null;
 }
 
 /** Readable as text on the page and on its paper, when they are known. */
@@ -91,7 +113,13 @@ function mainFor(main, { isDark = false, page = null, paper = null } = {}) {
 function tonesPatch(theme, family, { mode = 'light', both = false } = {}) {
   if (!isToneFamily(theme, family)) return { ok: false, reason: `"${family}" is not a tone with main and contrast.` };
   const entry = theme.palette[family];
-  const named = (name) => (theme.colors && typeof theme.colors[name] === 'string' ? `color(${name})` : name === 'white' ? '#ffffff' : '#000000');
+  // `color(white)` only where the collection's white is white: a theme may have redefined it.
+  const named = (name) => {
+    const literal = name === 'white' ? '#ffffff' : '#000000';
+    const own = theme.colors && typeof theme.colors[name] === 'string' ? parseLiteralColor(theme.colors[name]) : null;
+    const wanted = parseLiteralColor(literal);
+    return own && own.a === 1 && own.r === wanted.r && own.g === wanted.g && own.b === wanted.b ? `color(${name})` : literal;
+  };
   const colorsOf = (isDark) => {
     const variables = paletteVariables(theme, isDark);
     return { isDark, main: colorAt(variables, `${family}.main`), page: colorAt(variables, 'surface.main'), paper: colorAt(variables, 'surface.light') };
@@ -106,12 +134,22 @@ function tonesPatch(theme, family, { mode = 'light', both = false } = {}) {
     return values;
   };
 
+  const made = ['light', 'dark', 'contrast'].filter((variant) => variant in entry);
+  const link = followed(paletteFor(theme, mode), `${family}.main`, made.map((variant) => `${family}.${variant}`));
+  if (link) return { ok: false, reason: `${family}.main follows ${link}, which Update tones would rewrite. Give main a color of its own first.` };
+
   const here = colorsOf(mode === 'dark');
   if (!here.main) return { ok: false, reason: `${family}.main is not an opaque color, so no tone can be made from it.` };
   const byMode = { [mode]: valuesOf(here, here.main, false) };
   if (both) {
     const other = colorsOf(mode !== 'dark');
     byMode[mode === 'dark' ? 'light' : 'dark'] = valuesOf(other, mainFor(here.main, other), true);
+    // Dark's main, where it was the light one: kept as it was written, now that light's changes.
+    if (mode === 'dark' && isInherited(theme, family, 'main')) byMode.dark = { main: entry.main, ...byMode.dark };
+  } else if (mode === 'light') {
+    // Light only: what dark mode was inheriting of these variants stays what it was.
+    const kept = Object.fromEntries(made.filter((variant) => isInherited(theme, family, variant)).map((variant) => [variant, entry[variant]]));
+    if (Object.keys(kept).length) byMode.dark = kept;
   }
 
   const patch = {};

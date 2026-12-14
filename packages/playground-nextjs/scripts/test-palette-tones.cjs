@@ -120,6 +120,12 @@ test('the main of the other mode is the same hue, readable on that page', () => 
   }
 });
 
+// Every variant of a role as the color it resolves to in one mode.
+const resolved = (theme, family, isDark) => {
+  const variables = paletteVariables(theme, isDark);
+  return Object.fromEntries(Object.keys(theme.palette[family]).map((variant) => [variant, colorAt(variables, `${family}.${variant}`)]));
+};
+
 test('the patch of one mode writes that mode only, and never its main', () => {
   const light = tonesPatch(baseTheme, 'primary', { mode: 'light' });
   assert.equal(light.ok, true);
@@ -135,6 +141,47 @@ test('the patch of one mode writes that mode only, and never its main', () => {
   // The mode it was not asked for is as it was.
   assert.deepEqual(deepMergeTheme(baseTheme, dark.patch).palette, baseTheme.palette);
   assert.deepEqual(deepMergeTheme(baseTheme, light.patch).modes, baseTheme.modes);
+});
+
+test('one mode only: the other mode renders as it did, for every tone, inherited values included', () => {
+  for (const family of TONES) {
+    const light = deepMergeTheme(baseTheme, tonesPatch(baseTheme, family, { mode: 'light' }).patch);
+    assert.deepEqual(resolved(light, family, true), resolved(baseTheme, family, true), `${family}: dark mode after a light-only update`);
+    const dark = deepMergeTheme(baseTheme, tonesPatch(baseTheme, family, { mode: 'dark' }).patch);
+    assert.deepEqual(resolved(dark, family, false), resolved(baseTheme, family, false), `${family}: light mode after a dark-only update`);
+  }
+  // secondary writes no `light` for dark mode: a light-only update keeps it by writing it there, as it was written.
+  const made = tonesPatch(baseTheme, 'secondary', { mode: 'light' });
+  assert.deepEqual(made.patch.modes.dark.palette.secondary, { light: baseTheme.palette.secondary.light });
+  assert.equal('modes' in tonesPatch(baseTheme, 'primary', { mode: 'light' }).patch, false);
+});
+
+test('from dark mode, for both: a main dark mode was inheriting is kept as it was', () => {
+  const theme = deepMergeTheme(baseTheme, {});
+  theme.modes = { dark: { palette: { ...theme.modes.dark.palette, primary: { contrast: 'color(white)' } } } };
+  const made = tonesPatch(theme, 'primary', { mode: 'dark', both: true });
+  assert.equal(made.patch.modes.dark.palette.primary.main, baseTheme.palette.primary.main);
+  const after = deepMergeTheme(theme, made.patch);
+  assert.deepEqual(resolved(after, 'primary', true).main, resolved(theme, 'primary', true).main);
+  assert.notDeepEqual(resolved(after, 'primary', false).main, resolved(theme, 'primary', false).main);
+});
+
+test('a main that follows a variant about to be made is refused, directly or through another role', () => {
+  const direct = deepMergeTheme(baseTheme, { palette: { primary: { main: 'palette(primary.dark)' } } });
+  const refused = tonesPatch(direct, 'primary');
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /primary\.main follows primary\.dark/);
+
+  const through = deepMergeTheme(baseTheme, { palette: { primary: { main: 'palette(secondary.main)' }, secondary: { main: 'palette(primary.light)' } } });
+  assert.match(tonesPatch(through, 'primary').reason, /follows primary\.light/);
+  // secondary's own tones are not what its main follows.
+  assert.equal(tonesPatch(through, 'secondary').ok, true);
+
+  // Only in the mode where the link is: dark mode writes its own main here.
+  assert.equal(tonesPatch(direct, 'primary', { mode: 'dark' }).ok, true);
+  // A link to another role is a main like any other.
+  const linked = deepMergeTheme(baseTheme, { palette: { primary: { main: 'palette(secondary.main)' } } });
+  assert.equal(tonesPatch(linked, 'primary').ok, true);
 });
 
 test('both modes: the edited one keeps its main, the other gets one of the same hue', () => {
@@ -170,11 +217,20 @@ test('a role that is not a tone, or whose main is not an opaque color, is refuse
   assert.match(made.reason, /not an opaque color/);
 });
 
-test('a theme without the collection names writes the literal', () => {
+test('a theme without the collection names, or whose white is not white, writes the literal', () => {
   const theme = deepMergeTheme(baseTheme, {});
   theme.colors = { ...theme.colors };
   delete theme.colors.white;
   assert.equal(tonesPatch(theme, 'primary').patch.palette.primary.contrast, '#ffffff');
+
+  // The Colors editor can redefine the named colors: the text must still be the white that was measured.
+  const redefined = deepMergeTheme(baseTheme, { colors: { white: '#7e22ce', black: '#fde047' }, palette: { primary: { main: '#7e22ce' } } });
+  assert.equal(tonesPatch(redefined, 'primary').patch.palette.primary.contrast, '#ffffff');
+  const lightMain = deepMergeTheme(redefined, { palette: { primary: { main: '#fde047' } } });
+  assert.equal(tonesPatch(lightMain, 'primary').patch.palette.primary.contrast, '#000000');
+  // Another spelling of white is still white.
+  const spelled = deepMergeTheme(baseTheme, { colors: { white: 'rgb(255, 255, 255)' } });
+  assert.equal(tonesPatch(spelled, 'primary').patch.palette.primary.contrast, 'color(white)');
 });
 
 test('every tone of the base theme, in each mode and in both: a running page can apply it and the contrast gate passes', () => {
