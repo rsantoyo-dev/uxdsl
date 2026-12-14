@@ -53,3 +53,28 @@ test('a font preset writes the family and its Google entry, and drops fonts noth
   assert.deepEqual(t.familyOptions(baseTheme.fonts).map((o) => o.value), Object.keys(baseTheme.fonts.families).map((k) => `var(--uxdsl__font__${k})`));
   assert.equal(t.googleName('Space+Grotesk:wght@400'), 'Space Grotesk');
 });
+
+test('a family lists the roles it is the font of, through a fallback too', () => {
+  assert.deepEqual(t.fontNames('var(--uxdsl__font__ui-2, var(--uxdsl__font__ui))'), ['ui-2', 'ui']);
+  assert.deepEqual(t.fontNames('Georgia, serif'), []);
+  const users = t.fontUsers(details, baseTheme.fonts.families);
+  assert.deepEqual(users.code, ['code', 'pre']);
+  // h5 names ui-2 first; the base theme does not define it, so its font is ui.
+  assert.ok(users.ui.includes('h5') && users.ui.includes('h1') && users.ui.includes('default'));
+  assert.equal(users.ui.length + users.code.length, t.roleOrder(details).length);
+  // Once the theme defines ui-2, the roles that name it first are its roles.
+  const withSecond = t.fontUsers(details, { ...baseTheme.fonts.families, 'ui-2': 'Lora, serif' });
+  assert.deepEqual(withSecond['ui-2'], ['h5', 'h6', 'small', 'caption']);
+  assert.ok(!withSecond.ui.includes('h5'));
+  // A role whose font is written out, not a family of the theme, is nobody's.
+  const literal = t.fontUsers({ ...details, h1: { ...details.h1, fontFamily: 'Georgia, serif' } }, baseTheme.fonts.families);
+  assert.ok(!literal.ui.includes('h1') && !literal.code.includes('h1'));
+});
+
+test('a family says which fonts.google entry loads it', () => {
+  assert.equal(t.googleEntry(baseTheme.fonts, 'ui'), 'Inter:wght@400;500;600;700');
+  // monospace is the reader's own font: nothing loads it.
+  assert.equal(t.googleEntry(baseTheme.fonts, 'code'), null);
+  assert.equal(t.googleEntry({ google: ['Playfair+Display:wght@700'], families: { display: '"Playfair Display", serif' } }, 'display'), 'Playfair+Display:wght@700');
+  assert.equal(t.googleEntry(baseTheme.fonts, 'missing'), null);
+});

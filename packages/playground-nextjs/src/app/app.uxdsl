@@ -67,8 +67,8 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 /* A full-width monospace textarea for the theme/JSON editors in the demos (DemoBorders,
-   DemoButtons, DemoShadows, DemoSurfaces, InputDemo, BreakpointEditor). MIG-B7-17 phase B (4):
-   was the same inline style={{}} in all six. */
+   DemoButtons, DemoShadows, DemoSurfaces, InputDemo). MIG-B7-17 phase B (4): was the same
+   inline style={{}} in each. */
 .code-textarea {
   width: 100%;
   font-family: monospace;

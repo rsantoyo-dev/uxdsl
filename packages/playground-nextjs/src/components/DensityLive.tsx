@@ -5,16 +5,16 @@ import { inspectResponsiveValue, resolveResponsiveValue, responsiveEntries } fro
 import { getDensityTokens, spacingValueToCss } from 'uxdsl/engine'
 import { useTheme } from './ThemeContext'
 import { useBreakpoints, type Breakpoints } from './BreakpointsProvider'
-import { densityKeys, lengthPx, spaceKeyOf } from '../lib/density-editing'
+import { densityKeys } from '../lib/density-editing'
+import { Length, lengthOf as length, listed, type Sizes } from './DocLive'
 import { activeBreakpoint, sortedBreakpoints, useWindowWidth } from './useWindowWidth'
 
 // The live pieces of /docs/densities. Each reads the densities of the theme the page is
 // running (ThemeContext, the one the Density part of the theme handler at the top of the page
 // edits) and the page's breakpoints, and asks the engine what a density is at a width. So a
 // density edited there, or a window resized, moves every value here; nothing is typed by hand.
-// The marks they share with the other token pages (dlv__*) are DocLive.uxdsl.
-
-type Sizes = Record<string, string>
+// The marks they share with the other token pages (dlv__*) are DocLive.uxdsl, and how a value
+// is printed with its length DocLive.tsx.
 
 /** The theme's densities and sizes, the page's breakpoints and where the reader's window is. */
 function useDensities() {
@@ -27,25 +27,6 @@ function useDensities() {
   const active = activeBreakpoint(breakpoints, width ?? 0)
   return { tokens, spacing, breakpoints, names: sortedBreakpoints(breakpoints), width, active }
 }
-
-/** A value a density resolves to, with the CSS length it is when it names a size of the scale. */
-function length(value: string, spacing: Sizes) {
-  const key = spaceKeyOf(value)
-  const css = key === null ? null : spacing[key] ?? null
-  const px = lengthPx(value, spacing)
-  return { css, px }
-}
-
-/** `1rem · 16px`, or what there is of it. */
-function Length({ value, spacing }: { value: string; spacing: Sizes }) {
-  const { css, px } = length(value, spacing)
-  // A length already written in px, or a plain zero, says it all by itself.
-  const parts = [css, px === null || px === 0 || [css, value].includes(`${px}px`) ? null : `${px}px`].filter(Boolean)
-  return parts.length > 0 ? <span className="dlv__note">{parts.join(' · ')}</span> : null
-}
-
-/** `md, lg and xl`. */
-const listed = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(''))
 
 /** The breakpoints, after the base, at which a definition says something. */
 const stepsOf = (definition: string, breakpoints: Breakpoints) => {
