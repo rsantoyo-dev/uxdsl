@@ -102,10 +102,18 @@ const EXAMPLES = [
     tokens: ['--uxdsl__surface__flat-padding'],
   },
   {
-    id: 'spacing',
+    // One token in the component; the theme's stylesheet moves it at each breakpoint.
+    id: 'density',
     theme: json({ spacing: { 4: '0.75rem', 5: '1rem', 6: '1.5rem' }, densities: { 4: 'xs(space(4)) md(space(5)) xl(space(6))' } }),
-    source: uxdsl('.card { padding: density(4); }\n.toolbar { gap: space(4); }\n'),
+    source: uxdsl('.card { padding: density(4); }\n.list {\n  display: grid;\n  gap: density(4);\n}\n'),
     tokens: ['--uxdsl__space__4', '--uxdsl__space__5', '--uxdsl__space__6', '--uxdsl__density__4'],
+  },
+  {
+    // A size that does not step: one custom property, no media query.
+    id: 'spacing',
+    theme: json({ spacing: { 5: '1rem', 6: '1.5rem' } }),
+    source: uxdsl('.icon {\n  width: space(6);\n  height: space(6);\n}\n.rule { margin-block: space(5); }\n'),
+    tokens: ['--uxdsl__space__5', '--uxdsl__space__6'],
   },
   {
     id: 'colors',

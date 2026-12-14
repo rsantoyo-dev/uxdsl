@@ -1,35 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { inspectResponsiveValue } from 'uxdsl/language'
-import { useBreakpoints, type Breakpoints } from './BreakpointsProvider'
+import { useBreakpoints } from './BreakpointsProvider'
+import { activeBreakpoint as activeAt, sortedBreakpoints as sorted, useWindowWidth } from './useWindowWidth'
 
 // The live pieces of /docs/breakpoints. Each reads the page's breakpoints from
 // BreakpointsProvider: the ones the site was compiled with, or the ones previewed in the
 // Breakpoints part of the theme handler at the top of the page. So a breakpoint moved there
 // moves every number, table row and example here, and nothing on the page is typed by hand.
-
-const sorted = (map: Breakpoints) => Object.keys(map).sort((a, b) => map[a] - map[b])
-
-/** The breakpoint a width falls in, asked to the engine: the widest one at or below it. */
-const activeAt = (map: Breakpoints, width: number) => inspectResponsiveValue('xs(0)', width, map).active ?? sorted(map)[0]
-
-/** The reader's window width; null until the page is in a browser. */
-function useWindowWidth() {
-  const [width, setWidth] = useState<number | null>(null)
-  useEffect(() => {
-    const read = () => setWidth(window.innerWidth)
-    read()
-    window.addEventListener('resize', read)
-    return () => window.removeEventListener('resize', read)
-  }, [])
-  return width
-}
+// The marks they share with the other token pages (dlv__*) are DocLive.uxdsl.
 
 /** A breakpoint's width on the page now, for a sentence: `<BreakpointWidth name="md" />` reads "768px". */
 export function BreakpointWidth({ name }: { name: string }) {
   const { breakpoints } = useBreakpoints()
-  return <strong className="bpd__now">{breakpoints[name]}px</strong>
+  return <strong className="dlv__now">{breakpoints[name]}px</strong>
 }
 
 /**
@@ -43,7 +28,7 @@ export function BreakpointScale() {
   const active = width === null ? null : activeAt(breakpoints, width)
   return (
     <div className="doc-section__table-wrap">
-      <table className="bpd__scale">
+      <table className="dlv__table bpd__scale">
         <caption>
           The breakpoints of this page{width !== null && <>. Your window is {width}px wide, so it is in <code>{active}</code></>}
         </caption>
@@ -59,11 +44,11 @@ export function BreakpointScale() {
               <tr key={name} className={active === name ? 'is-active' : undefined}>
                 <td>
                   <code>{name}</code>
-                  {active === name && <span className="bpd__tag">your window</span>}
+                  {active === name && <span className="dlv__tag">your window</span>}
                 </td>
                 <td>
                   {next ? `${from}px to ${breakpoints[next] - 1}px` : `${from}px and wider`}
-                  {moved && <span className="bpd__moved">previewed; compiled {compiled[name]}px</span>}
+                  {moved && <span className="dlv__warn">previewed; compiled {compiled[name]}px</span>}
                 </td>
                 <td><code>{name}(…)</code></td>
                 <td>{from === 0 ? 'outside any @media: it is the base' : <code>@media (--{name})</code>}</td>
@@ -135,14 +120,14 @@ export function BreakpointInspector() {
         {chosen === null ? ': your window.' : '.'}
       </p>
       <div className="doc-section__table-wrap">
-        <table className="bpd__values">
+        <table className="dlv__table bpd__values">
           <thead>
             <tr>
               <th>Declaration</th>
               <th>At {width}px</th>
               {names.map((name) => (
                 <th key={name} className={name === active ? 'is-active' : undefined}>
-                  <code>{name}</code> <span className="bpd__from">{breakpoints[name]}px</span>
+                  <code>{name}</code> <span className="dlv__from">{breakpoints[name]}px</span>
                 </th>
               ))}
             </tr>
@@ -155,7 +140,7 @@ export function BreakpointInspector() {
                   <td><code>{property}: {expression};</code></td>
                   <td>
                     <strong><code>{now.value}</code></strong>
-                    <span className="bpd__kept">set by {now.applied}()</span>
+                    <span className="dlv__note">set by {now.applied}()</span>
                   </td>
                   {names.map((name) => {
                     const at = inspectResponsiveValue(expression, breakpoints[name], breakpoints)
@@ -163,7 +148,7 @@ export function BreakpointInspector() {
                     return (
                       <td key={name} className={`${name === active ? 'is-active' : ''}${kept ? ' is-kept' : ''}`.trim() || undefined}>
                         <code>{at.value}</code>
-                        {kept && <span className="bpd__kept">kept from {at.applied}</span>}
+                        {kept && <span className="dlv__note">kept from {at.applied}</span>}
                       </td>
                     )
                   })}

@@ -3619,433 +3619,6 @@ input[type=range]::-moz-range-thumb:hover {
   transition: all 0.2s ease;
 }
 
-/* DemoDensity styles - Scoped */
-#DemoDensity .density-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__4);
-}
-#DemoDensity .density-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoDensity .density-code-snippet {
-  background: var(--uxdsl__palette__surface-dark);
-  color: var(--uxdsl__palette__surface-contrast);
-  padding: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
-  font-family: monospace;
-  font-size: 0.9rem;
-  border-left: var(--uxdsl__border__3);
-  border-left-color: var(--uxdsl__palette__primary-main);
-  margin-top: var(--uxdsl__density__1);
-}
-#DemoDensity .density-doll-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoDensity .density-doll-controls {
-  display: flex;
-  gap: var(--uxdsl__density__2);
-  align-items: center;
-  position: relative;
-  z-index: 10; /* Ensure controls stay above expanding rings */
-}
-#DemoDensity .density-slider {
-  width: 200px;
-}
-#DemoDensity .density-doll-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: auto;
-  overflow-x: auto; /* Enable horizontal scroll */
-  overflow-y: hidden;
-  padding: var(--uxdsl__density__4);
-  background: var(--uxdsl__palette__surface-light);
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-  position: relative;
-  z-index: 0;
-}
-#DemoDensity {
-  /* Reuse concentric styles from spacing demo but scoped if needed, 
-     or just duplicate for isolation */
-}
-#DemoDensity .concentric-wrapper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-#DemoDensity .concentric-content {
-  position: relative;
-  z-index: 100;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 80px;
-  min-height: 40px;
-  box-shadow: var(--uxdsl__shadow__2);
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-weight: bold;
-  color: var(--uxdsl__palette__primary-dark);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-}
-#DemoDensity .concentric-ring {
-  position: absolute;
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 3%, transparent);
-  pointer-events: auto;
-  transition: all 0.2s ease;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  cursor: pointer;
-}
-#DemoDensity .concentric-ring:hover,
-#DemoDensity .concentric-ring.is-hovered {
-  border-color: var(--uxdsl__palette__secondary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 10%, transparent);
-  box-shadow: 0 0 0 1px var(--uxdsl__palette__secondary-main);
-}
-#DemoDensity .ring-label {
-  background: var(--uxdsl__palette__secondary-main);
-  color: var(--uxdsl__palette__secondary-contrast);
-  font-size: 0.6rem;
-  padding: 1px 4px;
-  border-radius: 0 0 4px 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  margin-top: -1px;
-}
-#DemoDensity .concentric-ring:hover .ring-label,
-#DemoDensity .concentric-ring.is-hovered .ring-label {
-  opacity: 1;
-}
-#DemoDensity {
-  /* Generate inset classes for density rings */
-}
-#DemoDensity .concentric-ring--uxdsl__density__1 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__1) * -1);
-  z-index: calc(20 - 1);
-}
-#DemoDensity .concentric-ring--uxdsl__density__2 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__2) * -1);
-  z-index: calc(20 - 2);
-}
-#DemoDensity .concentric-ring--uxdsl__density__3 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__3) * -1);
-  z-index: calc(20 - 3);
-}
-#DemoDensity .concentric-ring--uxdsl__density__4 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__4) * -1);
-  z-index: calc(20 - 4);
-}
-#DemoDensity .concentric-ring--uxdsl__density__5 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__5) * -1);
-  z-index: calc(20 - 5);
-}
-#DemoDensity .concentric-ring--uxdsl__density__6 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__6) * -1);
-  z-index: calc(20 - 6);
-}
-#DemoDensity .concentric-ring--uxdsl__density__7 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__7) * -1);
-  z-index: calc(20 - 7);
-}
-#DemoDensity .concentric-ring--uxdsl__density__8 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__8) * -1);
-  z-index: calc(20 - 8);
-}
-#DemoDensity .concentric-ring--uxdsl__density__9 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__9) * -1);
-  z-index: calc(20 - 9);
-}
-#DemoDensity .concentric-ring--uxdsl__density__10 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__10) * -1);
-  z-index: calc(20 - 10);
-}
-#DemoDensity .concentric-ring--uxdsl__density__11 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__11) * -1);
-  z-index: calc(20 - 11);
-}
-#DemoDensity .concentric-ring--uxdsl__density__12 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__12) * -1);
-  z-index: calc(20 - 12);
-}
-#DemoDensity .concentric-ring--uxdsl__density__13 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__13) * -1);
-  z-index: calc(20 - 13);
-}
-#DemoDensity .concentric-ring--uxdsl__density__14 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__14) * -1);
-  z-index: calc(20 - 14);
-}
-#DemoDensity .concentric-ring--uxdsl__density__15 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__15) * -1);
-  z-index: calc(20 - 15);
-}
-#DemoDensity .concentric-ring--uxdsl__density__16 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__16) * -1);
-  z-index: calc(20 - 16);
-}
-#DemoDensity .density-grid-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoDensity .density-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoDensity .density-card {
-  padding: var(--uxdsl__surface__outlined-padding);
-  border-radius: var(--uxdsl__surface__outlined-radius);
-  background: var(--uxdsl__surface__outlined-bg);
-  color: var(--uxdsl__surface__outlined-color);
-  border: var(--uxdsl__surface__outlined-border);
-  border-color: var(--uxdsl__surface__outlined-border-color);
-  box-shadow: var(--uxdsl__surface__outlined-shadow);
-  padding: var(--uxdsl__density__2);
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
-  height: auto;
-  overflow-x: auto; /* Allow horizontal scroll if header content is too wide */
-}
-#DemoDensity .density-card__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: var(--uxdsl__density__2);
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-color: color-mix(in srgb, var(--uxdsl__palette__neutral-light) 50%, transparent);
-}
-#DemoDensity .density-card__header-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__1);
-}
-#DemoDensity .density-card__header-col--main {
-  /* Token & Active Rule */
-  justify-content: center;
-}
-#DemoDensity .density-card__header-col--bps {
-  /* Breakpoints list */
-  justify-content: center;
-}
-#DemoDensity .density-card__header-col--right {
-  /* Values & Edit button */
-  flex-direction: row;
-  align-items: center;
-  gap: var(--uxdsl__density__2);
-  justify-content: flex-end;
-}
-#DemoDensity .density-metric-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--uxdsl__space__1);
-}
-#DemoDensity .density-card__viz {
-  padding-top: var(--uxdsl__density__2);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 120px;
-}
-#DemoDensity .density-card__token {
-  font-family: var(--uxdsl__typography__body-font-family);
-  font-size: var(--uxdsl__typography__body-font-size);
-  line-height: var(--uxdsl__typography__body-line-height);
-  font-weight: var(--uxdsl__typography__body-font-weight);
-  letter-spacing: var(--uxdsl__typography__body-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__body-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__body-margin-block-end);
-  font-weight: bold;
-  font-family: monospace;
-  color: var(--uxdsl__palette__primary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 10%, transparent);
-  padding: 2px 6px;
-  border-radius: 4px;
-  width: fit-content;
-}
-#DemoDensity .density-def-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__1); /* Smaller gap */
-}
-#DemoDensity .density-def-item {
-  display: flex;
-  gap: var(--uxdsl__space__2);
-  font-family: monospace;
-  font-size: 0.75rem;
-  background: color-mix(in srgb, var(--uxdsl__palette__neutral-light) 30%, transparent);
-  padding: var(--uxdsl__space__1) var(--uxdsl__space__2);
-  border-radius: 2px;
-  transition: all 0.2s ease;
-}
-#DemoDensity .density-def-item--active {
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 15%, transparent);
-  color: var(--uxdsl__palette__primary-dark);
-  font-weight: bold;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--uxdsl__palette__primary-main) 30%, transparent);
-}
-#DemoDensity .density-def-bp {
-  font-weight: bold;
-  opacity: 0.7;
-}
-#DemoDensity .density-def-val {
-  opacity: 0.9;
-}
-#DemoDensity .density-card__edit-btn { padding: var(--uxdsl__density__1); border-radius: var(--uxdsl__radius__1); background: transparent; color: var(--uxdsl__palette__secondary-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__secondary-main); box-shadow: var(--uxdsl__surface__outlined-shadow); --uxdsl__button__tone-main: var(--uxdsl__palette__secondary-main); --uxdsl__button__tone-dark: var(--uxdsl__palette__secondary-dark); --uxdsl__button__tone-contrast: var(--uxdsl__palette__secondary-contrast);
-  white-space: nowrap;
-}
-#DemoDensity .density-card__edit-btn:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-tone-secondary-hover-color, var(--uxdsl__button__outlined-hover-color)); border-color: var(--uxdsl__button__outlined-tone-secondary-hover-border-color, var(--uxdsl__button__outlined-hover-border-color)); }
-#DemoDensity .density-card__edit-btn:focus-visible { outline: var(--uxdsl__button__outlined-tone-secondary-focusvisible-outline, var(--uxdsl__button__outlined-focusvisible-outline)); outline-offset: var(--uxdsl__button__outlined-tone-secondary-focusvisible-outline-offset, var(--uxdsl__button__outlined-focusvisible-outline-offset)); }
-#DemoDensity .density-card__edit-btn.is-selected, #DemoDensity .density-card__edit-btn[aria-pressed="true"], #DemoDensity .density-card__edit-btn[aria-selected="true"] { background: var(--uxdsl__button__outlined-tone-secondary-selected-bg, var(--uxdsl__button__outlined-selected-bg)); color: var(--uxdsl__button__outlined-tone-secondary-selected-color, var(--uxdsl__button__outlined-selected-color)); border-color: var(--uxdsl__button__outlined-tone-secondary-selected-border-color, var(--uxdsl__button__outlined-selected-border-color)); }
-#DemoDensity .density-card__edit-btn:disabled, #DemoDensity .density-card__edit-btn[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-tone-secondary-disabled-opacity, var(--uxdsl__button__outlined-disabled-opacity)); cursor: var(--uxdsl__button__outlined-tone-secondary-disabled-cursor, var(--uxdsl__button__outlined-disabled-cursor)); }
-#DemoDensity .density-metric-item {
-  display: flex;
-  align-items: baseline;
-  gap: var(--uxdsl__space__2);
-  font-family: monospace;
-  font-size: 0.9rem;
-}
-#DemoDensity .density-metric-label {
-  font-size: 0.75rem;
-  opacity: 0.6;
-}
-#DemoDensity .density-metric-value {
-  font-weight: 500;
-}
-#DemoDensity .density-metric-value--highlight {
-  color: var(--uxdsl__palette__secondary-dark);
-  font-weight: bold;
-}
-#DemoDensity .density-concentric-viz {
-  position: relative;
-  width: 100%;
-  height: auto; /* Allow height to grow */
-  min-height: 100px;
-  display: grid; /* Use Grid for stacking */
-  place-items: center;
-}
-#DemoDensity .density-concentric-center {
-  width: 4px;
-  height: 4px;
-  background: var(--uxdsl__palette__primary-dark);
-  border-radius: 50%;
-  position: relative; /* Changed from absolute */
-  grid-area: 1/1; /* Stack in center */
-  z-index: 10;
-}
-#DemoDensity .density-concentric-box {
-  position: relative; /* Changed from absolute */
-  grid-area: 1/1; /* Stack in center */
-  /* Removed top/left/transform centering as Grid handles it */
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: currentColor;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-#DemoDensity .density-concentric-inner {
-  width: 4px;
-  height: 4px;
-  opacity: 0;
-}
-#DemoDensity .density-concentric-label {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  font-size: 0.6rem;
-  font-family: monospace;
-  opacity: 0.8;
-  line-height: 1;
-}
-#DemoDensity {
-  /* Color variations for concentric boxes */
-}
-#DemoDensity .density-concentric-box--0 {
-  border-color: var(--uxdsl__palette__secondary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 5%, transparent);
-  color: var(--uxdsl__palette__secondary-dark);
-  z-index: 3;
-}
-#DemoDensity .density-concentric-box--1 {
-  border-color: var(--uxdsl__palette__tertiary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__tertiary-main) 5%, transparent);
-  color: var(--uxdsl__palette__tertiary-dark);
-  z-index: 2;
-}
-#DemoDensity .density-concentric-box--2 {
-  border-color: var(--uxdsl__palette__primary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 5%, transparent);
-  color: var(--uxdsl__palette__primary-dark);
-  z-index: 1;
-}
-#DemoDensity .density-concentric-box--active {
-  border: var(--uxdsl__border__2);
-  border-color: var(--uxdsl__palette__secondary-dark);
-  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 15%, transparent);
-  z-index: 10; /* Ensure it's on top if possible, or at least prominent */
-  box-shadow: 0 0 0 1px var(--uxdsl__palette__surface-main); /* Small outline to separate */
-}
-#DemoDensity {
-  /* MIG-B7-17 phase B (4): were inline style={{}} in DemoDensity.tsx. */
-}
-#DemoDensity .density-doll-controls__label {
-  display: flex;
-  align-items: center;
-  gap: var(--uxdsl__space__3);
-}
-#DemoDensity .demo-code-block--usage {
-  width: 100%;
-  max-width: 600px;
-  margin: var(--uxdsl__space__7) auto 0;
-}
-#DemoDensity .demo-header--tokens {
-  margin-top: 3rem;
-  margin-bottom: var(--uxdsl__space__6);
-}
-
 /* DemoShadows styles - Scoped */
 #DemoShadows .demo-shadows {
   display: flex;
@@ -4159,382 +3732,6 @@ input[type=range]::-moz-range-thumb:hover {
   border-radius: var(--uxdsl__radius__2);
   overflow: hidden;
   border: var(--uxdsl__border__1);
-}
-
-/* DemoSpacing styles - Scoped */
-#DemoSpacing .spacing-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__4);
-}
-#DemoSpacing .spacing-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoSpacing .spacing-doll-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__2);
-}
-#DemoSpacing .spacing-doll-controls {
-  display: flex;
-  gap: var(--uxdsl__density__2);
-  align-items: center;
-}
-#DemoSpacing .spacing-doll-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  /* min-height removed to adapt to content */
-  overflow: auto;
-  padding: var(--uxdsl__density__4);
-  background: var(--uxdsl__palette__surface-light);
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-  position: relative;
-  transition: all 0.3s ease; /* Smooth transition when resizing */
-}
-#DemoSpacing .concentric-wrapper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-#DemoSpacing .concentric-content {
-  position: relative;
-  z-index: 100;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 80px;
-  min-height: 40px;
-  box-shadow: var(--uxdsl__shadow__2);
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-weight: bold;
-  color: var(--uxdsl__palette__primary-dark);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-}
-#DemoSpacing .concentric-ring {
-  position: absolute;
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 3%, transparent); /* Very subtle fill */
-  pointer-events: auto; /* Allow hovering */
-  transition: all 0.2s ease;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start; /* Label at top */
-  cursor: pointer;
-}
-#DemoSpacing .concentric-ring:hover,
-#DemoSpacing .concentric-ring.is-hovered {
-  border-color: var(--uxdsl__palette__secondary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 10%, transparent);
-  /* No z-index boost: it let outer rings obscure inner rings on hover. */
-  box-shadow: 0 0 0 1px var(--uxdsl__palette__secondary-main);
-}
-#DemoSpacing .ring-label {
-  background: var(--uxdsl__palette__secondary-main);
-  color: var(--uxdsl__palette__secondary-contrast);
-  font-size: 0.6rem;
-  padding: 1px 4px;
-  border-radius: 0 0 4px 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  margin-top: -1px; /* Attach to border */
-}
-#DemoSpacing .concentric-ring:hover .ring-label,
-#DemoSpacing .concentric-ring.is-hovered .ring-label {
-  opacity: 1;
-}
-#DemoSpacing {
-  /* Generate inset classes for rings */
-}
-#DemoSpacing .concentric-ring--1 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__1) * -1);
-  z-index: calc(20 - 1); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--2 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__2) * -1);
-  z-index: calc(20 - 2); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--3 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__3) * -1);
-  z-index: calc(20 - 3); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--4 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__4) * -1);
-  z-index: calc(20 - 4); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--5 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__5) * -1);
-  z-index: calc(20 - 5); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--6 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__6) * -1);
-  z-index: calc(20 - 6); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--7 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__7) * -1);
-  z-index: calc(20 - 7); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--8 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__8) * -1);
-  z-index: calc(20 - 8); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--9 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__9) * -1);
-  z-index: calc(20 - 9); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--10 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__10) * -1);
-  z-index: calc(20 - 10); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--11 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__11) * -1);
-  z-index: calc(20 - 11); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--12 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__12) * -1);
-  z-index: calc(20 - 12); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--13 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__13) * -1);
-  z-index: calc(20 - 13); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--14 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__14) * -1);
-  z-index: calc(20 - 14); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--15 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__15) * -1);
-  z-index: calc(20 - 15); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .concentric-ring--16 {
-  /* Negative inset expands from the center content */
-  inset: calc(var(--uxdsl__space__16) * -1);
-  z-index: calc(20 - 16); /* Smaller rings on top of larger rings */
-}
-#DemoSpacing .spacing-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__1);
-}
-#DemoSpacing .spacing-card {
-  padding: var(--uxdsl__surface__outlined-padding);
-  border-radius: var(--uxdsl__surface__outlined-radius);
-  background: var(--uxdsl__surface__outlined-bg);
-  color: var(--uxdsl__surface__outlined-color);
-  border: var(--uxdsl__surface__outlined-border);
-  border-color: var(--uxdsl__surface__outlined-border-color);
-  box-shadow: var(--uxdsl__surface__outlined-shadow);
-  padding: var(--uxdsl__density__2); /* more compact vertical padding on desktop */
-  display: grid;
-  gap: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__2);
-  transition: all 0.2s ease;
-  align-items: center;
-  /* Mobile layout: 2 rows. Desktop (md): 3 columns. */
-  grid-template-columns: auto 1fr;
-  grid-template-areas: "token input" "sep sep" "preview preview";
-}
-@media (min-width: 768px){
-#DemoSpacing .spacing-card {
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__3);
-  grid-template-columns: 120px 1fr auto;
-  grid-template-areas: "token input preview";
-} }
-#DemoSpacing .spacing-card:hover {
-  border-color: var(--uxdsl__palette__primary-main);
-  box-shadow: var(--uxdsl__shadow__1);
-}
-#DemoSpacing .spacing-card__token {
-  grid-area: token;
-  font-family: var(--uxdsl__typography__subtitle2-font-family);
-  font-size: var(--uxdsl__typography__subtitle2-font-size);
-  line-height: var(--uxdsl__typography__subtitle2-line-height);
-  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
-  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
-  font-family: monospace;
-  font-weight: bold;
-  color: var(--uxdsl__palette__primary-dark);
-}
-#DemoSpacing .spacing-card__input-wrapper {
-  grid-area: input;
-  display: flex;
-  justify-content: flex-end;
-}
-@media (min-width: 768px){
-#DemoSpacing .spacing-card__input-wrapper {
-  justify-content: flex-start;
-} }
-#DemoSpacing .spacing-card__input {
-  width: 100%;
-  max-width: 120px;
-  padding: var(--uxdsl__space__1) var(--uxdsl__density__1);
-  background: transparent;
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-main);
-  border-radius: var(--uxdsl__radius__1);
-  font-family: monospace;
-  font-size: 0.85rem;
-  text-align: right;
-  color: var(--uxdsl__palette__surface-contrast);
-}
-@media (min-width: 768px){
-#DemoSpacing .spacing-card__input {
-  max-width: 200px;
-  text-align: left;
-} }
-#DemoSpacing .spacing-card__input:focus {
-  border-color: var(--uxdsl__palette__primary-main);
-  outline: none;
-}
-#DemoSpacing .spacing-card__separator {
-  grid-area: sep;
-  height: 1px;
-  background: color-mix(in srgb, var(--uxdsl__palette__neutral-light) 50%, transparent);
-  width: 100%;
-  margin: var(--uxdsl__space__1) 0;
-}
-@media (min-width: 768px){
-#DemoSpacing .spacing-card__separator {
-  display: none;
-} }
-#DemoSpacing .spacing-card__preview {
-  grid-area: preview;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: var(--uxdsl__density__1) 0;
-  /* Ensure it takes space but allows growth */
-  min-height: 40px; /* Minimum width for small squares */
-}
-@media (min-width: 768px){
-#DemoSpacing .spacing-card__preview {
-  justify-content: flex-end;
-  padding: 0;
-  min-width: 60px;
-} }
-#DemoSpacing .spacing-box {
-  background: var(--uxdsl__palette__primary-main);
-  border-radius: 2px;
-  /* Box shadow to make it visible if white */
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
-}
-#DemoSpacing {
-  /* Generate size classes for all 16 levels */
-}
-#DemoSpacing .spacing-box--1 {
-  width: var(--uxdsl__space__1);
-  height: var(--uxdsl__space__1);
-}
-#DemoSpacing .spacing-box--2 {
-  width: var(--uxdsl__space__2);
-  height: var(--uxdsl__space__2);
-}
-#DemoSpacing .spacing-box--3 {
-  width: var(--uxdsl__space__3);
-  height: var(--uxdsl__space__3);
-}
-#DemoSpacing .spacing-box--4 {
-  width: var(--uxdsl__space__4);
-  height: var(--uxdsl__space__4);
-}
-#DemoSpacing .spacing-box--5 {
-  width: var(--uxdsl__space__5);
-  height: var(--uxdsl__space__5);
-}
-#DemoSpacing .spacing-box--6 {
-  width: var(--uxdsl__space__6);
-  height: var(--uxdsl__space__6);
-}
-#DemoSpacing .spacing-box--7 {
-  width: var(--uxdsl__space__7);
-  height: var(--uxdsl__space__7);
-}
-#DemoSpacing .spacing-box--8 {
-  width: var(--uxdsl__space__8);
-  height: var(--uxdsl__space__8);
-}
-#DemoSpacing .spacing-box--9 {
-  width: var(--uxdsl__space__9);
-  height: var(--uxdsl__space__9);
-}
-#DemoSpacing .spacing-box--10 {
-  width: var(--uxdsl__space__10);
-  height: var(--uxdsl__space__10);
-}
-#DemoSpacing .spacing-box--11 {
-  width: var(--uxdsl__space__11);
-  height: var(--uxdsl__space__11);
-}
-#DemoSpacing .spacing-box--12 {
-  width: var(--uxdsl__space__12);
-  height: var(--uxdsl__space__12);
-}
-#DemoSpacing .spacing-box--13 {
-  width: var(--uxdsl__space__13);
-  height: var(--uxdsl__space__13);
-}
-#DemoSpacing .spacing-box--14 {
-  width: var(--uxdsl__space__14);
-  height: var(--uxdsl__space__14);
-}
-#DemoSpacing .spacing-box--15 {
-  width: var(--uxdsl__space__15);
-  height: var(--uxdsl__space__15);
-}
-#DemoSpacing .spacing-box--16 {
-  width: var(--uxdsl__space__16);
-  height: var(--uxdsl__space__16);
-}
-#DemoSpacing {
-  /* MIG-B7-17 phase B (4): were inline style={{}} in DemoSpacing.tsx. */
-}
-#DemoSpacing .spacing-doll-controls__label {
-  display: flex;
-  align-items: center;
-  gap: var(--uxdsl__space__3);
-}
-#DemoSpacing .demo-code-block--usage {
-  width: 100%;
-  max-width: 600px;
-  margin: var(--uxdsl__space__7) auto 0;
-}
-#DemoSpacing .demo-header--tokens {
-  margin-top: 3rem;
-  margin-bottom: var(--uxdsl__space__6);
 }
 
 /* DemoSurfaces styles - Scoped */
@@ -6525,154 +5722,155 @@ input[type=range]::-moz-range-thumb:hover {
   margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
 }
 
-/* Density explanation on /densities and /docs/densities.
-   Was DensityExplanation.module.css (MIG-B7-17 phase B): classes are prefixed because .uxdsl
-   is global. Stable spacing uses space() where the scale has the value (1.25rem, 0.65rem and
-   3rem are not on it); the diagram and code panel use Color identities on purpose. The live
-   boxes now take their padding from density(4) / space(4) here instead of an inline style. */
-.density-explanation {
+/* The live pieces of /docs/densities (DensityLive.tsx). The marks shared with the other token
+   pages are DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left
+   are layout (grid, flex). */
+/* The scale: a token per row, a breakpoint per column. Nothing wraps, the table scrolls. */
+.dnd__scale th,
+.dnd__scale td {
+  white-space: nowrap;
+}
+
+/* The same box with a density and with a size: the tinted band is the padding itself. */
+.dnd__compare {
   display: grid;
-  gap: var(--uxdsl__space__7);
-  margin: var(--uxdsl__space__7) 0 3rem;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uxdsl__density__3);
+  margin-block: var(--uxdsl__density__4);
+}
+@media (min-width: 768px){
+.dnd__compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+} }
+
+.dnd__case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__2);
+  margin: var(--uxdsl__density__0);
 }
 
-.density-explanation section {
-  min-width: 0;
-}
-
-.density-explanation h3 {
-  font-size: 1.5rem;
-  margin: 0 0 var(--uxdsl__space__5);
-}
-
-.density-explanation h4 {
-  font-size: 1.2rem;
-  margin: 1.25rem 0 var(--uxdsl__space__5);
-}
-
-.density-explanation h5 {
-  font-size: 1rem;
-  margin: 0 0 var(--uxdsl__space__4);
-}
-
-.density-explanation p {
-  line-height: 1.7;
-  margin: var(--uxdsl__space__4) 0;
-}
-
-.density-explanation__code {
-  background: var(--uxdsl__color__gray-900);
-  color: var(--uxdsl__color__gray-200);
-  padding: 1.25rem;
-  border-radius: 0.75rem;
-  overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.7;
-}
-
-.density-explanation__comparison {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1.25rem;
-}
-
-.density-explanation__comparison > div {
-  min-width: 0;
-}
-
-.density-explanation__table-wrap {
-  overflow-x: auto;
-  margin: 1.25rem 0;
-}
-
-.density-explanation__table-wrap table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.density-explanation__table-wrap caption {
-  text-align: left;
-  margin-bottom: var(--uxdsl__space__4);
-  font-weight: 600;
-}
-
-.density-explanation__table-wrap th, .density-explanation__table-wrap td {
-  padding: var(--uxdsl__space__4);
-  border-bottom: var(--uxdsl__border__1);
-  border-bottom-color: var(--uxdsl__color__gray-400);
-}
-
-.density-explanation__definition {
-  overflow-wrap: anywhere;
-}
-
-.density-explanation__edit {
-  background: var(--uxdsl__color__blue-500);
-  color: var(--uxdsl__color__white);
-  border: var(--uxdsl__border__0);
-  border-radius: 0.5rem;
-  padding: 0.65rem var(--uxdsl__space__5);
-  cursor: pointer;
-  font: inherit;
-}
-
-.density-explanation__edit:hover {
-  background: var(--uxdsl__color__blue-900);
-}
-
-.density-explanation__edit:focus-visible {
-  outline: 3px solid var(--uxdsl__color__blue-300);
-  outline-offset: 3px;
-}
-
-.density-explanation__boxes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--uxdsl__space__5);
-  margin: var(--uxdsl__space__6) 0;
-}
-
-.density-explanation__boxes figure {
-  margin: 0;
-  min-width: 0;
-}
-
-.density-explanation__boxes figcaption {
-  display: grid;
-  gap: var(--uxdsl__space__3);
-  margin-bottom: var(--uxdsl__space__4);
-}
-
-.density-explanation__boxes figcaption code {
-  font-size: 0.85rem;
-}
-
-.density-explanation__responsive {
-  background: var(--uxdsl__color__blue-100);
+.dnd__pad {
   border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__color__blue-500);
-  border-radius: 0.5rem;
+  border-style: dashed;
+  border-color: var(--uxdsl__palette__primary-main);
+  border-radius: var(--uxdsl__radius__2);
+  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
+}
+
+.dnd__pad--density {
   padding: var(--uxdsl__density__4);
 }
 
-.density-explanation__fixed {
-  background: var(--uxdsl__color__gray-200);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__color__gray-500);
-  border-radius: 0.5rem;
+.dnd__pad--space {
   padding: var(--uxdsl__space__4);
 }
 
-.density-explanation__content {
-  background: var(--uxdsl__color__white);
-  color: var(--uxdsl__color__slate-900);
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: var(--uxdsl__color__gray-500);
+.dnd__content {
+  padding: var(--uxdsl__density__1);
+  border-radius: var(--uxdsl__radius__1);
+  background: var(--uxdsl__surface__contained-bg);
+  color: var(--uxdsl__surface__contained-color);
+  border: var(--uxdsl__surface__contained-border);
+  border-color: var(--uxdsl__surface__contained-border-color);
+  box-shadow: var(--uxdsl__surface__contained-shadow);
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
+  display: block;
   text-align: center;
-  padding: var(--uxdsl__space__3);
+}
+
+.dnd__caption {
+  font-family: var(--uxdsl__typography__body-sm-font-family);
+  font-size: var(--uxdsl__typography__body-sm-font-size);
+  line-height: var(--uxdsl__typography__body-sm-line-height);
+  font-weight: var(--uxdsl__typography__body-sm-font-weight);
+  letter-spacing: var(--uxdsl__typography__body-sm-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__body-sm-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__body-sm-margin-block-end);
+  color: var(--uxdsl__palette__surface-contrast);
+}
+
+/* The marks the live pieces of the token pages share (BreakpointLive, DensityLive,
+   SpacingLive): a number read from the page in a sentence, the row or column the reader's
+   window is in, and where a value comes from. Every value is a UXDSL token, role or
+   directive; the literals left are layout. */
+/* A value read from the page, in a sentence. */
+.dlv__now {
+  color: var(--uxdsl__palette__primary-main);
+  white-space: nowrap;
+}
+
+/* The row or column of the breakpoint a width is in. */
+.dlv__table tr.is-active > td,
+.dlv__table .is-active {
+  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 8%, transparent);
+}
+
+.dlv__tag {
+  padding: var(--uxdsl__density__1);
+  border-radius: 9999px;
+  background: var(--uxdsl__palette__primary-main);
+  color: var(--uxdsl__palette__primary-contrast);
+  border: var(--uxdsl__surface__contained-border);
+  border-color: var(--uxdsl__surface__contained-border-color);
+  box-shadow: var(--uxdsl__surface__contained-shadow);
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: inline-block;
+  margin-inline-start: var(--uxdsl__density__2);
+  padding-block: var(--uxdsl__density__0);
+  padding-inline: var(--uxdsl__density__2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Under a value: where it comes from. */
+.dlv__note,
+.dlv__warn {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  display: block;
+  color: var(--uxdsl__palette__text-secondary);
+}
+
+.dlv__warn {
+  color: var(--uxdsl__palette__warning-main);
+  font-weight: 600;
+}
+
+/* Next to a value: what it is in CSS. */
+.dlv__from {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  color: var(--uxdsl__palette__text-secondary);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* A value an earlier breakpoint set: still there, but not said here. */
+.dlv__table td.is-kept > code {
+  color: var(--uxdsl__palette__text-secondary);
 }
 
 /* The prose of every documentation page, and the disclosure the demos put their long token
@@ -7230,105 +6428,6 @@ input[type=range]::-moz-range-thumb:hover {
   gap: var(--uxdsl__density__0);
   margin: var(--uxdsl__density__0);
   padding-inline-start: var(--uxdsl__density__4);
-}
-
-/* The Density and Space edit dialogs (DemoDensity.tsx, DemoSpacing.tsx). MIG-B7-17 phase B (4):
-   these rules were inline style={{}} in both components, written twice. Values on the scale use
-   space(); the scrim and shadow use Color identities. Still a hand-styled dialog, button and
-   input rather than @ds-surface/@ds-button/@ds-input: adopting the roles changes how it looks and
-   is a design decision for the page review (phase D). */
-.edit-dialog__backdrop {
-  position: fixed;
-  inset: 0;
-  background: color-mix(in srgb, var(--uxdsl__color__black) 50%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.edit-dialog {
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__space__7);
-  border-radius: 8px;
-  width: 400px;
-  max-width: 90%;
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--uxdsl__color__black) 20%, transparent);
-}
-
-.edit-dialog--scroll {
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.edit-dialog .edit-dialog__title {
-  margin-top: 0;
-}
-
-.edit-dialog__field {
-  margin-bottom: var(--uxdsl__space__6);
-}
-
-.edit-dialog__label {
-  display: block;
-  margin-bottom: var(--uxdsl__space__3);
-  font-weight: bold;
-}
-
-.edit-dialog__fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__5);
-}
-
-.edit-dialog__row {
-  display: flex;
-  align-items: center;
-  gap: var(--uxdsl__space__5);
-}
-
-.edit-dialog__breakpoint {
-  width: 30px;
-  font-weight: bold;
-  opacity: 0.7;
-}
-
-.edit-dialog__input {
-  padding: var(--uxdsl__space__3);
-  border-radius: 4px;
-  border: var(--uxdsl__border__1);
-}
-
-.edit-dialog__input--full {
-  width: 100%;
-}
-
-.edit-dialog__input--grow {
-  flex: 1;
-}
-
-.edit-dialog__actions {
-  display: flex;
-  gap: var(--uxdsl__space__5);
-  justify-content: flex-end;
-}
-
-.edit-dialog__actions--spaced {
-  margin-top: var(--uxdsl__space__7);
-}
-
-.edit-dialog__cancel {
-  padding: var(--uxdsl__space__3) var(--uxdsl__space__5);
-  cursor: pointer;
-}
-
-.edit-dialog__save {
-  padding: var(--uxdsl__space__3) var(--uxdsl__space__5);
-  background: var(--uxdsl__palette__primary-main);
-  color: var(--uxdsl__color__white);
-  border: var(--uxdsl__border__0);
-  border-radius: 4px;
-  cursor: pointer;
 }
 
 /* The home page's hero feed: each banner of src/lib/hero-banners.ts is a configuration that
@@ -8371,13 +7470,6 @@ input[type=range]::-moz-range-thumb:hover {
   display: flex;
   flex-direction: column;
   gap: var(--uxdsl__density__1);
-}
-
-/* Editors that share a part are stacked. */
-.lth__stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__density__4);
 }
 
 /* The showcase, on top under its own heading. */
@@ -11364,173 +10456,6 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__error-main);
 }
 
-/* Shared Russian Doll Visualization Styles */
-.concentric-wrapper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.concentric-content {
-  position: relative;
-  z-index: 100;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 80px;
-  min-height: 40px;
-  box-shadow: var(--uxdsl__shadow__2);
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  font-weight: bold;
-  color: var(--uxdsl__palette__primary-dark);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__palette__neutral-light);
-}
-
-.concentric-ring {
-  position: absolute;
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  border-color: color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 3%, transparent);
-  pointer-events: auto;
-  transition: all 0.2s ease;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  cursor: pointer;
-}
-
-.concentric-ring:hover,
-.concentric-ring.is-hovered {
-  border-color: var(--uxdsl__palette__secondary-main);
-  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 10%, transparent);
-  box-shadow: 0 0 0 1px var(--uxdsl__palette__secondary-main);
-}
-
-.ring-label {
-  background: var(--uxdsl__palette__secondary-main);
-  color: var(--uxdsl__palette__secondary-contrast);
-  font-size: 0.6rem;
-  padding: 1px 4px;
-  border-radius: 0 0 4px 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  margin-top: -1px;
-}
-
-.concentric-ring:hover .ring-label,
-.concentric-ring.is-hovered .ring-label {
-  opacity: 1;
-}
-
-/* Generate inset classes for density rings */
-.concentric-ring--uxdsl__density__1 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__1) * -1);
-  z-index: calc(20 - 1);
-}
-
-.concentric-ring--uxdsl__density__2 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__2) * -1);
-  z-index: calc(20 - 2);
-}
-
-.concentric-ring--uxdsl__density__3 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__3) * -1);
-  z-index: calc(20 - 3);
-}
-
-.concentric-ring--uxdsl__density__4 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__4) * -1);
-  z-index: calc(20 - 4);
-}
-
-.concentric-ring--uxdsl__density__5 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__5) * -1);
-  z-index: calc(20 - 5);
-}
-
-.concentric-ring--uxdsl__density__6 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__6) * -1);
-  z-index: calc(20 - 6);
-}
-
-.concentric-ring--uxdsl__density__7 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__7) * -1);
-  z-index: calc(20 - 7);
-}
-
-.concentric-ring--uxdsl__density__8 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__8) * -1);
-  z-index: calc(20 - 8);
-}
-
-.concentric-ring--uxdsl__density__9 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__9) * -1);
-  z-index: calc(20 - 9);
-}
-
-.concentric-ring--uxdsl__density__10 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__10) * -1);
-  z-index: calc(20 - 10);
-}
-
-.concentric-ring--uxdsl__density__11 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__11) * -1);
-  z-index: calc(20 - 11);
-}
-
-.concentric-ring--uxdsl__density__12 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__12) * -1);
-  z-index: calc(20 - 12);
-}
-
-.concentric-ring--uxdsl__density__13 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__13) * -1);
-  z-index: calc(20 - 13);
-}
-
-.concentric-ring--uxdsl__density__14 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__14) * -1);
-  z-index: calc(20 - 14);
-}
-
-.concentric-ring--uxdsl__density__15 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__15) * -1);
-  z-index: calc(20 - 15);
-}
-
-.concentric-ring--uxdsl__density__16 {
-  /* Negative inset expands from the center content based on density value */
-  inset: calc(var(--uxdsl__density__16) * -1);
-  z-index: calc(20 - 16);
-}
-
 /* The Shadows editor of the Live theme handler (/docs/theme). Every value is a UXDSL token,
    role or directive; the literals left are layout (grid, flex). */
 /* One class per token of the base theme, so every tile is shadow(n) itself. */
@@ -12546,114 +11471,83 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-secondary);
 }
 
-/* Spacing explanation. Was SpacingExplanation.module.css (MIG-B7-17 phase B): classes are
-   prefixed because .uxdsl is global; stable spacing uses space(); the code panel uses Color
-   identities, dark in both modes on purpose. The __boxes/__padding/__gap/__content/__edit rules
-   are the live "Try it" boxes that DemoSpacing.tsx renders with this same stylesheet. */
-.spacing-explanation {
-  margin-block: var(--uxdsl__space__7);
-  line-height: 1.7;
-  min-width: 0;
+/* The live pieces of /docs/spacing (SpacingLive.tsx). The marks shared with the other token
+   pages are DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left
+   are layout (flex). */
+/* The scale: the token and its value stay in one piece; what is built from it may wrap. */
+.spd__scale th,
+.spd__scale td:not(:last-child) {
+  white-space: nowrap;
 }
 
-.spacing-explanation h2 {
-  font-size: 1.5rem;
-  margin-block: var(--uxdsl__space__5);
+/* What a size builds, a family per line. */
+.spd__family {
+  font-family: var(--uxdsl__typography__body-sm-font-family);
+  font-size: var(--uxdsl__typography__body-sm-font-size);
+  line-height: var(--uxdsl__typography__body-sm-line-height);
+  font-weight: var(--uxdsl__typography__body-sm-font-weight);
+  letter-spacing: var(--uxdsl__typography__body-sm-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__body-sm-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__body-sm-margin-block-end);
+  display: block;
 }
 
-.spacing-explanation h3 {
-  font-size: 1.2rem;
-  margin-block: var(--uxdsl__space__6) var(--uxdsl__space__4);
+.spd__family-name {
+  font-family: var(--uxdsl__typography__caption-font-family);
+  font-size: var(--uxdsl__typography__caption-font-size);
+  line-height: var(--uxdsl__typography__caption-line-height);
+  font-weight: var(--uxdsl__typography__caption-font-weight);
+  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
+  color: var(--uxdsl__palette__text-secondary);
+  font-weight: 700;
 }
 
-.spacing-explanation h4 {
-  margin-bottom: var(--uxdsl__space__4);
-}
-
-.spacing-explanation p {
-  margin-block: var(--uxdsl__space__4);
-}
-
-.spacing-explanation a {
-  text-decoration: underline;
-}
-
-.spacing-explanation pre {
-  overflow-x: auto;
-  background: var(--uxdsl__color__gray-900);
-  color: var(--uxdsl__color__gray-200);
-  padding: var(--uxdsl__space__5);
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-}
-
-.spacing-explanation__comparison {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: var(--uxdsl__space__5);
-}
-
-.spacing-explanation__comparison > div {
-  min-width: 0;
-}
-
-.spacing-explanation__boxes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--uxdsl__space__5);
-  margin-block: var(--uxdsl__space__5);
-}
-
-.spacing-explanation__boxes figure {
-  margin: 0;
-  min-width: 0;
-}
-
-.spacing-explanation__boxes figcaption {
-  margin-bottom: var(--uxdsl__space__4);
-}
-
-.spacing-explanation__padding, .spacing-explanation__gap {
-  background: var(--uxdsl__color__blue-100);
-  border: var(--uxdsl__border__1);
-  border-color: var(--uxdsl__color__blue-500);
-  border-radius: 0.5rem;
-}
-
-.spacing-explanation__padding {
-  padding: var(--uxdsl__space__4);
-}
-
-.spacing-explanation__gap {
+/* Sizes that do not step: a square of each, drawn by space(n) itself. */
+.spd__stable {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--uxdsl__space__4);
-  padding: var(--uxdsl__space__2);
+  align-items: flex-end;
+  gap: var(--uxdsl__density__4);
+  margin-block: var(--uxdsl__density__4);
+  padding: var(--uxdsl__density__0);
+  list-style: none;
 }
 
-.spacing-explanation__content {
-  background: var(--uxdsl__color__white);
-  color: var(--uxdsl__color__slate-900);
-  padding: var(--uxdsl__space__3);
-  border: var(--uxdsl__border__1);
-  border-style: dashed;
-  border-color: var(--uxdsl__color__gray-500);
-  text-align: center;
+.spd__stable-item {
+  font-family: var(--uxdsl__typography__body-sm-font-family);
+  font-size: var(--uxdsl__typography__body-sm-font-size);
+  line-height: var(--uxdsl__typography__body-sm-line-height);
+  font-weight: var(--uxdsl__typography__body-sm-font-weight);
+  letter-spacing: var(--uxdsl__typography__body-sm-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__body-sm-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__body-sm-margin-block-end);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uxdsl__density__1);
 }
 
-.spacing-explanation__edit {
-  padding: 0.65rem var(--uxdsl__space__5);
-  background: var(--uxdsl__color__blue-500);
-  color: var(--uxdsl__color__white);
-  border: var(--uxdsl__border__0);
-  border-radius: 0.5rem;
-  font: inherit;
-  cursor: pointer;
+.spd__icon {
+  display: block;
+  border-radius: var(--uxdsl__radius__1);
+  background: var(--uxdsl__palette__primary-main);
 }
 
-.spacing-explanation__edit:focus-visible {
-  outline: 3px solid var(--uxdsl__color__blue-300);
-  outline-offset: 3px;
+.spd__icon--5 {
+  width: var(--uxdsl__space__5);
+  height: var(--uxdsl__space__5);
+}
+
+.spd__icon--6 {
+  width: var(--uxdsl__space__6);
+  height: var(--uxdsl__space__6);
+}
+
+.spd__icon--8 {
+  width: var(--uxdsl__space__8);
+  height: var(--uxdsl__space__8);
 }
 
 .surface-grid {
@@ -13908,9 +12802,10 @@ input[type=range]::-moz-range-thumb:hover {
   display: block;
 } }
 
-/* The last part is the whole theme as one JSON: it closes the grid on a row of its own. */
+/* The last part is the whole theme as one JSON: it takes the two cells the ten parts before
+   it leave in the last row, and closes the grid. */
 .thi__item:last-child {
-  grid-column: 1/-1;
+  grid-column: span 2;
 }
 
 /* One part of the theme, as the Live theme handler shows it (ThemePart.tsx): in the handler's
@@ -14646,6 +13541,21 @@ input[type=range]::-moz-range-thumb:hover {
 .tsp__bp::after {
   content: "xl";
 } }
+
+/* The Density: the band around the square is density(2), so it widens with the window. */
+.tsp__pad {
+  display: flex;
+  padding: var(--uxdsl__density__2);
+  border-radius: var(--uxdsl__radius__1);
+  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 25%, transparent);
+}
+
+.tsp__pad-content {
+  width: var(--uxdsl__space__3);
+  height: var(--uxdsl__space__3);
+  border-radius: var(--uxdsl__radius__1);
+  background: var(--uxdsl__palette__primary-main);
+}
 
 .tsp__box {
   border-radius: var(--uxdsl__radius__1);
@@ -15764,82 +14674,10 @@ input[type=range]::-moz-range-thumb:hover {
   color: var(--uxdsl__palette__text-secondary);
 }
 
-/* /docs/breakpoints: the live pieces of the explanation (BreakpointLive.tsx). The handler's
+/* /docs/breakpoints: the live pieces of the explanation (BreakpointLive.tsx); the marks they
+   share with the other token pages are DocLive.uxdsl. The handler's
    part at the top of the page is styled by ThemePart.uxdsl and BreakpointsEditor.uxdsl. Every
    value is a UXDSL token, role or directive; the literals left are layout. */
-#BreakpointsPage {
-  /* A width read from the page, in a sentence. */
-}
-#BreakpointsPage .bpd__now {
-  color: var(--uxdsl__palette__primary-main);
-  white-space: nowrap;
-}
-#BreakpointsPage {
-  /* The row or column of the breakpoint a width is in. */
-}
-#BreakpointsPage .bpd__scale tr.is-active > td,
-#BreakpointsPage .bpd__values .is-active {
-  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 8%, transparent);
-}
-#BreakpointsPage .bpd__tag {
-  padding: var(--uxdsl__density__1);
-  border-radius: 9999px;
-  background: var(--uxdsl__palette__primary-main);
-  color: var(--uxdsl__palette__primary-contrast);
-  border: var(--uxdsl__surface__contained-border);
-  border-color: var(--uxdsl__surface__contained-border-color);
-  box-shadow: var(--uxdsl__surface__contained-shadow);
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  display: inline-block;
-  margin-inline-start: var(--uxdsl__density__2);
-  padding-block: var(--uxdsl__density__0);
-  padding-inline: var(--uxdsl__density__2);
-  font-weight: 700;
-  white-space: nowrap;
-}
-#BreakpointsPage {
-  /* Under a value: where it comes from. */
-}
-#BreakpointsPage .bpd__moved,
-#BreakpointsPage .bpd__kept {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  display: block;
-  color: var(--uxdsl__palette__text-secondary);
-}
-#BreakpointsPage .bpd__moved {
-  color: var(--uxdsl__palette__warning-main);
-  font-weight: 600;
-}
-#BreakpointsPage .bpd__from {
-  font-family: var(--uxdsl__typography__caption-font-family);
-  font-size: var(--uxdsl__typography__caption-font-size);
-  line-height: var(--uxdsl__typography__caption-line-height);
-  font-weight: var(--uxdsl__typography__caption-font-weight);
-  letter-spacing: var(--uxdsl__typography__caption-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
-  color: var(--uxdsl__palette__text-secondary);
-  font-weight: 400;
-  white-space: nowrap;
-}
-#BreakpointsPage {
-  /* A value an earlier breakpoint set: still there, but not said here. */
-}
-#BreakpointsPage .bpd__values td.is-kept > code {
-  color: var(--uxdsl__palette__text-secondary);
-}
 #BreakpointsPage {
   /* The declaration may wrap, so what it gives stays in view on a phone; the values do not. */
 }

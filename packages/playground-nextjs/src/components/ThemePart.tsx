@@ -30,9 +30,13 @@ export const PART_GUIDES: Record<ThemePartId, { what: ReactNode; tryThis: ReactN
     what: <>The widths where layouts switch. Every <code>md(…)</code> value and every <code>@media (--md)</code> block uses them.</>,
     tryThis: <>Drag md past your window&apos;s width: the example below, and every layout on this page that names md, switches at once.</>,
   },
+  density: {
+    what: <>Spacing that steps with the window: a density is one token with a size of the Spacing scale per breakpoint. Components write <code>density(n)</code> for padding and gap, so the whole site breathes together.</>,
+    tryThis: <>Pick density 4 and give it a bigger size at xl: every card and section that uses it grows on wide screens only.</>,
+  },
   spacing: {
-    what: <>Spacing is the scale of sizes; Density turns it into responsive spacing, a different step per breakpoint. Components use <code>density(n)</code> for padding and gap, so the whole site breathes together.</>,
-    tryThis: <>Pick density 4 and give it a bigger step at xl: every card and section that uses it grows on wide screens only.</>,
+    what: <>The scale of sizes: <code>space(n)</code> is one value, the same at every width. Densities, radii, borders and text sizes are built from it, so a size edited here moves each of them.</>,
+    tryThis: <>Pick space(4) and make it 1rem: the list under it names every density, radius and text role that grows with it.</>,
   },
   typography: {
     what: <>Text roles (h1 to caption) with their size, weight, line height and font, per breakpoint. A component writes <code>@ds-typo(h1)</code> and gets them all.</>,
@@ -100,7 +104,7 @@ interface ThemePartProps {
  * the part's own tokens, its name, a few facts read from the theme on the page and how many of
  * its values were changed; under it, what the part is for, one thing to try and its editors.
  *
- * The handler lists the ten of them (LiveThemeHandler). A documentation page holds the one it
+ * The handler lists them all (LiveThemeHandler). A documentation page holds the one it
  * is about (ThemePartHere), so the page is that part of the handler: what a reader changes
  * there is the same change, to the same theme, as on /docs/theme.
  */

@@ -85,7 +85,7 @@ export function BreakpointValues() {
         </li>
         <li>
           <strong>For padding and gap, use a density, not a breakpoint.</strong> <code>density(3)</code> already changes at the
-          theme’s breakpoints, and the steps are shared by every component (<Link href="/docs/spacing#densities">Spacing &amp; density</Link>).
+          theme’s breakpoints, and the steps are shared by every component (<Link href="/docs/densities">Density</Link>).
           Breakpoint functions are for what belongs to one component: a direction, a number of columns, what is shown.
         </li>
       </ul>

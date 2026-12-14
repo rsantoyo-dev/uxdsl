@@ -26,7 +26,7 @@ export default function NotFound() {
           <p className="nav-card-desc">Learn how to use UXDSL effectively.</p>
         </Link>
 
-        <Link href="/docs/spacing" className="nav-card">
+        <Link href="/docs/densities" className="nav-card">
           <div className="nav-card-icon"><Grid3X3 size={20} /></div>
           <div className="nav-card-title">Density System</div>
           <p className="nav-card-desc">Explore our responsive density tokens.</p>

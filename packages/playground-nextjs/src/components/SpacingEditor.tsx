@@ -6,25 +6,11 @@ import { useTheme } from './ThemeContext'
 import { useBreakpoints } from './BreakpointsProvider'
 import { InteractiveDemoContainer } from './InteractiveDemoContainer'
 import { densityKeys, lengthPx } from '../lib/density-editing'
-import { spacingConsumers, consumerCount } from '../lib/spacing-editing'
+import { spacingConsumers, consumerCount, consumerReference, FAMILY_LABELS } from '../lib/spacing-editing'
 import UsageExample, { jsonBlock, Result } from './UsageExample'
 import { spacingUsage } from '../lib/usage-snippets'
 
 const selected = (on: boolean) => (on ? ' is-selected' : '')
-
-/** How a consumer is written where it is used. */
-const FAMILY_LABEL: Record<string, string> = {
-  densities: 'Densities',
-  radii: 'Radii',
-  borders: 'Borders',
-  shadows: 'Shadows',
-  typography_details: 'Typography',
-  surfaces: 'Surfaces',
-  buttons: 'Buttons',
-  inputs: 'Inputs',
-}
-const reference = (family: string, path: string) =>
-  family === 'densities' ? `density(${path})` : family === 'radii' ? `radius(${path})` : family === 'borders' ? `border(${path})` : family === 'shadows' ? `shadow(${path})` : path
 
 /**
  * Edits the spacing scale of the active theme. Each step is drawn as a square of its size
@@ -119,11 +105,11 @@ export default function SpacingEditor() {
             </span>
             {(Object.entries(consumers) as Array<[string, Array<{ path: string; breakpoints: string[] }>]>).map(([family, list]) => (
               <div key={family} className="spe__family">
-                <span className="spe__family-name">{FAMILY_LABEL[family] ?? family}</span>
+                <span className="spe__family-name">{(FAMILY_LABELS as Record<string, string>)[family] ?? family}</span>
                 <ul className="spe__list">
                   {list.map((item) => (
                     <li key={item.path} className="spe__consumer">
-                      <code>{reference(family, item.path)}</code>
+                      <code>{consumerReference(family, item.path)}</code>
                       <span className="spe__at">at {item.breakpoints.join(', ')}</span>
                     </li>
                   ))}
@@ -135,7 +121,7 @@ export default function SpacingEditor() {
       </div>
       <UsageExample
         subject="Spacing"
-        note={<>Use <code>space(k)</code> where a size should be the same at every width: an icon, a thumbnail, a rule. For the padding and gap of a component, name a Density (below) so it follows the breakpoints.</>}
+        note={<>Use <code>space(k)</code> where a size should be the same at every width: an icon, a thumbnail, a rule. For the padding and gap of a component, name a Density, so it follows the breakpoints.</>}
         blocks={[{ label: 'In a stylesheet (.uxdsl)', code: usage.stylesheet }, jsonBlock(usage.excerpt)]}
       >
         <Result label=".icon"><span className={`spe__square spe-real--${key}`} aria-hidden="true" /></Result>

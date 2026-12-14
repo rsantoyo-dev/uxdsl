@@ -1,22 +1,28 @@
-import DemoSpacing from '@/components/DemoSpacing'
-import DemoDensity from '@/components/DemoDensity'
-import WriteGet from '@/components/WriteGet'
-import SpacingRules from '@/components/SpacingExplanation'
+import SpacingEditor from '@/components/SpacingEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  SpacingIntro,
+  SpacingScaleSection,
+  SpacingUse,
+  SpacingDefinition,
+  SpacingRules,
+} from '@/components/SpacingDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
-export const metadata = { title: 'Spacing & density' }
+export const metadata = { title: 'Spacing' }
 
-<PageTitle
-  title="Spacing & density"
-  subtitle="Spacing is the scale; a density is a step on it that the theme moves at each breakpoint."
-/>
+<PageTitle title="Spacing" subtitle="The scale of sizes: one value each, the same at every width. Densities, radii and text sizes are built from it." />
 
-<DemoSpacing />
+<SpacingIntro />
 
-<section id="densities">
-  <DemoDensity />
-</section>
+<ThemePartHere id="spacing">
+  <SpacingEditor />
+</ThemePartHere>
 
-<WriteGet id="spacing" />
+<SpacingScaleSection />
+
+<SpacingUse />
+
+<SpacingDefinition />
 
 <SpacingRules />

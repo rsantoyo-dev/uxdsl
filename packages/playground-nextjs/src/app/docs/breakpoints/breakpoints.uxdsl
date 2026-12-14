@@ -1,58 +1,8 @@
-/* /docs/breakpoints: the live pieces of the explanation (BreakpointLive.tsx). The handler's
+/* /docs/breakpoints: the live pieces of the explanation (BreakpointLive.tsx); the marks they
+   share with the other token pages are DocLive.uxdsl. The handler's
    part at the top of the page is styled by ThemePart.uxdsl and BreakpointsEditor.uxdsl. Every
    value is a UXDSL token, role or directive; the literals left are layout. */
 #BreakpointsPage {
-  /* A width read from the page, in a sentence. */
-  .bpd__now {
-    color: palette(primary.main);
-    white-space: nowrap;
-  }
-
-  /* The row or column of the breakpoint a width is in. */
-  .bpd__scale tr.is-active > td,
-  .bpd__values .is-active {
-    background: palette(primary.main, 0.08);
-  }
-
-  .bpd__tag {
-    @ds-surface(contained primary 1 radius(pill));
-    @ds-typo(caption);
-
-    display: inline-block;
-    margin-inline-start: density(2);
-    padding-block: density(0);
-    padding-inline: density(2);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  /* Under a value: where it comes from. */
-  .bpd__moved,
-  .bpd__kept {
-    @ds-typo(caption);
-
-    display: block;
-    color: palette(text.secondary);
-  }
-
-  .bpd__moved {
-    color: palette(warning.main);
-    font-weight: 600;
-  }
-
-  .bpd__from {
-    @ds-typo(caption);
-
-    color: palette(text.secondary);
-    font-weight: 400;
-    white-space: nowrap;
-  }
-
-  /* A value an earlier breakpoint set: still there, but not said here. */
-  .bpd__values td.is-kept > code {
-    color: palette(text.secondary);
-  }
-
   /* The declaration may wrap, so what it gives stays in view on a phone; the values do not. */
   .bpd__values td:not(:first-child),
   .bpd__values th {

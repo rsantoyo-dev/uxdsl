@@ -39,7 +39,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 20 | 20 |
+| inlineStyleObjects | 18 | 18 |
 | hexColorsInTsx | 10 | 10 |
 
 ## Directives
@@ -126,9 +126,9 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
 | `button.selected` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
 | `input.disabled` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
-| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/HeroFeed.tsx`, `src/components/InputDemo.tsx` |
-| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/HeroFeed.tsx`, `src/components/InputDemo.tsx` |
-| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/HeroFeed.tsx`, `src/components/InputDemo.tsx` |
+| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
+| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
+| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
 | `input.invalid` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
 | `input.readonly` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
 
@@ -149,7 +149,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `generateSurfaceCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
 | `generateThemeCss` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/ThemeScript.tsx` |
 | `getAppliedTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoDensity.tsx`, `src/components/DemoSurfaces.tsx` |
+| `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/DensityEditor.tsx` |
 | `getToneFamilies` | live | live | `src/components/RuntimeEngines.tsx` |
 | `googleFontsImportUrls` | live | live | `src/app/docs/theme/page.tsx`, `src/components/RuntimeEngines.tsx` |
 | `inputDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
@@ -157,16 +157,16 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `inspectEdgeTheme` | live | live | `src/components/DemoBorders.tsx` |
 | `inspectInputTheme` | live | live | `src/components/InputDemo.tsx` |
 | `inspectReferences` | live | live | `src/components/RuntimeEngines.tsx` |
-| `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DemoDensity.tsx`, `src/components/DensityEditor.tsx` |
+| `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx` |
 | `inspectShadowTheme` | live | live | `src/components/DemoShadows.tsx` |
 | `inspectSurfaceTheme` | live | live | `src/components/DemoSurfaces.tsx` |
 | `loadPersistedTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resetTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
-| `resolveResponsiveValue` | live | live | `src/components/DemoDensity.tsx`, `src/components/DensityEditor.tsx`, `src/components/EdgesEditor.tsx` |
+| `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
 | `resolveTheme` | live | live | `src/components/ContrastReport.tsx`, `src/components/RuntimeEngines.tsx` |
 | `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx` |
-| `responsiveEntries` | live | live | `src/components/DemoDensity.tsx`, `src/components/DensityEditor.tsx`, `src/components/EdgesEditor.tsx` |
-| `spacingValueToCss` | live | live | `src/components/RussianDoll.tsx` |
+| `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
+| `spacingValueToCss` | live | live | `src/components/DensityLive.tsx` |
 | `subscribeTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
 | `surfaceDeclarations` | live | live | `src/components/DemoSurfaces.tsx` |
 | `themeStructure` | live | live | `src/components/RuntimeEngines.tsx` |
@@ -210,7 +210,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `.` | live | live | `package.json` |
 | `./config` | live | live | `uxdsl.config.cjs` |
 | `./engine` | live | live | `src/components/BreakpointEditor.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ColorCollection.tsx` |
-| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DemoDensity.tsx` |
+| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx` |
 | `./postcss` | live | live | `package.json` |
 | `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |
 | `./schema/theme.schema.json` | live | live | `uxdsl.theme.green.json` |

@@ -1,0 +1,56 @@
+/* The live pieces of /docs/spacing (SpacingLive.tsx). The marks shared with the other token
+   pages are DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left
+   are layout (flex). */
+
+/* The scale: the token and its value stay in one piece; what is built from it may wrap. */
+.spd__scale th,
+.spd__scale td:not(:last-child) {
+  white-space: nowrap;
+}
+
+/* What a size builds, a family per line. */
+.spd__family {
+  @ds-typo(body-sm);
+
+  display: block;
+}
+
+.spd__family-name {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+  font-weight: 700;
+}
+
+/* Sizes that do not step: a square of each, drawn by space(n) itself. */
+.spd__stable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: density(4);
+  margin-block: density(4);
+  padding: density(0);
+  list-style: none;
+}
+
+.spd__stable-item {
+  @ds-typo(body-sm);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: density(1);
+}
+
+.spd__icon {
+  display: block;
+  border-radius: radius(1);
+  background: palette(primary.main);
+}
+
+@each $n in 5, 6, 8 {
+  .spd__icon--#{$n} {
+    width: space(#{$n});
+    height: space(#{$n});
+  }
+}

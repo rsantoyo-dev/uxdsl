@@ -34,6 +34,12 @@ function Drawing({ id }: { id: ThemePartId }) {
       )
     case 'breakpoints':
       return <span className="tsp__bp" />
+    case 'density':
+      return (
+        <span className="tsp__pad">
+          <span className="tsp__pad-content" />
+        </span>
+      )
     case 'spacing':
       return (
         <>

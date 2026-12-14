@@ -1,0 +1,56 @@
+/* The marks the live pieces of the token pages share (BreakpointLive, DensityLive,
+   SpacingLive): a number read from the page in a sentence, the row or column the reader's
+   window is in, and where a value comes from. Every value is a UXDSL token, role or
+   directive; the literals left are layout. */
+
+/* A value read from the page, in a sentence. */
+.dlv__now {
+  color: palette(primary.main);
+  white-space: nowrap;
+}
+
+/* The row or column of the breakpoint a width is in. */
+.dlv__table tr.is-active > td,
+.dlv__table .is-active {
+  background: palette(primary.main, 0.08);
+}
+
+.dlv__tag {
+  @ds-surface(contained primary 1 radius(pill));
+  @ds-typo(caption);
+
+  display: inline-block;
+  margin-inline-start: density(2);
+  padding-block: density(0);
+  padding-inline: density(2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Under a value: where it comes from. */
+.dlv__note,
+.dlv__warn {
+  @ds-typo(caption);
+
+  display: block;
+  color: palette(text.secondary);
+}
+
+.dlv__warn {
+  color: palette(warning.main);
+  font-weight: 600;
+}
+
+/* Next to a value: what it is in CSS. */
+.dlv__from {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* A value an earlier breakpoint set: still there, but not said here. */
+.dlv__table td.is-kept > code {
+  color: palette(text.secondary);
+}

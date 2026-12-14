@@ -52,6 +52,21 @@
   }
 }
 
+/* The Density: the band around the square is density(2), so it widens with the window. */
+.tsp__pad {
+  display: flex;
+  padding: density(2);
+  border-radius: radius(1);
+  background: palette(primary.main, 0.25);
+}
+
+.tsp__pad-content {
+  width: space(3);
+  height: space(3);
+  border-radius: radius(1);
+  background: palette(primary.main);
+}
+
 .tsp__box {
   border-radius: radius(1);
   background: palette(primary.main);

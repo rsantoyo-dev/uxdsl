@@ -39,4 +39,22 @@ function consumerCount(found) {
   return Object.values(found).reduce((sum, list) => sum + list.length, 0);
 }
 
-module.exports = { spacingConsumers, consumerCount };
+/** What a family of consumers is called. */
+const FAMILY_LABELS = {
+  densities: 'Densities',
+  radii: 'Radii',
+  borders: 'Borders',
+  shadows: 'Shadows',
+  typography_details: 'Typography',
+  surfaces: 'Surfaces',
+  buttons: 'Buttons',
+  inputs: 'Inputs',
+};
+
+/** How a consumer is written where it is used: a token function, or its path in the theme. */
+function consumerReference(family, path) {
+  const fn = { densities: 'density', radii: 'radius', borders: 'border', shadows: 'shadow' }[family];
+  return fn ? `${fn}(${path})` : path;
+}
+
+module.exports = { spacingConsumers, consumerCount, FAMILY_LABELS, consumerReference };

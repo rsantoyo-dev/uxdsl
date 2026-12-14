@@ -1206,7 +1206,9 @@ file with its reason — or `npm test` fails.
 
 Review these documentation sources for alignment:
 
+- `packages/playground-nextjs/src/components/DensityDocumentation.tsx`
 - `packages/playground-nextjs/src/components/DensityAgentGuidance.tsx`
+- `packages/playground-nextjs/src/components/SpacingDocumentation.tsx`
 - `packages/playground-nextjs/src/components/SpacingAgentGuidance.tsx`
 - `packages/playground-nextjs/src/components/SpacingPrinciple.tsx`
 - `packages/playground-nextjs/src/components/ColorDocumentation.tsx`
