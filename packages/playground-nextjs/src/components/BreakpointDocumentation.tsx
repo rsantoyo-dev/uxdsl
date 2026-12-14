@@ -1,60 +1,212 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { DEFAULT_BREAKPOINTS } from 'uxdsl/theme'
 import WriteGet from './WriteGet'
+import { BreakpointChips, BreakpointInspector, BreakpointScale, BreakpointWidth } from './BreakpointLive'
+import { themePartHref } from '../lib/theme-parts'
 
-// The breakpoints a block can name: every one with a query, so the base (0px) is left out.
-const blockBreakpoints = Object.entries(DEFAULT_BREAKPOINTS).filter(([, width]) => width > 0)
+// The explanation of /docs/breakpoints, in reading order. The page holds the Breakpoints part
+// of the Live theme handler (ThemePartHere) right after the introduction, and every number,
+// table and example in these sections that can follow it does (BreakpointLive.tsx reads the
+// same breakpoints). The compiled examples (WriteGet) are compiled when the site is built.
 
-// The block form on /docs/breakpoints. The chips are styled by breakpoints.uxdsl, one
-// @media (--name) block each; resize the window and each takes the contained role from its
-// own breakpoint up.
-export function BreakpointBlocks() {
+/** A diagnostic code, linked to its row of the catalog on /docs/diagnostics. */
+function Code({ code }: { code: string }) {
+  return <Link href={`/docs/diagnostics#${code.toLowerCase()}`}><code>{code}</code></Link>
+}
+
+/** Before the handler: what a breakpoint is, and what the box under it does. */
+export function BreakpointIntro() {
   return (
-    <section className="doc-section" aria-labelledby="breakpoint-blocks">
-      <h2 id="breakpoint-blocks">Blocks from a breakpoint up</h2>
+    <div className="doc-section">
       <p>
-        When a whole block applies from a breakpoint up — several declarations, nested rules or a directive — write{' '}
-        <code>@media (--md) {'{'} … {'}'}</code>. UXDSL replaces <code>(--md)</code> with the theme’s query for{' '}
-        <code>md</code>, the one <code>md()</code> produces, so the block moves when the theme’s threshold moves. Each chip
-        below is outlined, and takes the contained role from its own breakpoint up:
+        A breakpoint is a name for a window width: on this page <code>md</code> means “<BreakpointWidth name="md" /> and wider”. The
+        theme lists the names once, under <code>breakpoints</code>. A stylesheet never writes the pixels: it writes{' '}
+        <code>md(row)</code> for one value or <code>@media (--md)</code> for a block, and UXDSL writes the media query.
       </p>
-      <ul className="bp-blocks" aria-label="Breakpoint blocks">
-        {blockBreakpoints.map(([name, width]) => (
-          <li key={name} className={`bp-chip bp-chip--${name}`}>(--{name}) from {width}px</li>
-        ))}
+      <p>
+        The box below is the Breakpoints part of the <Link href={themePartHref('breakpoints')}>Live theme handler</Link>, the same
+        component as on its own page. Move a breakpoint in it and this page follows: its layout, the numbers in its text, the
+        tables and the examples under it.
+      </p>
+    </div>
+  )
+}
+
+/** The scale: which breakpoints there are, what each covers and how it is written. */
+export function BreakpointScaleSection() {
+  return (
+    <section className="doc-section" aria-labelledby="breakpoint-scale">
+      <h2 id="breakpoint-scale">The scale</h2>
+      <p>Each row is a breakpoint of this page, read from the theme the page is running, with the two ways a stylesheet names it.</p>
+      <BreakpointScale />
+      <ul>
+        <li>
+          <strong>A name is a width, not a device.</strong> <code>md</code> does not mean “tablet”; it means the window is at least that
+          wide. Breakpoints measure the viewport: for a component that follows its container, write native <code>@container</code>{' '}
+          next to UXDSL.
+        </li>
+        <li>
+          <strong>A breakpoint applies from its width up.</strong> Each compiles to a <code>min-width</code> query, so a rule for{' '}
+          <code>md</code> also applies at <code>lg</code> and <code>xl</code>, until one of them says something else.
+        </li>
+        <li>
+          <strong><code>xs</code> is the base.</strong> Its width is 0, so it has no media query: what is written for <code>xs</code> is
+          the plain rule, and every other breakpoint adds to it.
+        </li>
       </ul>
-      <WriteGet id="breakpoint-blocks" />
     </section>
   )
 }
 
-// The rules section of /docs/breakpoints. The thresholds in the table come from the engine's
-// own DEFAULT_BREAKPOINTS, not from this file.
-export function BreakpointRules() {
+/** One value per breakpoint: the function form, how a value persists, and what it compiles to. */
+export function BreakpointValues() {
   return (
-    <section className="doc-section" aria-labelledby="breakpoint-rules">
-      <h2 id="breakpoint-rules">Rules</h2>
-      <div className="doc-section__table-wrap">
-        <table>
-          <caption>The base theme’s breakpoints (minimum viewport widths)</caption>
-          <thead><tr><th>Name</th><th>From</th></tr></thead>
-          <tbody>{Object.entries(DEFAULT_BREAKPOINTS).map(([name, width]) => <tr key={name}><td><code>{name}()</code></td><td>{width}px</td></tr>)}</tbody>
-        </table>
-      </div>
+    <section className="doc-section" aria-labelledby="breakpoint-values">
+      <h2 id="breakpoint-values">One value per breakpoint</h2>
+      <p>
+        Put the breakpoint’s name around the value: <code>flex-direction: xs(column) md(row);</code>. Read it from left to right: a
+        column from 0, a row from <code>md</code>. <code>lg</code> and <code>xl</code> say nothing, so they keep <code>md</code>’s
+        row: a value stays until a later breakpoint replaces it. It steps at the threshold; it does not grow between two of them.
+      </p>
+      <p>
+        The table resolves three declarations with this page’s breakpoints. A dimmed cell keeps the value of an earlier breakpoint.
+        To see a step, type the width one pixel below a threshold, then the threshold itself.
+      </p>
+      <BreakpointInspector />
+      <p>
+        This is what the compiler writes for the first one. The theme excerpt moves <code>md</code> to 800px, and the media query
+        follows it; the declaration did not change:
+      </p>
+      <WriteGet id="breakpoints" />
       <ul>
-        <li><strong>The theme is the only place a threshold is set</strong>: <code>breakpoints</code> in the theme file. The base (<code>xs</code>) is 0; widths are distinct, non-negative numbers (<code>UXD_BP_INVALID</code>). A new name adds its function.</li>
-        <li>A name is a width, not a device. Breakpoints are viewport <code>min-width</code> media queries; for a component that responds to its container, write native <code>@container</code> next to UXDSL.</li>
-        <li>A value applies from its breakpoint up, until a later one overrides it: in <code>xs(column) md(row)</code>, <code>lg</code> and <code>xl</code> are still <code>row</code>. It steps; it does not interpolate.</li>
-        <li>For spacing, prefer a density over a breakpoint in the component: the progression then lives in the theme, shared. Use breakpoint functions for layout changes that belong to the component.</li>
-        <li>A block from a breakpoint up is <code>@media (--md) {'{'} … {'}'}</code>: <code>(--md)</code> compiles to the query <code>md()</code> produces, and combines with other conditions (<code>print and (--md)</code>). The base has no query, so <code>(--xs)</code> is <code>UXD_BREAKPOINT_CONTEXT</code>; a name that is not a breakpoint is <code>UXD_BREAKPOINT_UNKNOWN</code>. A literal query, <code>@media (min-width: 600px)</code>, is compiled as written.</li>
-        <li>A directive from a breakpoint up: in a <code>.uxdsl</code> file the block may sit inside the rule, and Dart Sass moves it out around the rule; with <code>uxdsl/postcss</code> alone, put the rule inside the block. A project’s own <code>@custom-media --md …</code> replaces the theme’s <code>md</code> in that stylesheet, with the warning <code>UXD_BREAKPOINT_SHADOWED</code>.</li>
-        <li>Moving a threshold moves every rule compiled with it, so it is a theme edit and a rebuild: <code>applyTheme</code> refuses it with <code>UXD_THEME_STRUCTURE</code>. <code>inspectResponsiveValue</code> (<code>uxdsl/language</code>) tells an editor what a value resolves to at a width, without a document — that is what the demo above does.</li>
+        <li>
+          <strong>Start with <code>xs</code> when small windows need a value.</strong> <code>md(row)</code> alone sets nothing below{' '}
+          <code>md</code>.
+        </li>
+        <li>
+          <strong>For padding and gap, use a density, not a breakpoint.</strong> <code>density(3)</code> already changes at the
+          theme’s breakpoints, and the steps are shared by every component (<Link href="/docs/spacing#densities">Spacing &amp; density</Link>).
+          Breakpoint functions are for what belongs to one component: a direction, a number of columns, what is shown.
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+/** The block form. The chips are styled by breakpoints.uxdsl, one @media (--name) block each. */
+export function BreakpointBlocks() {
+  return (
+    <section className="doc-section" aria-labelledby="breakpoint-blocks">
+      <h2 id="breakpoint-blocks">A whole block from a breakpoint up</h2>
+      <p>
+        When several declarations, nested rules or a directive apply from a breakpoint up, write{' '}
+        <code>@media (--md) {'{'} … {'}'}</code>. <code>(--md)</code> is CSS custom-media syntax; UXDSL replaces it with the theme’s
+        query for <code>md</code>, the one <code>md()</code> produces, so the block moves when the theme’s <code>md</code> moves. The
+        rest of the query stays as written and combines with it: <code>@media print and (--md)</code>.
+      </p>
+      <p>
+        Each chip below is one such block: outlined below its breakpoint, filled from it up. Resize the window, or move a breakpoint
+        in the handler above, and a chip changes at the new width:
+      </p>
+      <BreakpointChips />
+      <WriteGet id="breakpoint-blocks" />
+      <ul>
+        <li>
+          <strong>Where the block goes.</strong> In a <code>.uxdsl</code> file the block may sit inside the rule, as above: Dart Sass
+          moves it out around the rule. With <code>uxdsl/postcss</code> alone, put the rule inside the block; that form works on both
+          paths.
+        </li>
+        <li>
+          <strong>The base has no block.</strong> <code>xs</code> has no query, so <code>(--xs)</code> is{' '}
+          <Code code="UXD_BREAKPOINT_CONTEXT" />: write those rules outside <code>@media</code>.
+        </li>
+        <li>
+          <strong>A name the theme does not define fails.</strong> It is <Code code="UXD_BREAKPOINT_UNKNOWN" />, and the message lists
+          the names that exist.
+        </li>
+        <li>
+          <strong>A literal query is left alone.</strong> <code>@media (min-width: 600px)</code> compiles as written. Keep one for a
+          threshold that belongs to a single component; for a width that is a breakpoint, name the breakpoint.
+        </li>
       </ul>
       <pre><code className="language-css">{`.layout { display: flex; flex-direction: xs(column) md(row); gap: density(3); }
 .sidebar { display: xs(none) lg(block); }
 @media (--md) { .layout { gap: density(4); } }
 @media print and (--lg) { .sidebar { display: none; } }
 @media (--lgg) { .sidebar { display: block; } }  /* UXD_BREAKPOINT_UNKNOWN: did you mean (--lg)? */`}</code></pre>
+    </section>
+  )
+}
+
+/** Where a width is written, and why a running page cannot move it. */
+export function BreakpointThresholds() {
+  return (
+    <section className="doc-section" aria-labelledby="breakpoint-thresholds">
+      <h2 id="breakpoint-thresholds">Where a width is written</h2>
+      <p>
+        In one place: <code>breakpoints</code> in the theme file. Write only what changes; a name you leave out keeps the base
+        theme’s width. A new name is a new breakpoint, with its function and its <code>(--name)</code>:
+      </p>
+      <pre><code className="language-json">{`{
+  "breakpoints": { "md": 800, "xxl": 1600 }
+}`}</code></pre>
+      <pre><code className="language-css">{`.grid {
+  display: grid;
+  grid-template-columns: xs(1fr) md(1fr 1fr) xxl(repeat(4, 1fr));
+}
+@media (--xxl) { .grid { gap: density(5); } }`}</code></pre>
+      <p>
+        A width is a number of pixels: a string such as <code>&quot;768&quot;</code> is <Code code="UXD_THEME_INVALID" />. The base
+        stays at 0 and the widths are distinct and non-negative; anything else is <Code code="UXD_BP_INVALID" />.
+      </p>
+
+      <h3 id="breakpoint-runtime">Why a running page cannot move one</h3>
+      <p>
+        A color or a size is a custom property, so <code>applyTheme</code> can change it on a page that is already open. A
+        breakpoint is different: every <code>md()</code> and <code>@media (--md)</code> is already compiled to{' '}
+        <code>@media (min-width: …)</code>, and a media query cannot read a custom property. So{' '}
+        <code>applyTheme({'{'} breakpoints: {'{'} md: 900 {'}'} {'}'})</code> is refused with <Code code="UXD_THEME_STRUCTURE" /> and
+        nothing changes. Moving a breakpoint is an edit to the theme file and a rebuild.
+      </p>
+      <p>
+        The handler at the top of this page is a preview, for this site only: it rewrites the media rules the browser already
+        loaded, so a width can be seen before it is written. It gives the JSON to paste into <code>uxdsl.theme.json</code>, and a
+        reload brings back the compiled widths.
+      </p>
+      <ul>
+        <li>
+          <strong>To ask instead of move:</strong> <code>inspectResponsiveValue</code> (<code>uxdsl/language</code>) says what a value
+          is at a width, without a document. The table of values above is that function.
+        </li>
+        <li>
+          <strong>One stylesheet with its own query:</strong> a top-level <code>@custom-media --md …;</code> replaces the theme’s{' '}
+          <code>md</code> for <code>(--md)</code> in that stylesheet only, with the warning <Code code="UXD_BREAKPOINT_SHADOWED" />;{' '}
+          <code>md()</code> keeps the theme’s. To move a breakpoint everywhere, change the theme.
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+const RULES: [string, ReactNode][] = [
+  ['The theme owns the widths.', <>A component names a breakpoint; only <code>breakpoints</code> in the theme file says how wide it is.</>],
+  ['A value applies from its breakpoint up.', <>It stays until a later breakpoint replaces it, and it steps: no interpolation.</>],
+  ['One property: a responsive value.', <><code>xs(column) md(row)</code>, starting at <code>xs</code>.</>],
+  ['Several declarations or a directive: a block.', <><code>@media (--md) {'{'} … {'}'}</code>, never <code>(--xs)</code>.</>],
+  ['Spacing: a density.', <>Keep breakpoints for layout changes that belong to the component.</>],
+  ['Moving a width is a rebuild.', <>Edit the theme file; <code>applyTheme</code> refuses it.</>],
+]
+
+/** The page in six lines, then where the coding agents' guide is. */
+export function BreakpointRules() {
+  return (
+    <section className="doc-section" aria-labelledby="breakpoint-rules">
+      <h2 id="breakpoint-rules">In short</h2>
+      <ul>
+        {RULES.map(([rule, detail]) => (
+          <li key={rule}><strong>{rule}</strong> {detail}</li>
+        ))}
+      </ul>
       <p>The guide for coding agents is on <Link href="/docs/for-ai-agents#ai-breakpoints-guide">For AI agents</Link>.</p>
     </section>
   )
