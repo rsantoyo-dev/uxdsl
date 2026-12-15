@@ -247,16 +247,16 @@ Spacing 1–16.
 
 ### Density documentation examples
 
-`/docs/densities` explains Density with a theme JSON excerpt, a breakpoint mapping
-table, UXDSL alongside equivalent plain CSS, and two live boxes sharing Density 4.
-A third box uses fixed `space(4)` for comparison. The Russian Doll compares levels
-measured from the same content. All live examples follow the browser viewport.
+`/docs/densities` explains Density on the Density part of the Live theme handler,
+the same component as on `/docs/theme`. Under it, a table reads every density of
+the page's theme at each breakpoint, two live boxes compare `density(4)` with a
+fixed `space(4)`, and the UXDSL is shown next to the CSS it compiles to. Spacing
+has its own page, `/docs/spacing`. All live examples follow the browser viewport.
 
 To check locally, start the Next.js playground and resize the browser across the
-theme breakpoints. Edit the active Density 4 rule and verify both responsive boxes
-change while the fixed comparison does not. Edits are local to the demo. The JSON
-and CSS are explicitly labeled reference examples; the live definition reflects edits.
-The former iframe viewport simulator was removed after reported interaction failures.
+theme breakpoints. Edit density 4 in the handler and verify that the table and the
+`density(4)` box change while the `space(4)` box does not. An edit changes the
+theme the page is running, not the theme file.
 
 ### AI documentation guidance
 

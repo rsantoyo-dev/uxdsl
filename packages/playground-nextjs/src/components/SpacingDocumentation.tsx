@@ -120,7 +120,7 @@ export function SpacingDefinition() {
       <pre><code className="language-json">{`{
   "spacing": { "4": "0.875rem", "gutter": "1.25rem" }
 }`}</code></pre>
-      <pre><code className="language-css">{`.toolbar { gap: space(4); }
+      <pre><code className="language-css">{`.toolbar { display: flex; gap: space(4); }
 .page { max-width: calc(100% - space(gutter) * 2); }`}</code></pre>
 
       <h3 id="spacing-consumers">What moves with a size</h3>
