@@ -471,8 +471,11 @@ for component spacing, not automatically for border width or corner rounding.
 - Verify just below/at/above configured thresholds, box sizing, content area,
   wrapping, nested corners, aspect ratios, overflow, states and focus indicators.
   Check edge contrast and other consumers of shared presets.
-- The Borders demo consumes shared defaults, generation and inspection. Edits
-  are scoped to the preview and invalid edits retain its last valid state.
+- The playground's Borders & radii page holds that part of the Live theme
+  handler; its tables read the shared defaults and inspection (`getEdgeTokens`,
+  `inspectEdgeTheme`). An edit there changes the page's theme through
+  `applyTheme`, not the source JSON; an invalid edit is refused and the last
+  valid theme stays.
 
 **Borders decision rule:** choose a shared preset for a shared edge treatment;
 use subsequent CSS longhands for intentional local exceptions.
@@ -520,13 +523,15 @@ A preset key is not a pixel value, z-index or guaranteed strength ranking.
   is `none`; local `box-shadow: none` deliberately removes the effect.
 - Define tokens before use. Missing references fail instead of using fallbacks.
 - PostCSS, `generateThemeCss`, `generateShadowCss` and `inspectShadowTheme` share
-  `src/shadows.ts` and the preset engine. The demo consumes that same engine.
+  `src/shadows.ts` and the preset engine. The playground's Shadows page (its
+  handler part and its tables) consumes that same engine.
   The defaults are `theme/base.json`'s; do not maintain a second default map.
 - The theme JSON is the only source: a `shadow-n` declaration in a `@theme`
   block is `UXD_THEME_BLOCK_REMOVED`. There is no process-global Shadow cache.
 - Update source configuration and rebuild or replace managed runtime theme CSS.
-  Preview edits are scoped and do not save JSON. Invalid edits preserve the last
-  valid preview. Inspect actual CSS; validation is not a complete CSS validator.
+  Edits in the playground's handler change the page's theme and do not save
+  JSON. An invalid edit is refused and the last valid theme stays. Inspect
+  actual CSS; validation is not a complete CSS validator.
 - Check breakpoint boundaries, persistence at intermediate widths, multiple
   consumers, backgrounds/themes, states, ancestor clipping and focus visibility.
 

@@ -22,17 +22,6 @@
   margin-block: density(4);
 }
 
-.tyd__roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: density(1);
-}
-
-.tyd__role {
-  @ds-button(outlined 1);
-  @ds-typo(code);
-}
-
 .tyd__specimen {
   @ds-surface(outlined 3);
 

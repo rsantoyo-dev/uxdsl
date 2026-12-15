@@ -1,0 +1,104 @@
+/* The live pieces of /docs/borders (EdgeLive.tsx). A box's edge or corner is EdgeBox's: the
+   declaration a stylesheet would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (grid, flex, a shape's proportions). */
+
+/* The corners: a token per row, a breakpoint per column. Nothing wraps, the table scrolls. */
+.edd__scale th,
+.edd__scale td {
+  white-space: nowrap;
+}
+
+/* A corner, drawn: the tint and the edge make its shape visible. */
+.edd__corner {
+  display: block;
+  width: space(11);
+  height: space(8);
+  border: border(1);
+  border-color: palette(primary.main);
+  background: palette(primary.main, 0.2);
+}
+
+/* A circle needs equal sides. */
+.edd__corner--circle {
+  width: space(8);
+}
+
+/* The edges: only the list of theme values wraps. */
+.edd__borders td:nth-child(-n + 5),
+.edd__borders th {
+  white-space: nowrap;
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.edd__named {
+  min-width: space(15);
+}
+
+/* An edge, drawn: the tint keeps the box visible when the edge is none. */
+.edd__edge {
+  display: block;
+  width: space(11);
+  height: space(8);
+  border-radius: radius(1);
+  background: palette(primary.main, 0.08);
+}
+
+/* The same box four ways: each is drawn by the declarations printed under it. */
+.edd__cases {
+  display: grid;
+  grid-template-columns: xs(minmax(0, 1fr)) sm(repeat(2, minmax(0, 1fr))) lg(repeat(4, minmax(0, 1fr)));
+  gap: density(3);
+  margin-block: density(4);
+}
+
+.edd__case {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  margin: density(0);
+}
+
+.edd__card {
+  @ds-typo(subtitle2);
+
+  padding: density(3);
+  background: palette(surface.main);
+  color: palette(surface.contrast);
+  text-align: center;
+}
+
+.edd__card--shared {
+  border: border(1);
+  border-radius: radius(2);
+}
+
+.edd__card--draft {
+  border: border(1);
+  border-style: dashed;
+  border-color: palette(primary.main);
+  border-radius: radius(2);
+}
+
+.edd__card--tab {
+  border-bottom: border(2);
+  border-radius: radius(2) radius(2) 0 0;
+}
+
+.edd__card--pill {
+  border: border(1);
+  border-radius: radius(pill);
+}
+
+.edd__caption {
+  display: flex;
+  flex-direction: column;
+  gap: density(0);
+  color: palette(surface.contrast);
+}
+
+.edd__line {
+  @ds-typo(code);
+
+  overflow-wrap: anywhere;
+}

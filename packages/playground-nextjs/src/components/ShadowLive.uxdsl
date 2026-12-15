@@ -1,0 +1,122 @@
+/* The live pieces of /docs/shadows (ShadowLive.tsx). A box's shadow is ShadowBox's: the
+   declaration a stylesheet would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (flex) and motion (the transition between two shadows). */
+
+/* The shadows: a token per row. A layer is read whole, on its own line. */
+.shd__scale td:first-child,
+.shd__scale th,
+.shd__layer {
+  white-space: nowrap;
+}
+
+.shd__layer {
+  display: block;
+}
+
+/* Room around the box, so the row does not cut its shadow. */
+.shd__cell {
+  padding: density(4);
+}
+
+/* The edge of a contained surface keeps the box visible where its shadow is not (none, or
+   a black shadow on a dark canvas). */
+.shd__box {
+  display: block;
+  width: space(11);
+  height: space(8);
+  border: border(1);
+  border-color: palette(surface.dark);
+  border-radius: radius(2);
+  background: palette(surface.main);
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.shd__named {
+  min-width: space(15);
+}
+
+/* One shadow, layer by layer. */
+.shd__anatomy {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  margin-block: density(4);
+}
+
+/* Room around the chosen shadow, on the page's own canvas. */
+.shd__stage {
+  display: flex;
+  justify-content: center;
+  padding: density(5);
+  border: border(1);
+  border-style: dashed;
+  border-radius: radius(2);
+}
+
+.shd__specimen {
+  @ds-typo(code);
+
+  display: block;
+  padding: density(4);
+  border: border(1);
+  border-color: palette(surface.dark);
+  border-radius: radius(2);
+  background: palette(surface.main);
+  color: palette(surface.contrast);
+  overflow-wrap: anywhere;
+}
+
+/* A value is read whole: nothing wraps, the table scrolls. */
+.shd__table td,
+.shd__table th {
+  white-space: nowrap;
+}
+
+/* A state as another token. */
+.shd__lift {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: density(3);
+  margin-block: density(4);
+  margin-inline: density(0);
+}
+
+.shd__card {
+  @ds-surface(contained 4 radius(2));
+  @ds-typo(subtitle2);
+
+  box-shadow: shadow(1);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.shd__card:hover,
+.shd__card:focus-visible {
+  box-shadow: shadow(4);
+}
+
+.shd__card:focus-visible {
+  outline: 2px solid palette(primary.main);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shd__card {
+    transition: none;
+  }
+}
+
+.shd__caption {
+  display: flex;
+  flex-direction: column;
+  gap: density(0);
+  color: palette(surface.contrast);
+}
+
+.shd__line {
+  @ds-typo(code);
+
+  overflow-wrap: anywhere;
+}

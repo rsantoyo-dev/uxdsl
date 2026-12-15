@@ -4,10 +4,10 @@ import { useMemo } from 'react'
 import { inspectResponsiveValue, resolveResponsiveValue, responsiveEntries } from 'uxdsl/language'
 import { getDensityTokens, spacingValueToCss } from 'uxdsl/engine'
 import { useTheme } from './ThemeContext'
-import { useBreakpoints, type Breakpoints } from './BreakpointsProvider'
+import { useBreakpoints } from './BreakpointsProvider'
 import { densityKeys } from '../lib/density-editing'
 import { Length, lengthOf as length, listed, type Sizes } from './DocLive'
-import { activeBreakpoint, sortedBreakpoints, useWindowWidth } from './useWindowWidth'
+import { activeBreakpoint, sortedBreakpoints, stepsOf, useWindowWidth } from './useWindowWidth'
 
 // The live pieces of /docs/densities. Each reads the densities of the theme the page is
 // running (ThemeContext, the one the Density part of the theme handler at the top of the page
@@ -26,12 +26,6 @@ function useDensities() {
   // Before the page is in a browser there is no window: the base breakpoint stands in.
   const active = activeBreakpoint(breakpoints, width ?? 0)
   return { tokens, spacing, breakpoints, names: sortedBreakpoints(breakpoints), width, active }
-}
-
-/** The breakpoints, after the base, at which a definition says something. */
-const stepsOf = (definition: string, breakpoints: Breakpoints) => {
-  const written = responsiveEntries(definition, breakpoints)
-  return sortedBreakpoints(breakpoints).filter((name) => breakpoints[name] > 0 && name in written)
 }
 
 /**

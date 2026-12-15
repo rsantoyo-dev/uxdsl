@@ -1,6 +1,7 @@
 /* The marks the live pieces of the token pages share (BreakpointLive, DensityLive,
-   SpacingLive): a number read from the page in a sentence, the row or column the reader's
-   window is in, and where a value comes from. Every value is a UXDSL token, role or
+   SpacingLive, TypographyLive, EdgeLive, ShadowLive): a number read from the page in a
+   sentence, the row or column the reader's window is in, where a value comes from, and the
+   buttons that pick which role or token a piece shows. Every value is a UXDSL token, role or
    directive; the literals left are layout. */
 
 /* A value read from the page, in a sentence. */
@@ -53,4 +54,16 @@
 /* A value an earlier breakpoint set: still there, but not said here. */
 .dlv__table td.is-kept > code {
   color: palette(text.secondary);
+}
+
+/* Which role or token a piece shows: one button each, the chosen one pressed. */
+.dlv__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: density(1);
+}
+
+.dlv__pick {
+  @ds-button(outlined 1);
+  @ds-typo(code);
 }

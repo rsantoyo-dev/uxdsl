@@ -143,9 +143,9 @@ export function TypeFields({ defaultRole = 'h1' }: { defaultRole?: string }) {
   const size = variable(role, 'fontSize')
   return (
     <div className="tyd__fields">
-      <div className="tyd__roles" role="group" aria-label="Text role">
+      <div className="dlv__picks" role="group" aria-label="Text role">
         {roles.map((name) => (
-          <button key={name} type="button" className="tyd__role" aria-pressed={name === role} onClick={() => setPicked(name)}>
+          <button key={name} type="button" className="dlv__pick" aria-pressed={name === role} onClick={() => setPicked(name)}>
             {name}
           </button>
         ))}
