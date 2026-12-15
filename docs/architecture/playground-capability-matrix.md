@@ -6,7 +6,7 @@ What UXDSL can do, **derived** from its own sources (language metadata, theme-fa
 
 Levels: **live** — executed on the page (compiled `.uxdsl`, a call to the runtime API, output of the real tool); **documented** — example code or prose only; **none** — not mentioned. The detection reads source text, not rendered pages, so it is a **lower bound** on what the playground shows. A capability is a **gap** when its level is below the one it requires (`live` for nearly everything; `documented` for deprecated syntax and CLI-only options). `capability-evidence.json` in the playground records the evidence text cannot find and the gaps accepted for now.
 
-**124 capabilities · 124 shown at the level they require · 0 gaps.**
+**125 capabilities · 125 shown at the level they require · 0 gaps.**
 
 | Kind | Capabilities | live | documented | none | gaps |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -17,7 +17,7 @@ Levels: **live** — executed on the page (compiled `.uxdsl`, a call to the runt
 | Theme families | 14 | 14 | 0 | 0 | 0 |
 | Roles | 9 | 9 | 0 | 0 | 0 |
 | Interaction states | 12 | 12 | 0 | 0 | 0 |
-| Runtime API (named in the package docs) | 37 | 37 | 0 | 0 | 0 |
+| Runtime API (named in the package docs) | 38 | 38 | 0 | 0 | 0 |
 | CLI commands | 4 | 0 | 4 | 0 | 0 |
 | CLI flags | 15 | 1 | 14 | 0 | 0 |
 | Package exports | 12 | 12 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 13 | 13 |
+| inlineStyleObjects | 11 | 11 |
 | hexColorsInTsx | 11 | 11 |
 
 ## Directives
@@ -69,7 +69,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `lg` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
 | `md` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/AppHeader.uxdsl` |
-| `sm` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl`, `src/components/HeroFeed.uxdsl` |
+| `sm` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl`, `src/components/EdgeLive.uxdsl` |
 | `xl` | live | live | `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/HeroFeed.uxdsl` |
 | `xs` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
 
@@ -144,33 +144,34 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `deepMergeTheme` | live | live | `src/app/docs/theme/page.tsx`, `src/components/ThemeContext.tsx` |
 | `encodeGoogleFontFamily` | live | live | `src/components/RuntimeEngines.tsx` |
 | `generateButtonCss` | live | live | `src/components/DemoButtons.tsx` |
-| `generateEdgeCss` | live | live | `src/components/DemoBorders.tsx`, `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx` |
-| `generateShadowCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoShadows.tsx`, `src/components/DemoSurfaces.tsx` |
+| `generateEdgeCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/EdgesEditor.tsx` |
+| `generateShadowCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
 | `generateSurfaceCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
 | `generateThemeCss` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/ThemeScript.tsx` |
 | `getAppliedTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
 | `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/DensityEditor.tsx` |
+| `getEdgeTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/EdgeLive.tsx` |
 | `getToneFamilies` | live | live | `src/components/PaletteLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `googleFontsImportUrls` | live | live | `src/app/docs/theme/page.tsx`, `src/components/RuntimeEngines.tsx` |
 | `inputDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
 | `inspectButtonTheme` | live | live | `src/components/DemoButtons.tsx` |
-| `inspectEdgeTheme` | live | live | `src/components/DemoBorders.tsx` |
+| `inspectEdgeTheme` | live | live | `src/components/EdgeLive.tsx` |
 | `inspectInputTheme` | live | live | `src/components/InputDemo.tsx` |
 | `inspectReferences` | live | live | `src/components/RuntimeEngines.tsx` |
 | `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx` |
-| `inspectShadowTheme` | live | live | `src/components/DemoShadows.tsx` |
+| `inspectShadowTheme` | live | live | `src/components/ShadowLive.tsx` |
 | `inspectSurfaceTheme` | live | live | `src/components/DemoSurfaces.tsx` |
 | `loadPersistedTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resetTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
-| `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
+| `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
 | `resolveTheme` | live | live | `src/components/ContrastReport.tsx`, `src/components/RuntimeEngines.tsx` |
 | `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/TypographyLive.tsx` |
-| `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgesEditor.tsx` |
+| `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
 | `spacingValueToCss` | live | live | `src/components/DensityLive.tsx` |
 | `subscribeTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
 | `surfaceDeclarations` | live | live | `src/components/DemoSurfaces.tsx` |
 | `themeStructure` | live | live | `src/components/RuntimeEngines.tsx` |
-| `tokenValueToCss` | live | live | `src/components/ColorCollection.tsx`, `src/components/RuntimeEngines.tsx` |
+| `tokenValueToCss` | live | live | `src/components/ColorCollection.tsx`, `src/components/EdgeLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `validateResponsiveExpression` | live | live | `src/components/RuntimeEngines.tsx` |
 | `validateTheme` | live | live | `src/app/docs/theme/page.tsx`, `src/components/ThemeConfigJsonEditor.tsx`, `src/components/ThemeContext.tsx` |
 

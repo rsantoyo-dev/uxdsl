@@ -478,8 +478,8 @@ input[type=range]::-moz-range-thumb:hover {
   transform: scale(1.1);
 }
 
-/* A full-width monospace textarea for the theme/JSON editors in the demos (DemoBorders,
-   DemoButtons, DemoShadows, DemoSurfaces, InputDemo). MIG-B7-17 phase B (4): was the same
+/* A full-width monospace textarea for the theme/JSON editors in the demos (DemoButtons,
+   DemoSurfaces, InputDemo). MIG-B7-17 phase B (4): was the same
    inline style={{}} in each. */
 .code-textarea {
   width: 100%;
@@ -2980,123 +2980,6 @@ input[type=range]::-moz-range-thumb:hover {
   gap: var(--uxdsl__density__1);
 }
 
-/* DemoBorders styles - Scoped */
-#DemoBorders .demo-borders {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__8);
-  padding: var(--uxdsl__space__4);
-}
-#DemoBorders .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-}
-#DemoBorders .section-title {
-  font: font(h4);
-  color: var(--uxdsl__palette__text-main);
-  margin-bottom: var(--uxdsl__space__2);
-}
-#DemoBorders .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--uxdsl__space__4);
-}
-#DemoBorders .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__2);
-  padding: var(--uxdsl__space__4);
-  background: var(--uxdsl__palette__surface-main);
-  border: var(--uxdsl__border__1);
-  border-radius: var(--uxdsl__radius__2);
-}
-#DemoBorders .preview-box {
-  width: 100%;
-  height: 100px;
-  background: var(--uxdsl__palette__surface-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--uxdsl__palette__text-secondary);
-  font: font(body-sm);
-}
-#DemoBorders .label {
-  font: font(body-sm);
-  color: var(--uxdsl__palette__text-secondary);
-  font-family: monospace;
-}
-#DemoBorders .playground {
-  display: flex;
-  flex-direction: column;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__space__6);
-  border-radius: var(--uxdsl__radius__3);
-  border: var(--uxdsl__border__1);
-}
-@media (min-width: 768px){
-#DemoBorders .playground {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-} }
-#DemoBorders .controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-  padding: var(--uxdsl__density__2);
-}
-#DemoBorders .control-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__2);
-}
-#DemoBorders .control-label {
-  font: font(label);
-  color: var(--uxdsl__palette__text-secondary);
-}
-#DemoBorders .select { box-sizing: border-box; font: inherit; width: 100%; padding: var(--uxdsl__surface__outlined-padding); border-radius: var(--uxdsl__surface__outlined-radius); background: transparent; color: var(--uxdsl__palette__neutral-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__neutral-main); box-shadow: var(--uxdsl__surface__outlined-shadow); caret-color: var(--uxdsl__input__outlined-tone-neutral-base-caret, var(--uxdsl__input__outlined-base-caret)); --uxdsl__input__tone-main: var(--uxdsl__palette__neutral-main); --uxdsl__input__tone-dark: var(--uxdsl__palette__neutral-dark); --uxdsl__input__tone-contrast: var(--uxdsl__palette__neutral-contrast);
-  padding: var(--uxdsl__space__2);
-}
-#DemoBorders .select::placeholder { color: var(--uxdsl__input__outlined-tone-neutral-base-placeholder, var(--uxdsl__input__outlined-base-placeholder)); }
-#DemoBorders .select:focus { border-color: var(--uxdsl__input__outlined-tone-neutral-focus-border-color, var(--uxdsl__input__outlined-focus-border-color)); }
-#DemoBorders .select:invalid, #DemoBorders .select[aria-invalid="true"] { border-color: var(--uxdsl__input__outlined-tone-neutral-invalid-border-color, var(--uxdsl__input__outlined-invalid-border-color)); }
-#DemoBorders .select:disabled, #DemoBorders .select[aria-disabled="true"] { opacity: var(--uxdsl__input__outlined-tone-neutral-disabled-opacity, var(--uxdsl__input__outlined-disabled-opacity)); cursor: var(--uxdsl__input__outlined-tone-neutral-disabled-cursor, var(--uxdsl__input__outlined-disabled-cursor)); }
-#DemoBorders .preview-area {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-  min-width: 0;
-  padding: var(--uxdsl__density__2);
-}
-#DemoBorders .live-preview {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--uxdsl__radius__2);
-  border: var(--uxdsl__border__1);
-  min-height: 300px;
-  padding: var(--uxdsl__space__8);
-}
-#DemoBorders .demo-element {
-  width: 200px;
-  height: 200px;
-  max-width: 100%;
-  background: var(--uxdsl__palette__surface-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--uxdsl__palette__text-main);
-  font: font(h5);
-  transition: all 0.2s ease;
-}
-#DemoBorders .demo-code-block {
-  border-radius: var(--uxdsl__radius__2);
-  overflow: hidden;
-  font-size: 14px;
-  border: var(--uxdsl__border__1);
-}
-
 /* Demo layout only. Button visuals and states come from the shared engine. */
 #DemoButtons {
   background: transparent;
@@ -3115,121 +2998,6 @@ input[type=range]::-moz-range-thumb:hover {
 }
 #DemoButtons label {
   margin-inline-end: var(--uxdsl__density__2);
-}
-
-/* DemoShadows styles - Scoped */
-#DemoShadows .demo-shadows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__8);
-  padding: var(--uxdsl__space__4);
-}
-#DemoShadows .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-}
-#DemoShadows .section-title {
-  font: font(h4);
-  color: var(--uxdsl__palette__text-main);
-  margin-bottom: var(--uxdsl__space__2);
-}
-#DemoShadows .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--uxdsl__space__4);
-}
-#DemoShadows .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__2);
-  padding: var(--uxdsl__space__4);
-  background: var(--uxdsl__palette__surface-main);
-  border: var(--uxdsl__border__1);
-  border-radius: var(--uxdsl__radius__2);
-}
-#DemoShadows .preview-box {
-  width: 100%;
-  height: 100px;
-  background: var(--uxdsl__palette__surface-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--uxdsl__palette__text-secondary);
-  font: font(body-sm);
-}
-#DemoShadows .label {
-  font: font(body-sm);
-  color: var(--uxdsl__palette__text-secondary);
-  font-family: monospace;
-}
-#DemoShadows .playground {
-  display: flex;
-  flex-direction: column;
-  background: var(--uxdsl__palette__surface-main);
-  padding: var(--uxdsl__space__6);
-  border-radius: var(--uxdsl__radius__3);
-  border: var(--uxdsl__border__1);
-}
-@media (min-width: 768px){
-#DemoShadows .playground {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-} }
-#DemoShadows .controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-  padding: var(--uxdsl__density__2);
-}
-#DemoShadows .control-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__2);
-}
-#DemoShadows .control-label {
-  font: font(label);
-  color: var(--uxdsl__palette__text-secondary);
-}
-#DemoShadows .select { box-sizing: border-box; font: inherit; width: 100%; padding: var(--uxdsl__surface__outlined-padding); border-radius: var(--uxdsl__surface__outlined-radius); background: transparent; color: var(--uxdsl__palette__neutral-main); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__palette__neutral-main); box-shadow: var(--uxdsl__surface__outlined-shadow); caret-color: var(--uxdsl__input__outlined-tone-neutral-base-caret, var(--uxdsl__input__outlined-base-caret)); --uxdsl__input__tone-main: var(--uxdsl__palette__neutral-main); --uxdsl__input__tone-dark: var(--uxdsl__palette__neutral-dark); --uxdsl__input__tone-contrast: var(--uxdsl__palette__neutral-contrast);
-  padding: var(--uxdsl__space__2);
-}
-#DemoShadows .select::placeholder { color: var(--uxdsl__input__outlined-tone-neutral-base-placeholder, var(--uxdsl__input__outlined-base-placeholder)); }
-#DemoShadows .select:focus { border-color: var(--uxdsl__input__outlined-tone-neutral-focus-border-color, var(--uxdsl__input__outlined-focus-border-color)); }
-#DemoShadows .select:invalid, #DemoShadows .select[aria-invalid="true"] { border-color: var(--uxdsl__input__outlined-tone-neutral-invalid-border-color, var(--uxdsl__input__outlined-invalid-border-color)); }
-#DemoShadows .select:disabled, #DemoShadows .select[aria-disabled="true"] { opacity: var(--uxdsl__input__outlined-tone-neutral-disabled-opacity, var(--uxdsl__input__outlined-disabled-opacity)); cursor: var(--uxdsl__input__outlined-tone-neutral-disabled-cursor, var(--uxdsl__input__outlined-disabled-cursor)); }
-#DemoShadows .preview-area {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uxdsl__space__4);
-  min-width: 0;
-  padding: var(--uxdsl__density__2);
-}
-#DemoShadows .live-preview {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--uxdsl__palette__surface-light);
-  border-radius: var(--uxdsl__radius__2);
-  min-height: 300px;
-  padding: var(--uxdsl__space__8);
-}
-#DemoShadows .demo-element {
-  width: 200px;
-  height: 200px;
-  background: var(--uxdsl__palette__surface-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--uxdsl__palette__text-main);
-  font-weight: bold;
-  transition: all 0.3s ease;
-}
-#DemoShadows .demo-code-block {
-  border-radius: var(--uxdsl__radius__2);
-  overflow: hidden;
-  border: var(--uxdsl__border__1);
 }
 
 /* DemoSurfaces styles - Scoped */
@@ -5295,8 +5063,9 @@ input[type=range]::-moz-range-thumb:hover {
 }
 
 /* The marks the live pieces of the token pages share (BreakpointLive, DensityLive,
-   SpacingLive): a number read from the page in a sentence, the row or column the reader's
-   window is in, and where a value comes from. Every value is a UXDSL token, role or
+   SpacingLive, TypographyLive, EdgeLive, ShadowLive): a number read from the page in a
+   sentence, the row or column the reader's window is in, where a value comes from, and the
+   buttons that pick which role or token a piece shows. Every value is a UXDSL token, role or
    directive; the literals left are layout. */
 /* A value read from the page, in a sentence. */
 .dlv__now {
@@ -5370,6 +5139,31 @@ input[type=range]::-moz-range-thumb:hover {
 .dlv__table td.is-kept > code {
   color: var(--uxdsl__palette__text-secondary);
 }
+
+/* Which role or token a piece shows: one button each, the chosen one pressed. */
+.dlv__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uxdsl__density__1);
+}
+
+.dlv__pick { padding: var(--uxdsl__density__1); border-radius: var(--uxdsl__radius__1); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow);
+  font-family: var(--uxdsl__typography__code-font-family);
+  font-size: var(--uxdsl__typography__code-font-size);
+  line-height: var(--uxdsl__typography__code-line-height);
+  font-weight: var(--uxdsl__typography__code-font-weight);
+  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
+}
+
+.dlv__pick:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-hover-color); border-color: var(--uxdsl__button__outlined-hover-border-color); }
+
+.dlv__pick:focus-visible { outline: var(--uxdsl__button__outlined-focusvisible-outline); outline-offset: var(--uxdsl__button__outlined-focusvisible-outline-offset); }
+
+.dlv__pick.is-selected, .dlv__pick[aria-pressed="true"], .dlv__pick[aria-selected="true"] { background: var(--uxdsl__button__outlined-selected-bg); color: var(--uxdsl__button__outlined-selected-color); border-color: var(--uxdsl__button__outlined-selected-border-color); }
+
+.dlv__pick:disabled, .dlv__pick[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-disabled-opacity); cursor: var(--uxdsl__button__outlined-disabled-cursor); }
 
 /* The prose of every documentation page, and the disclosure the demos put their long token
    grids behind. Shared by many components, so it stays in the global sheet. The code panel
@@ -5492,6 +5286,128 @@ input[type=range]::-moz-range-thumb:hover {
 .demo-disclosure__summary:focus-visible {
   outline: 2px solid var(--uxdsl__palette__primary-main);
   outline-offset: 2px;
+}
+
+/* The live pieces of /docs/borders (EdgeLive.tsx). A box's edge or corner is EdgeBox's: the
+   declaration a stylesheet would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (grid, flex, a shape's proportions). */
+/* The corners: a token per row, a breakpoint per column. Nothing wraps, the table scrolls. */
+.edd__scale th,
+.edd__scale td {
+  white-space: nowrap;
+}
+
+/* A corner, drawn: the tint and the edge make its shape visible. */
+.edd__corner {
+  display: block;
+  width: var(--uxdsl__space__11);
+  height: var(--uxdsl__space__8);
+  border: var(--uxdsl__border__1);
+  border-color: var(--uxdsl__palette__primary-main);
+  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 20%, transparent);
+}
+
+/* A circle needs equal sides. */
+.edd__corner--circle {
+  width: var(--uxdsl__space__8);
+}
+
+/* The edges: only the list of theme values wraps. */
+.edd__borders td:nth-child(-n+5),
+.edd__borders th {
+  white-space: nowrap;
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.edd__named {
+  min-width: var(--uxdsl__space__15);
+}
+
+/* An edge, drawn: the tint keeps the box visible when the edge is none. */
+.edd__edge {
+  display: block;
+  width: var(--uxdsl__space__11);
+  height: var(--uxdsl__space__8);
+  border-radius: var(--uxdsl__radius__1);
+  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 8%, transparent);
+}
+
+/* The same box four ways: each is drawn by the declarations printed under it. */
+.edd__cases {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uxdsl__density__3);
+  margin-block: var(--uxdsl__density__4);
+}
+@media (min-width: 480px){
+.edd__cases {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+} }
+@media (min-width: 1024px){
+.edd__cases {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+} }
+
+.edd__case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__2);
+  margin: var(--uxdsl__density__0);
+}
+
+.edd__card {
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
+  padding: var(--uxdsl__density__3);
+  background: var(--uxdsl__palette__surface-main);
+  color: var(--uxdsl__palette__surface-contrast);
+  text-align: center;
+}
+
+.edd__card--shared {
+  border: var(--uxdsl__border__1);
+  border-radius: var(--uxdsl__radius__2);
+}
+
+.edd__card--draft {
+  border: var(--uxdsl__border__1);
+  border-style: dashed;
+  border-color: var(--uxdsl__palette__primary-main);
+  border-radius: var(--uxdsl__radius__2);
+}
+
+.edd__card--tab {
+  border-bottom: var(--uxdsl__border__2);
+  border-radius: var(--uxdsl__radius__2) var(--uxdsl__radius__2) 0 0;
+}
+
+.edd__card--pill {
+  border: var(--uxdsl__border__1);
+  border-radius: 9999px;
+}
+
+.edd__caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__0);
+  color: var(--uxdsl__palette__surface-contrast);
+}
+
+.edd__line {
+  font-family: var(--uxdsl__typography__code-font-family);
+  font-size: var(--uxdsl__typography__code-font-size);
+  line-height: var(--uxdsl__typography__code-line-height);
+  font-weight: var(--uxdsl__typography__code-font-weight);
+  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
+  overflow-wrap: anywhere;
 }
 
 /* The Borders / Radii editor of the Live theme handler (/docs/theme). Every value is a UXDSL
@@ -9008,6 +8924,148 @@ input[type=range]::-moz-range-thumb:hover {
   margin-block-start: var(--uxdsl__typography__caption-margin-block-start);
   margin-block-end: var(--uxdsl__typography__caption-margin-block-end);
   color: var(--uxdsl__palette__error-main);
+}
+
+/* The live pieces of /docs/shadows (ShadowLive.tsx). A box's shadow is ShadowBox's: the
+   declaration a stylesheet would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (flex) and motion (the transition between two shadows). */
+/* The shadows: a token per row. A layer is read whole, on its own line. */
+.shd__scale td:first-child,
+.shd__scale th,
+.shd__layer {
+  white-space: nowrap;
+}
+
+.shd__layer {
+  display: block;
+}
+
+/* Room around the box, so the row does not cut its shadow. */
+.shd__cell {
+  padding: var(--uxdsl__density__4);
+}
+
+/* The edge of a contained surface keeps the box visible where its shadow is not (none, or
+   a black shadow on a dark canvas). */
+.shd__box {
+  display: block;
+  width: var(--uxdsl__space__11);
+  height: var(--uxdsl__space__8);
+  border: var(--uxdsl__border__1);
+  border-color: var(--uxdsl__palette__surface-dark);
+  border-radius: var(--uxdsl__radius__2);
+  background: var(--uxdsl__palette__surface-main);
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.shd__named {
+  min-width: var(--uxdsl__space__15);
+}
+
+/* One shadow, layer by layer. */
+.shd__anatomy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__2);
+  margin-block: var(--uxdsl__density__4);
+}
+
+/* Room around the chosen shadow, on the page's own canvas. */
+.shd__stage {
+  display: flex;
+  justify-content: center;
+  padding: var(--uxdsl__density__5);
+  border: var(--uxdsl__border__1);
+  border-style: dashed;
+  border-radius: var(--uxdsl__radius__2);
+}
+
+.shd__specimen {
+  font-family: var(--uxdsl__typography__code-font-family);
+  font-size: var(--uxdsl__typography__code-font-size);
+  line-height: var(--uxdsl__typography__code-line-height);
+  font-weight: var(--uxdsl__typography__code-font-weight);
+  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
+  display: block;
+  padding: var(--uxdsl__density__4);
+  border: var(--uxdsl__border__1);
+  border-color: var(--uxdsl__palette__surface-dark);
+  border-radius: var(--uxdsl__radius__2);
+  background: var(--uxdsl__palette__surface-main);
+  color: var(--uxdsl__palette__surface-contrast);
+  overflow-wrap: anywhere;
+}
+
+/* A value is read whole: nothing wraps, the table scrolls. */
+.shd__table td,
+.shd__table th {
+  white-space: nowrap;
+}
+
+/* A state as another token. */
+.shd__lift {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uxdsl__density__3);
+  margin-block: var(--uxdsl__density__4);
+  margin-inline: var(--uxdsl__density__0);
+}
+
+.shd__card {
+  padding: var(--uxdsl__density__4);
+  border-radius: var(--uxdsl__radius__2);
+  background: var(--uxdsl__surface__contained-bg);
+  color: var(--uxdsl__surface__contained-color);
+  border: var(--uxdsl__surface__contained-border);
+  border-color: var(--uxdsl__surface__contained-border-color);
+  box-shadow: var(--uxdsl__surface__contained-shadow);
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
+  box-shadow: var(--uxdsl__shadow__1);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.shd__card:hover,
+.shd__card:focus-visible {
+  box-shadow: var(--uxdsl__shadow__4);
+}
+
+.shd__card:focus-visible {
+  outline: 2px solid var(--uxdsl__palette__primary-main);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shd__card {
+    transition: none;
+  }
+}
+.shd__caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uxdsl__density__0);
+  color: var(--uxdsl__palette__surface-contrast);
+}
+
+.shd__line {
+  font-family: var(--uxdsl__typography__code-font-family);
+  font-size: var(--uxdsl__typography__code-font-size);
+  line-height: var(--uxdsl__typography__code-line-height);
+  font-weight: var(--uxdsl__typography__code-font-weight);
+  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
+  overflow-wrap: anywhere;
 }
 
 /* The Shadows editor of the Live theme handler (/docs/theme). Every value is a UXDSL token,
@@ -12962,30 +13020,6 @@ input[type=range]::-moz-range-thumb:hover {
   gap: var(--uxdsl__density__2);
   margin-block: var(--uxdsl__density__4);
 }
-
-.tyd__roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--uxdsl__density__1);
-}
-
-.tyd__role { padding: var(--uxdsl__density__1); border-radius: var(--uxdsl__radius__1); background: var(--uxdsl__surface__outlined-bg); color: var(--uxdsl__surface__outlined-color); border: var(--uxdsl__surface__outlined-border); border-color: var(--uxdsl__surface__outlined-border-color); box-shadow: var(--uxdsl__surface__outlined-shadow);
-  font-family: var(--uxdsl__typography__code-font-family);
-  font-size: var(--uxdsl__typography__code-font-size);
-  line-height: var(--uxdsl__typography__code-line-height);
-  font-weight: var(--uxdsl__typography__code-font-weight);
-  letter-spacing: var(--uxdsl__typography__code-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__code-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__code-margin-block-end);
-}
-
-.tyd__role:hover:not(:where(:disabled, [aria-disabled="true"])) { color: var(--uxdsl__button__outlined-hover-color); border-color: var(--uxdsl__button__outlined-hover-border-color); }
-
-.tyd__role:focus-visible { outline: var(--uxdsl__button__outlined-focusvisible-outline); outline-offset: var(--uxdsl__button__outlined-focusvisible-outline-offset); }
-
-.tyd__role.is-selected, .tyd__role[aria-pressed="true"], .tyd__role[aria-selected="true"] { background: var(--uxdsl__button__outlined-selected-bg); color: var(--uxdsl__button__outlined-selected-color); border-color: var(--uxdsl__button__outlined-selected-border-color); }
-
-.tyd__role:disabled, .tyd__role[aria-disabled="true"] { opacity: var(--uxdsl__button__outlined-disabled-opacity); cursor: var(--uxdsl__button__outlined-disabled-cursor); }
 
 .tyd__specimen {
   padding: var(--uxdsl__density__3);

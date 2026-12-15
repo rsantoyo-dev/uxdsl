@@ -1,17 +1,31 @@
-import DemoBorders from '@/components/DemoBorders'
-import WriteGet from '@/components/WriteGet'
-import BorderRules from '@/components/BorderDocumentation'
+import EdgesEditor from '@/components/EdgesEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  EdgesIntro,
+  EdgeCorners,
+  EdgeBorders,
+  EdgesUse,
+  EdgesDefinition,
+  EdgesRules,
+} from '@/components/BorderDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Borders & radii' }
 
-<PageTitle
-  title="Borders & radii"
-  subtitle="Edges and corners are presets in the theme, static or stepping at breakpoints; a component names the preset."
-/>
+<PageTitle title="Borders & radii" subtitle="An edge and a corner with a name: a component names the token, the theme says its width, style, color and roundness at each width." />
 
-<DemoBorders />
+<EdgesIntro />
 
-<WriteGet id="borders" />
+<ThemePartHere id="edges">
+  <EdgesEditor />
+</ThemePartHere>
 
-<BorderRules />
+<EdgeCorners />
+
+<EdgeBorders />
+
+<EdgesUse />
+
+<EdgesDefinition />
+
+<EdgesRules />
