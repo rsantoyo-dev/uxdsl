@@ -782,7 +782,7 @@ next to `densities.0` (`0`), `radii.0` (`0`) and `shadows.0` (`none`), so
 `space(0)`, `border(0)`, `density(0)`, `radius(0)` and `shadow(0)` all
 resolve with no theme of the project's own and "no edge" stays a token
 (`border: border(0)`) rather than a literal. The shipped ranges are
-`spacing` 0–16, `densities` 0–15 (each referencing `spacing` 1–16),
+`spacing` 0–16, `densities` 0–15 (zero is literal, levels 1–15 use `spacing` 1–16),
 `radii` 0–5, `borders` 0–5, `shadows` 0–5; a key is a position in the
 scale, not a pixel count.
 
