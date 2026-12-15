@@ -9432,6 +9432,15 @@ button.ctl__control {
   outline-color: var(--uxdsl__palette__primary-main);
   outline-offset: var(--uxdsl__space__2);
 }
+.esf__card {
+  /* After the selected mark, so the selected card too changes under keyboard focus: the ring
+     moves in and takes the text color. */
+}
+.esf__card:focus-visible {
+  outline: var(--uxdsl__border__2);
+  outline-color: var(--uxdsl__palette__text-primary);
+  outline-offset: var(--uxdsl__space__1);
+}
 
 .esf__card-title,
 .esf__written {
