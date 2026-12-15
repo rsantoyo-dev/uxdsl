@@ -105,32 +105,32 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `button.contained` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/DemoButtons.tsx`, `src/components/EdgesEditor.uxdsl` |
-| `button.flat` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/DemoButtons.tsx`, `src/components/EdgesEditor.uxdsl` |
+| `button.contained` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/CapabilityDocs.uxdsl`, `src/components/ControlLive.tsx` |
+| `button.flat` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/EdgesEditor.uxdsl`, `src/components/LiveThemeHandler.uxdsl` |
 | `button.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
-| `input.contained` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx` |
+| `input.contained` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `input.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
-| `input.underline` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx`, `src/components/TypographyEditor.uxdsl` |
+| `input.underline` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/TypographyEditor.uxdsl` |
 | `surface.contained` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
-| `surface.flat` | live | live | `src/components/ControlsEditor.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/SideNav.uxdsl` |
+| `surface.flat` | live | live | `src/components/ControlsEditor.tsx`, `src/components/SideNav.uxdsl`, `src/components/SurfaceGrid.tsx` |
 | `surface.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl` |
 
 ## Interaction states
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `button.active` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx`, `src/components/PaletteDocumentation.tsx` |
-| `button.focus` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.focusvisible` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.selected` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `input.disabled` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
-| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
-| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
-| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/DensityDocumentation.tsx`, `src/components/HeroFeed.tsx` |
-| `input.invalid` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
-| `input.readonly` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
+| `button.active` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `button.focus` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.focusvisible` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.selected` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `input.disabled` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.invalid` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `input.readonly` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
 
 ## Runtime API (named in the package docs)
 
@@ -138,29 +138,29 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `analyzeResponsiveValue` | live | live | `src/components/RuntimeEngines.tsx` |
 | `applyTheme` | live | live | `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `buttonComponentCss` | live | live | `src/components/DemoButtons.tsx` |
-| `buttonDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
+| `buttonComponentCss` | live | live | `src/components/ControlLive.tsx` |
+| `buttonDeclarations` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `checkThemeContrast` | live | live | `src/components/ContrastReport.tsx` |
 | `deepMergeTheme` | live | live | `src/app/docs/theme/page.tsx`, `src/components/ThemeContext.tsx` |
 | `encodeGoogleFontFamily` | live | live | `src/components/RuntimeEngines.tsx` |
-| `generateButtonCss` | live | live | `src/components/DemoButtons.tsx` |
-| `generateEdgeCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/EdgesEditor.tsx` |
-| `generateShadowCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
-| `generateSurfaceCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
+| `generateButtonCss` | live | live | `src/components/ControlLive.tsx` |
+| `generateEdgeCss` | live | live | `src/components/EdgesEditor.tsx` |
+| `generateShadowCss` | live | live | `src/components/ShadowLive.tsx`, `src/components/ShadowsEditor.tsx` |
+| `generateSurfaceCss` | live | live | `src/components/SurfaceLive.tsx` |
 | `generateThemeCss` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/ThemeScript.tsx` |
 | `getAppliedTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/DensityEditor.tsx` |
-| `getEdgeTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/EdgeLive.tsx` |
-| `getToneFamilies` | live | live | `src/components/PaletteLive.tsx`, `src/components/RuntimeEngines.tsx` |
+| `getDensityTokens` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/SurfaceLive.tsx` |
+| `getEdgeTokens` | live | live | `src/components/EdgeLive.tsx`, `src/components/EdgesEditor.tsx`, `src/components/SurfaceLive.tsx` |
+| `getToneFamilies` | live | live | `src/components/PaletteLive.tsx`, `src/components/RuntimeEngines.tsx`, `src/components/SurfaceLive.tsx` |
 | `googleFontsImportUrls` | live | live | `src/app/docs/theme/page.tsx`, `src/components/RuntimeEngines.tsx` |
-| `inputDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
-| `inspectButtonTheme` | live | live | `src/components/DemoButtons.tsx` |
+| `inputDeclarations` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
+| `inspectButtonTheme` | live | live | `src/components/ControlLive.tsx` |
 | `inspectEdgeTheme` | live | live | `src/components/EdgeLive.tsx` |
-| `inspectInputTheme` | live | live | `src/components/InputDemo.tsx` |
+| `inspectInputTheme` | live | live | `src/components/ControlLive.tsx` |
 | `inspectReferences` | live | live | `src/components/RuntimeEngines.tsx` |
 | `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx` |
 | `inspectShadowTheme` | live | live | `src/components/ShadowLive.tsx` |
-| `inspectSurfaceTheme` | live | live | `src/components/DemoSurfaces.tsx` |
+| `inspectSurfaceTheme` | live | live | `src/components/SurfaceLive.tsx` |
 | `loadPersistedTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resetTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
@@ -169,7 +169,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
 | `spacingValueToCss` | live | live | `src/components/DensityLive.tsx` |
 | `subscribeTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `surfaceDeclarations` | live | live | `src/components/DemoSurfaces.tsx` |
+| `surfaceDeclarations` | live | live | `src/components/SurfaceLive.tsx` |
 | `themeStructure` | live | live | `src/components/RuntimeEngines.tsx` |
 | `tokenValueToCss` | live | live | `src/components/ColorCollection.tsx`, `src/components/EdgeLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `validateResponsiveExpression` | live | live | `src/components/RuntimeEngines.tsx` |
@@ -210,7 +210,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `.` | live | live | `package.json` |
 | `./config` | live | live | `uxdsl.config.cjs` |
-| `./engine` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ColorCollection.tsx`, `src/components/ControlsEditor.tsx` |
+| `./engine` | live | live | `src/components/ColorCollection.tsx`, `src/components/ControlLive.tsx`, `src/components/ControlsEditor.tsx` |
 | `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx` |
 | `./postcss` | live | live | `package.json` |
 | `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |

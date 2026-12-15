@@ -17,7 +17,9 @@ import { baseTheme } from '../../themes'
  * What every part of the theme says once it is open, wherever it is shown: what it is for and
  * one thing to try (PartGuide). The parts' order, names and anchors are src/lib/theme-parts.ts.
  */
-export const PART_GUIDES: Record<ThemePartId, { what: ReactNode; tryThis: ReactNode }> = {
+export type PartGuideText = { what: ReactNode; tryThis: ReactNode }
+
+export const PART_GUIDES: Record<ThemePartId, PartGuideText> = {
   palette: {
     what: <>The Palette gives colors their jobs (primary, error, surface, text…). Components only name Palette roles, so recoloring a role recolors the whole site, in light and dark mode.</>,
     tryThis: <>Pick the primary role below and choose another shade for its main: every primary button, link and accent on the page follows. Then press Dark and do it again.</>,
@@ -97,6 +99,8 @@ interface ThemePartProps {
   loaded?: boolean
   onToggle?: () => void
   onClose?: () => void
+  /** What the part says before its editors, when the page shows less of it than the handler does. */
+  guide?: PartGuideText
 }
 
 /**
@@ -108,7 +112,7 @@ interface ThemePartProps {
  * is about (ThemePartHere), so the page is that part of the handler: what a reader changes
  * there is the same change, to the same theme, as on /docs/theme.
  */
-export default function ThemePart({ id, children, facts, changed, open = true, loaded = true, onToggle, onClose }: ThemePartProps) {
+export default function ThemePart({ id, children, facts, changed, open = true, loaded = true, onToggle, onClose, guide = PART_GUIDES[id] }: ThemePartProps) {
   const part = THEME_PARTS.find((entry) => entry.id === id)
   if (!part) throw new Error(`No part of the theme is called "${id}"`)
   const { label, hint } = part
@@ -158,7 +162,7 @@ export default function ThemePart({ id, children, facts, changed, open = true, l
       <div id={`${id}-panel`} className="lth__part-panel" hidden={!open}>
         {loaded && (
           <>
-            <PartGuide what={PART_GUIDES[id].what} tryThis={PART_GUIDES[id].tryThis} />
+            <PartGuide what={guide.what} tryThis={guide.tryThis} />
             {children}
             {onClose && (
               <button type="button" className="lth__part-close" onClick={onClose}>
@@ -174,9 +178,10 @@ export default function ThemePart({ id, children, facts, changed, open = true, l
 
 /**
  * A part of the theme on the documentation page that explains it: the same header, guide and
- * editors as in the handler, open, reading and writing the same active theme.
+ * editors as in the handler, open, reading and writing the same active theme. A page that
+ * holds one half of a part (Buttons, or Inputs, of Buttons & inputs) says so with `guide`.
  */
-export function ThemePartHere({ id, children }: { id: ThemePartId; children: ReactNode }) {
+export function ThemePartHere({ id, children, guide }: { id: ThemePartId; children: ReactNode; guide?: PartGuideText }) {
   const { facts, changes } = useThemeParts()
-  return <ThemePart id={id} facts={facts[id]} changed={changes[id]}>{children}</ThemePart>
+  return <ThemePart id={id} facts={facts[id]} changed={changes[id]} guide={guide}>{children}</ThemePart>
 }

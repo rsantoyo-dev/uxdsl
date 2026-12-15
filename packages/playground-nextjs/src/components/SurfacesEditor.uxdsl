@@ -90,6 +90,14 @@ $esf-tones: primary, secondary, tertiary, success, info, warning, error, neutral
     outline-color: palette(primary.main);
     outline-offset: space(2);
   }
+
+  /* After the selected mark, so the selected card too changes under keyboard focus: the ring
+     moves in and takes the text color. */
+  &:focus-visible {
+    outline: border(2);
+    outline-color: palette(text.primary);
+    outline-offset: space(1);
+  }
 }
 
 .esf__card-title,

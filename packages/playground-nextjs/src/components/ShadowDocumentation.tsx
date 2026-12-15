@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import WriteGet from './WriteGet'
-import { ShadowLayers, ShadowLift, ShadowNamedBy, ShadowNow, ShadowScale } from './ShadowLive'
+import { ShadowLayers, ShadowLift, ShadowNamedBy, ShadowNow, ShadowScale, ShadowSheet } from './ShadowLive'
 import { themePartHref } from '../lib/theme-parts'
 
 // The explanation of /docs/shadows, in reading order. The page holds the Shadows part of the
@@ -202,6 +202,7 @@ export function ShadowsDefinition() {
         change of values, a new token and a shadow that steps at other breakpoints included: nothing a component was compiled to
         changes, so none needs a rebuild.
       </p>
+      <ShadowSheet />
     </section>
   )
 }

@@ -2,10 +2,10 @@
 
 import { useMemo, useState, type HTMLAttributes } from 'react'
 import { resolveResponsiveValue } from 'uxdsl/language'
-import { getShadowTokens, inspectShadowTheme, tokenValueToCss } from 'uxdsl/engine'
+import { generateShadowCss, getShadowTokens, inspectShadowTheme, tokenValueToCss } from 'uxdsl/engine'
 import { useTheme } from './ThemeContext'
 import { useBreakpoints } from './BreakpointsProvider'
-import { listed, NamedBy, type Sizes } from './DocLive'
+import { FamilySheet, listed, NamedBy, type Sizes } from './DocLive'
 import { activeBreakpoint, stepsOf, useWindowWidth } from './useWindowWidth'
 import { edgeConsumers, edgeKeys } from '../lib/edge-editing'
 import { layersOf, splitLayers } from '../lib/shadow-editing'
@@ -182,4 +182,17 @@ export function ShadowLift() {
       </figcaption>
     </figure>
   )
+}
+
+/** The Shadows of the page in the theme's stylesheet: what `applyTheme` replaces. */
+export function ShadowSheet() {
+  const { theme } = useShadows()
+  const css = useMemo(() => {
+    try {
+      return generateShadowCss(theme || {})
+    } catch {
+      return ''
+    }
+  }, [theme])
+  return <FamilySheet css={css} testId="shadow-sheet">The Shadows of this page in the theme’s stylesheet</FamilySheet>
 }

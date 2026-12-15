@@ -1,14 +1,35 @@
-import InputDemo from '@/components/InputDemo'
-import WriteGet from '@/components/WriteGet'
-import { InputRules } from '@/components/InputDocumentation'
+import ControlsEditor from '@/components/ControlsEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  INPUTS_GUIDE,
+  InputsIntro,
+  InputRoles,
+  InputStates,
+  InputTones,
+  InputsUse,
+  InputsDefinition,
+  InputsRules,
+} from '@/components/InputDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Inputs' }
 
-<PageTitle title="Inputs" subtitle="A field role is a surface plus caret, placeholder and states, defined in the theme; an input names the role." />
+<PageTitle title="Inputs" subtitle="A text field with a name: an input names the role, the theme says its surface, its caret, its placeholder and its states." />
 
-<InputDemo />
+<InputsIntro />
 
-<WriteGet id="inputs" />
+<ThemePartHere id="controls" guide={INPUTS_GUIDE}>
+  <ControlsEditor family="inputs" />
+</ThemePartHere>
 
-<InputRules />
+<InputRoles />
+
+<InputStates />
+
+<InputTones />
+
+<InputsUse />
+
+<InputsDefinition />
+
+<InputsRules />
