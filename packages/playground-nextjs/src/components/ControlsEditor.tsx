@@ -29,6 +29,7 @@ const ENGINE = {
   buttons: { properties: BUTTON_PROPERTIES as Record<string, string>, states: BUTTON_STATES as Record<string, string[]>, directive: '@ds-button', tokens: getButtonTokens },
   inputs: { properties: INPUT_PROPERTIES as Record<string, string>, states: INPUT_STATES as Record<string, string[]>, directive: '@ds-input', tokens: getInputTokens },
 }
+const LABEL: Record<Family, string> = { buttons: 'Buttons', inputs: 'Inputs' }
 const selected = (on: boolean) => (on ? ' is-selected' : '')
 const controlClass = (family: Family, role: string, tone: string) =>
   (ROLES[family].includes(role) ? `ecl-${family === 'buttons' ? 'b' : 'i'}--${role}${tone ? `-${tone}` : ''}` : '')
@@ -78,10 +79,14 @@ function StatePreview({ family, role, tone }: { family: Family; role: string; to
  * state. The role is drawn in its states with the chosen tone, and every role of the family
  * below it. A value change applies live; a change to what a role emits (a new field, a new
  * state, another Surface) is checked first and explained, since only a rebuild compiles it.
+ *
+ * In the handler it holds both families, and the visitor picks one. A documentation page is
+ * about one of them (/docs/buttons, /docs/inputs): `family` keeps the editor on it.
  */
-export default function ControlsEditor() {
+export default function ControlsEditor({ family: only }: { family?: Family } = {}) {
   const { activeThemeData, setCustomTheme, customThemeName } = useTheme()
-  const [family, setFamily] = useState<Family>('buttons')
+  const [chosen, setFamily] = useState<Family>('buttons')
+  const family = only ?? chosen
   const engine = ENGINE[family]
   const tokens: Record<string, Token> = useMemo(() => engine.tokens(activeThemeData), [engine, activeThemeData])
   const surfaces: Record<string, Record<string, string>> = useMemo(() => getSurfaceTokens(activeThemeData), [activeThemeData])
@@ -112,16 +117,18 @@ export default function ControlsEditor() {
   const usage = useMemo(() => controlUsage(activeThemeData, family, role, tone), [activeThemeData, family, role, tone])
   return (
     <InteractiveDemoContainer
-      title="Buttons / Inputs"
+      title={only ? LABEL[only] : 'Buttons / Inputs'}
       toolbar={
         <div className="esf__toolbar">
-          <div className="esf__chips" role="radiogroup" aria-label="Family">
-            {(['buttons', 'inputs'] as Family[]).map((f) => (
-              <button key={f} type="button" role="radio" aria-checked={f === family} className={`esf__chip${selected(f === family)}`} onClick={() => setFamily(f)}>
-                {f === 'buttons' ? 'Buttons' : 'Inputs'}
-              </button>
-            ))}
-          </div>
+          {!only && (
+            <div className="esf__chips" role="radiogroup" aria-label="Family">
+              {(['buttons', 'inputs'] as Family[]).map((f) => (
+                <button key={f} type="button" role="radio" aria-checked={f === family} className={`esf__chip${selected(f === family)}`} onClick={() => setFamily(f)}>
+                  {LABEL[f]}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="esf__chips" role="radiogroup" aria-label="Role">
             {roles.map((r) => (
               <button key={r} type="button" role="radio" aria-checked={r === role} className={`esf__chip${selected(r === role)}`} onClick={() => setRole(r)}>{r}</button>

@@ -627,7 +627,8 @@ This excerpt assumes its referenced tokens and breakpoints exist.
   complete token-graph, CSS grammar or accessibility checker.
 - Verify responsive boundaries and persistence, tone overrides, nested containers,
   wrapping, clipping, border sizing, foreground contrast, focus and all consumers.
-  Preview changes are scoped and do not save source JSON.
+  Edits in the playground's handler change the page's theme and do not save
+  source JSON.
 
 **Decision rule:** select the shared container role; keep shared visual composition
 in the theme; use arguments or CSS for deliberate overrides.
@@ -695,7 +696,8 @@ Surfaces own the container composition. HTML/application code own interaction.
 - A role is defined in the theme JSON only (a `button-<role>` pack in a
   `@theme` block is `UXD_THEME_BLOCK_REMOVED`). No global Button cache.
 - `generateButtonCss`, `inspectButtonTheme`, `buttonComponentCss`, PostCSS and
-  the demo share `src/buttons.ts`; the defaults are `theme/base.json`'s.
+  the playground (the handler part and the page's own buttons, drawn by
+  `buttonComponentCss`) share `src/buttons.ts`; the defaults are `theme/base.json`'s.
 - Updating existing values uses managed theme CSS. Structural changes (Surface
   selection, added/removed state fields) require regenerated component CSS too.
 - Verify all interaction states, responsive boundaries and affected consumers.
@@ -750,7 +752,8 @@ labels, validation and errors. Preserve intent, not just the current computed va
   defined in the theme JSON only (a `@theme` pack is `UXD_THEME_BLOCK_REMOVED`);
   no global Input cache.
 - Existing values update through managed theme CSS. Structural field/Surface changes
-  require regenerated component CSS. Preview changes are scoped, not saved to JSON.
+  require regenerated component CSS. Edits in the playground's handler change the
+  page's theme and are not saved to JSON.
 - Verify responsive boundaries, persistence, keyboard focus, hover, disabled,
   readonly, invalid and placeholder styles, contrast, wrapping and shared consumers.
 

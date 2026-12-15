@@ -20,9 +20,9 @@ export const FAMILIES: Record<string, FamilyReference> = {
   borders: { what: 'Whole-edge presets (width, style, color), static or responsive. border(0) is none.', consumedBy: 'border(k); surfaces', page: '/docs/borders#edge-borders' },
   radii: { what: 'Corner presets, static or responsive. radius(0) is square; pill and circle are built in.', consumedBy: 'radius(k); surfaces and sizes', page: '/docs/borders#edge-corners' },
   shadows: { what: 'box-shadow presets, static or responsive, layers allowed. shadow(0) is none.', consumedBy: 'shadow(k); surfaces', page: '/docs/shadows' },
-  surfaces: { what: 'Container roles composed from the families above: padding, radius, bg, color, border, border-color, shadow.', consumedBy: '@ds-surface(role); buttons and inputs build on a surface', page: '/docs/surfaces' },
-  buttons: { what: 'Action roles: a surface, base overrides and per-state fields.', consumedBy: '@ds-button(role)', page: '/docs/buttons' },
-  inputs: { what: 'Text-field roles: a surface, base overrides (caret, placeholder, underline …) and per-state fields.', consumedBy: '@ds-input(role)', page: '/docs/inputs' },
+  surfaces: { what: 'Container roles composed from the families above: padding, radius, bg, color, border, border-color, shadow.', consumedBy: '@ds-surface(role); buttons and inputs build on a surface', page: '/docs/surfaces#surface-roles' },
+  buttons: { what: 'Action roles: a surface, base overrides and per-state fields.', consumedBy: '@ds-button(role)', page: '/docs/buttons#button-roles' },
+  inputs: { what: 'Text-field roles: a surface, base overrides (caret, placeholder, underline …) and per-state fields.', consumedBy: '@ds-input(role)', page: '/docs/inputs#input-roles' },
 }
 
 export function describeFamilies(names: string[]): Array<[string, FamilyReference]> {

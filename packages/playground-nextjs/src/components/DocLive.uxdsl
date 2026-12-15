@@ -1,13 +1,19 @@
-/* The marks the live pieces of the token pages share (BreakpointLive, DensityLive,
-   SpacingLive, TypographyLive, EdgeLive, ShadowLive): a number read from the page in a
-   sentence, the row or column the reader's window is in, where a value comes from, and the
-   buttons that pick which role or token a piece shows. Every value is a UXDSL token, role or
+/* The marks the live pieces of the token and role pages share (BreakpointLive, DensityLive,
+   SpacingLive, TypographyLive, EdgeLive, ShadowLive, SurfaceLive, ControlLive): a number read
+   from the page in a sentence, the row or column the reader's window is in, where a value
+   comes from, the buttons and lists that pick what a piece shows, the room around what it
+   draws, and a family of the theme's stylesheet. Every value is a UXDSL token, role or
    directive; the literals left are layout. */
 
 /* A value read from the page, in a sentence. */
 .dlv__now {
   color: palette(primary.main);
   white-space: nowrap;
+}
+
+/* A list read from the page is as long as the theme makes it. */
+.dlv__now--long {
+  white-space: normal;
 }
 
 /* The row or column of the breakpoint a width is in. */
@@ -66,4 +72,58 @@
 .dlv__pick {
   @ds-button(outlined 1);
   @ds-typo(code);
+}
+
+/* The same choice among many (a tone, a size): a labelled list. */
+.dlv__choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(3);
+}
+
+.dlv__choice {
+  @ds-typo(caption);
+
+  display: flex;
+  align-items: center;
+  gap: density(2);
+  color: palette(text.secondary);
+}
+
+.dlv__select {
+  @ds-input(outlined 1);
+  @ds-typo(body-sm);
+
+  width: auto;
+}
+
+/* Room around what a piece draws, on the page's own canvas. */
+.dlv__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: density(3);
+  padding: density(5);
+  border: border(1);
+  border-style: dashed;
+  border-radius: radius(2);
+}
+
+/* A family of the theme's stylesheet, closed until asked for. */
+.dlv__sheet {
+  margin-block: density(3);
+}
+
+.dlv__sheet > summary {
+  @ds-typo(body-sm);
+
+  color: palette(text.secondary);
+  cursor: pointer;
+}
+
+.dlv__sheet pre {
+  max-height: space(16);
+  overflow: auto;
 }

@@ -1,14 +1,35 @@
-import DemoButtons from '@/components/DemoButtons'
-import WriteGet from '@/components/WriteGet'
-import { ButtonRules } from '@/components/ButtonDocumentation'
+import ControlsEditor from '@/components/ControlsEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  BUTTONS_GUIDE,
+  ButtonsIntro,
+  ButtonRoles,
+  ButtonStates,
+  ButtonTones,
+  ButtonsUse,
+  ButtonsDefinition,
+  ButtonsRules,
+} from '@/components/ButtonDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Buttons' }
 
-<PageTitle title="Buttons" subtitle="An action role is a surface plus its interaction states, defined in the theme; a button names the role." />
+<PageTitle title="Buttons" subtitle="An action with a name: a button names the role, the theme says its surface and what changes in each state." />
 
-<DemoButtons />
+<ButtonsIntro />
 
-<WriteGet id="buttons" />
+<ThemePartHere id="controls" guide={BUTTONS_GUIDE}>
+  <ControlsEditor family="buttons" />
+</ThemePartHere>
 
-<ButtonRules />
+<ButtonRoles />
+
+<ButtonStates />
+
+<ButtonTones />
+
+<ButtonsUse />
+
+<ButtonsDefinition />
+
+<ButtonsRules />
