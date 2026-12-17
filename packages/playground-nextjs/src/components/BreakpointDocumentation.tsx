@@ -20,13 +20,12 @@ export function BreakpointIntro() {
     <div className="doc-section">
       <p>
         A breakpoint is a name for a window width: on this page <code>md</code> means “<BreakpointWidth name="md" /> and wider”. The
-        theme lists the names once, under <code>breakpoints</code>. A stylesheet never writes the pixels: it writes{' '}
+        theme lists the names once, under <code>breakpoints</code>. Use{' '}
         <code>md(row)</code> for one value or <code>@media (--md)</code> for a block, and UXDSL writes the media query.
       </p>
       <p>
-        The box below is the Breakpoints part of the <Link href={themePartHref('breakpoints')}>Live theme handler</Link>, the same
-        component as on its own page. Move a breakpoint in it and this page follows: its layout, the numbers in its text, the
-        tables and the examples under it.
+        The editor below also appears in the <Link href={themePartHref('breakpoints')}>Live theme handler</Link>. Moving a threshold updates the live tables, layout and chips.
+        The compiled examples below keep their own theme with <code>md</code> at 800px.
       </p>
     </div>
   )
@@ -46,7 +45,7 @@ export function BreakpointScaleSection() {
           next to UXDSL.
         </li>
         <li>
-          <strong>A breakpoint applies from its width up.</strong> Each compiles to a <code>min-width</code> query, so a rule for{' '}
+          <strong>A breakpoint applies from its width up.</strong> Each nonzero breakpoint compiles to a <code>min-width</code> query, so a rule for{' '}
           <code>md</code> also applies at <code>lg</code> and <code>xl</code>, until one of them says something else.
         </li>
         <li>
@@ -70,12 +69,11 @@ export function BreakpointValues() {
       </p>
       <p>
         The table resolves three declarations with this page’s breakpoints. A dimmed cell keeps the value of an earlier breakpoint.
-        To see a step, type the width one pixel below a threshold, then the threshold itself.
+        Try one pixel below <code>md</code>, then the exact threshold. Next, enter the width of <code>lg</code>. The display value changes to <code>block</code> while the layout keeps the row direction from <code>md</code>. The inspector changes only the table.
       </p>
       <BreakpointInspector />
       <p>
-        This is what the compiler writes for the first one. The theme excerpt moves <code>md</code> to 800px, and the media query
-        follows it; the declaration did not change:
+        This example compiles the first declaration with <code>md</code> set to 800px. The layout stays in a column at 799px and switches to a row at 800px.
       </p>
       <WriteGet id="breakpoints" />
       <ul>
@@ -84,9 +82,7 @@ export function BreakpointValues() {
           <code>md</code>.
         </li>
         <li>
-          <strong>For padding and gap, use a density, not a breakpoint.</strong> <code>density(3)</code> already changes at the
-          theme’s breakpoints, and the steps are shared by every component (<Link href="/docs/densities">Density</Link>).
-          Breakpoint functions are for what belongs to one component: a direction, a number of columns, what is shown.
+          <strong>Prefer <Link href="/docs/densities">Density</Link> for shared spacing.</strong> The layout uses <code>density(3)</code> for its gap. Use breakpoint values for local decisions such as when to switch to a row.
         </li>
       </ul>
     </section>
@@ -121,19 +117,27 @@ export function BreakpointBlocks() {
           <Code code="UXD_BREAKPOINT_CONTEXT" />: write those rules outside <code>@media</code>.
         </li>
         <li>
-          <strong>A name the theme does not define fails.</strong> It is <Code code="UXD_BREAKPOINT_UNKNOWN" />, and the message lists
-          the names that exist.
+          <strong>Check the name.</strong> The compiler reports <Code code="UXD_BREAKPOINT_UNKNOWN" /> for <code>(--lgg)</code> unless the theme or a top-level <code>@custom-media</code> defines it.
+          For the base theme’s large breakpoint, write <code>(--lg)</code>.
         </li>
         <li>
           <strong>A literal query is left alone.</strong> <code>@media (min-width: 600px)</code> compiles as written. Keep one for a
           threshold that belongs to a single component; for a width that is a breakpoint, name the breakpoint.
         </li>
       </ul>
-      <pre><code className="language-css">{`.layout { display: flex; flex-direction: xs(column) md(row); gap: density(3); }
-.sidebar { display: xs(none) lg(block); }
-@media (--md) { .layout { gap: density(4); } }
-@media print and (--lg) { .sidebar { display: none; } }
-@media (--lgg) { .sidebar { display: block; } }  /* UXD_BREAKPOINT_UNKNOWN: did you mean (--lg)? */`}</code></pre>
+      <p>This form works with both compilation paths. The sidebar appears from <code>lg</code> up and stays hidden in print.</p>
+      <pre><code className="language-css">{`.sidebar { display: none; }
+
+@media (--lg) {
+  .sidebar {
+    display: block;
+    @ds-surface(flat);
+  }
+}
+
+@media print and (--lg) {
+  .sidebar { display: none; }
+}`}</code></pre>
     </section>
   )
 }
@@ -155,6 +159,7 @@ export function BreakpointThresholds() {
   grid-template-columns: xs(1fr) md(1fr 1fr) xxl(repeat(4, 1fr));
 }
 @media (--xxl) { .grid { gap: density(5); } }`}</code></pre>
+      <p>At 799px the grid has one column. At 800px it has two, including at <code>lg</code> and <code>xl</code>. At 1600px it switches to four columns and adds a gap.</p>
       <p>
         A width is a number of pixels: a string such as <code>&quot;768&quot;</code> is <Code code="UXD_THEME_INVALID" />. The base
         stays at 0 and the widths are distinct and non-negative; anything else is <Code code="UXD_BP_INVALID" />.
@@ -189,7 +194,7 @@ export function BreakpointThresholds() {
 }
 
 const RULES: [string, ReactNode][] = [
-  ['The theme owns the widths.', <>A component names a breakpoint; only <code>breakpoints</code> in the theme file says how wide it is.</>],
+  ['The theme owns the widths.', <>Set shared thresholds in <code>breakpoints</code> and use their names in components.</>],
   ['A value applies from its breakpoint up.', <>It stays until a later breakpoint replaces it, and it steps: no interpolation.</>],
   ['One property: a responsive value.', <><code>xs(column) md(row)</code>, starting at <code>xs</code>.</>],
   ['Several declarations or a directive: a block.', <><code>@media (--md) {'{'} … {'}'}</code>, never <code>(--xs)</code>.</>],

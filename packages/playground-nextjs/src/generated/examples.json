@@ -222,10 +222,10 @@
     "borders": {
       "id": "borders",
       "themePath": "uxdsl.theme.json",
-      "theme": "{\n  \"borders\": {\n    \"1\": \"xs(1px solid palette(divider.main)) md(2px solid palette(divider.main))\"\n  },\n  \"radii\": {\n    \"2\": \"xs(space(2)) md(space(3))\"\n  }\n}",
+      "theme": "{\n  \"borders\": {\n    \"1\": \"xs(1px solid palette(divider.main)) md(2px solid palette(divider.main))\"\n  },\n  \"radii\": {\n    \"2\": \"xs(space(2)) lg(space(3))\"\n  }\n}",
       "sourcePath": "example.uxdsl",
-      "source": ".card {\n  border: border(1);\n  border-radius: radius(2);\n}\n.chip { border-radius: radius(pill); }\n.avatar { border-radius: radius(circle); }",
-      "output": ":root {\n  --uxdsl__border__1: 1px solid var(--uxdsl__palette__divider-main);\n  --uxdsl__radius__2: var(--uxdsl__space__2);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__border__1: 2px solid var(--uxdsl__palette__divider-main);\n    --uxdsl__radius__2: var(--uxdsl__space__3);\n  }\n}\n.card {\n  border: var(--uxdsl__border__1);\n  border-radius: var(--uxdsl__radius__2);\n}\n.chip { border-radius: 9999px; }\n.avatar { border-radius: 50%; }",
+      "source": ".card {\n  border: border(1);\n  border-radius: radius(2);\n}\n.card--draft { border-style: dashed; }\n.chip { border-radius: radius(pill); }\n.avatar {\n  width: space(8);\n  height: space(8);\n  border-radius: radius(circle);\n}",
+      "output": ":root {\n  --uxdsl__border__1: 1px solid var(--uxdsl__palette__divider-main);\n  --uxdsl__radius__2: var(--uxdsl__space__2);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__border__1: 2px solid var(--uxdsl__palette__divider-main);\n  }\n}\n@media (min-width: 1024px) {\n  :root { --uxdsl__radius__2: var(--uxdsl__space__3); }\n}\n.card {\n  border: var(--uxdsl__border__1);\n  border-radius: var(--uxdsl__radius__2);\n}\n.card--draft { border-style: dashed; }\n.chip { border-radius: 9999px; }\n.avatar {\n  width: var(--uxdsl__space__8);\n  height: var(--uxdsl__space__8);\n  border-radius: 50%;\n}",
       "tokens": [
         "--uxdsl__border__1",
         "--uxdsl__radius__2"
@@ -237,18 +237,18 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 157
+      "bytes": 266
     },
     "shadows": {
       "id": "shadows",
       "themePath": "uxdsl.theme.json",
-      "theme": "{\n  \"shadows\": {\n    \"2\": \"xs(0 1px 2px rgba(0, 0, 0, 0.12)) md(0 4px 12px rgba(0, 0, 0, 0.16))\"\n  }\n}",
+      "theme": "{\n  \"shadows\": {\n    \"card\": \"xs(0 1px 2px color(black, 0.08)) md(0 1px 2px color(black, 0.08), 0 6px 16px color(black, 0.12))\"\n  }\n}",
       "sourcePath": "example.uxdsl",
-      "source": ".card { box-shadow: shadow(2); }\n.flat { box-shadow: shadow(0); }",
-      "output": ":root {\n  --uxdsl__shadow__0: none;\n  --uxdsl__shadow__2: 0 1px 2px rgba(0, 0, 0, 0.12);\n}\n@media (min-width: 768px) {\n  :root { --uxdsl__shadow__2: 0 4px 12px rgba(0, 0, 0, 0.16); }\n}\n.card { box-shadow: var(--uxdsl__shadow__2); }\n.flat { box-shadow: var(--uxdsl__shadow__0); }",
+      "source": ".card { box-shadow: shadow(card); }\n.flat { box-shadow: shadow(0); }",
+      "output": ":root {\n  --uxdsl__shadow__0: none;\n  --uxdsl__shadow__card: 0 1px 2px color-mix(in srgb, var(--uxdsl__color__black) 8%, transparent);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__shadow__card: 0 1px 2px color-mix(in srgb, var(--uxdsl__color__black) 8%, transparent), 0 6px 16px color-mix(in srgb, var(--uxdsl__color__black) 12%, transparent);\n  }\n}\n.card { box-shadow: var(--uxdsl__shadow__card); }\n.flat { box-shadow: var(--uxdsl__shadow__0); }",
       "tokens": [
         "--uxdsl__shadow__0",
-        "--uxdsl__shadow__2"
+        "--uxdsl__shadow__card"
       ],
       "breakpoints": {
         "xs": 0,
@@ -257,7 +257,7 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 98
+      "bytes": 101
     },
     "surfaces": {
       "id": "surfaces",

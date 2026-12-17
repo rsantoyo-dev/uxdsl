@@ -19,18 +19,18 @@ export function EdgesIntro() {
   return (
     <div className="doc-section">
       <p>
-        Borders and radii give a component its edge and its corners. <code>border(1)</code> is a whole edge: a width, a style and
-        a color. <code>radius(2)</code> is a corner. A component names the token, and the theme says what it is, at each width if
-        it changes. In your window <code>radius(2)</code> is <RadiusNow token="2" />.
+        Use <code>border(1)</code> for a shared border and <code>radius(2)</code> for the corners.
+        The numbers identify two independent presets. At your current viewport width,
+        {' '}<code>radius(2)</code> resolves to <RadiusNow token="2" />.
       </p>
+      <pre><code className="language-css">{`.card {
+  border: border(1);
+  border-radius: radius(2);
+}`}</code></pre>
       <p>
-        They are tokens so that edges and corners are decided once. Rounder cards, or a heavier edge on wide screens, is one edit
-        to the theme: no component carries a pixel of its own.
-      </p>
-      <p>
-        The box below is the Borders &amp; radii part of the <Link href={themePartHref('edges')}>Live theme handler</Link>, the
-        same component as on its own page. Change a token in it and this page follows: its own cards and tables, and the boxes
-        under it.
+        Try editing <code>radius(2)</code> in the <Link href={themePartHref('edges')}>Live theme handler</Link> below.
+        Watch the shared and draft cards change together. The live tables and samples follow your edits.
+        The compiled example uses a separate theme excerpt.
       </p>
     </div>
   )
@@ -48,31 +48,22 @@ export function EdgeCorners() {
       <RadiusScale />
       <ul>
         <li>
-          <strong>A key is a name, not a size.</strong> <code>radius(2)</code> is not two pixels: it is what the theme says, here
-          a size of the <Link href="/docs/spacing">Spacing</Link> scale. A key can be a word too: <code>radius(card)</code>.
+          <strong>Read the preset in the theme.</strong> The base theme defines <code>radius(2)</code> as
+          {' '}<code>xs(space(2)) lg(space(3))</code>. It uses <code>0.25rem</code> below 1024px and <code>0.5rem</code>
+          {' '}from 1024px up. Both values come from <Link href="/docs/spacing">Spacing</Link>.
         </li>
         <li>
-          <strong>A corner steps at breakpoints.</strong> <code>xs(space(2)) lg(space(3))</code> is one corner below{' '}
-          <code>lg</code> and another from it up; it does not grow in between. A token written with breakpoints needs its base,{' '}
-          <code>xs</code>, or it is <Code code="UXD_EDGE_BASE" />.
+          <strong>Give responsive presets a starting value.</strong> A border or radius written with breakpoint
+          functions needs a base step such as <code>xs(0)</code>. Omitting it triggers <Code code="UXD_EDGE_BASE" />.
         </li>
         <li>
-          <strong>Two shapes are built in.</strong> <code>radius(pill)</code> rounds the short side whole and{' '}
-          <code>radius(circle)</code> makes a circle of a box with equal sides. They belong to the language, not to the theme, so
-          no theme changes them.
+          <strong>Choose a shape.</strong> The base theme uses <code>radius(0)</code> for square corners.
+          The built-in <code>radius(pill)</code> compiles to <code>9999px</code> and <code>radius(circle)</code>
+          {' '}to <code>50%</code>. Equal width and height give a circle. A wider box with 50% rounding gives an ellipse.
         </li>
         <li>
-          <strong><code>radius(0)</code> is a square corner.</strong> It is a token like the others, so a square corner written
-          with it is still a decision of the theme.
-        </li>
-        <li>
-          <strong>A size on a directive picks the corner.</strong> <code>@ds-surface(outlined 3)</code> takes{' '}
-          <code>radius(3)</code> for its corners, with <code>density(3)</code> for its padding (
-          <Link href="/docs/surfaces">Surfaces</Link>).
-        </li>
-        <li>
-          <strong>A radius does not clip.</strong> A child with its own background still shows past the corner. Add{' '}
-          <code>overflow: hidden</code> where it must not.
+          <strong>Check child content.</strong> Rounded corners alone leave overflowing children visible.
+          If an image needs clipping, apply <code>overflow: hidden</code> to its wrapper and check that focus indicators stay visible.
         </li>
       </ul>
     </section>
@@ -99,18 +90,18 @@ export function EdgeBorders() {
           <code>space(1)</code>, so it follows the Spacing scale.
         </li>
         <li>
-          <strong>Its color can follow a role.</strong> <code>1px solid palette(divider.main)</code> follows the{' '}
-          <Link href="/docs/palette">Palette</Link>, dark mode included. The base theme writes its borders with a gray of the{' '}
-          <Link href="/docs/colors">collection</Link>, the same in both modes, and its Surfaces paint the edge with a role on
-          top of it (<code>border-color</code>).
+          <strong>Choose the color source.</strong> The base <code>border(1)</code> uses <code>color(gray.300)</code>
+          in both modes. A preset using <code>1px solid palette(divider.main)</code> follows the
+          {' '}<Link href="/docs/palette">Palette</Link> in each mode.
         </li>
         <li>
-          <strong><code>border(0)</code> is no edge.</strong> Write it, not <code>none</code>, to take a shared edge away: the
-          intent stays a token the theme can change.
+          <strong>Check the role’s color.</strong> The base <code>outlined</code> Surface applies <code>border(1)</code>
+          and then <code>border-color: palette(neutral.main)</code>. The preset still controls width and style.
+          To change the color for that role, edit <code>surfaces.outlined.border-color</code>.
         </li>
         <li>
-          <strong>A border steps like a corner.</strong> <code>xs(1px solid …) md(2px solid …)</code> is a heavier edge from{' '}
-          <code>md</code> up, with the same base rule.
+          <strong>Remove a shared border.</strong> The base theme defines <code>border(0)</code> as <code>none</code>.
+          The <code>flat</code> Surface uses this preset.
         </li>
       </ul>
     </section>
@@ -121,19 +112,25 @@ export function EdgeBorders() {
 export function EdgesUse() {
   return (
     <section className="doc-section" aria-labelledby="edges-use">
-      <h2 id="edges-use">Name the token, then the exception</h2>
+      <h2 id="edges-use">Keep a local override across breakpoints</h2>
       <p>
-        Write <code>border: border(k)</code> and <code>border-radius: radius(k)</code>. Each compiles to a custom property the
-        theme’s stylesheet sets, and sets again at each breakpoint where the token changes:
+        In this example the card and its draft version share the same border and radius. Apply both classes
+        to the draft card with <code>class=&quot;card card--draft&quot;</code>. Only the draft uses a dashed border.
       </p>
       <WriteGet id="borders" />
+      <p>
+        At 768px both borders grow from 1px to 2px. The draft stays dashed because its <code>border-style</code>
+        follows the shared <code>border</code> declaration. At 1024px both cards switch from <code>space(2)</code>
+        to <code>space(3)</code> for their corners. The theme updates the CSS variables at each step.
+      </p>
+      <p>Compare those example values with the active theme at your current width.</p>
       <p>
         <EdgeInCss kind="radii" token="2" />
         <EdgeInCss kind="borders" token="1" />
       </p>
       <p>
-        When one component differs, keep the token and write what differs after it. Each box below is drawn by the declarations
-        under it:
+        These live samples use the active theme. The draft below also changes the color. Edit the width of
+        {' '}<code>border(1)</code> and compare the shared and draft cards.
       </p>
       <EdgeCases />
       <ul>
@@ -143,25 +140,34 @@ export function EdgesUse() {
           <code>border-color</code> and <code>border-style</code>, written after <code>border: border(1)</code>.
         </li>
         <li>
-          <strong>A longhand after it stays.</strong> The token changes at its breakpoints through its custom property, so{' '}
-          <code>border-style: dashed</code> holds at every width without being repeated.
+          <strong>Round individual corners.</strong> <code>border-radius: radius(2) radius(2) 0 0</code> rounds the top two corners.
+          Use <code>border-top-left-radius: radius(3)</code> to change just the top left.
         </li>
         <li>
-          <strong>A corner per side.</strong> <code>border-radius: radius(2) radius(2) 0 0</code> rounds the top only;{' '}
-          <code>border-top-left-radius: radius(3)</code> names one corner.
-        </li>
-        <li>
-          <strong>A key the theme does not have fails.</strong> <code>radius(9)</code> is <Code code="UXD_EDGE_REFERENCE" />,
-          with the keys that exist and the nearest one. The former <code>radius(full)</code> and <code>rounded()</code> are{' '}
-          <Code code="UXD_SYNTAX_REMOVED" />, with what to write.
+          <strong>Check the available keys.</strong> The base theme defines numbered borders and radii from 0 to 5.
+          An undefined key such as <code>radius(9)</code> triggers <Code code="UXD_EDGE_REFERENCE" />.
+          The old forms <code>radius(full)</code> and <code>rounded()</code> trigger <Code code="UXD_SYNTAX_REMOVED" />.
+          Use <code>radius(pill)</code> for a pill and <code>radius(k)</code> for a preset.
         </li>
       </ul>
-      <pre><code className="language-css">{`.card { border: border(1); border-radius: radius(2); }
-.card--draft { border: border(1); border-style: dashed; border-color: palette(primary.main); }
-.tab { border-bottom: border(2); border-radius: radius(2) radius(2) 0 0; }
-.chip { border-radius: radius(pill); }
-.tag { border-radius: radius(full); }  /* UXD_SYNTAX_REMOVED: write radius(pill) */
-.note { border: border(1, red, dashed); }  /* UXD_EDGE_ARGUMENT: the key only, then the longhands */`}</code></pre>
+      <h3 id="edges-surface-size">Choose padding and corners on a Surface</h3>
+      <p>
+        The size in <code>@ds-surface(outlined 3)</code> selects <code>density(3)</code> for padding and
+        {' '}<code>radius(3)</code> for corners. Those tokens can change at different widths.
+        An explicit radius overrides only the corners.
+      </p>
+      <pre><code className="language-css">{`.panel { @ds-surface(outlined 3); }
+.panel-tight-corners { @ds-surface(outlined 3 radius(2)); }
+
+.panel-roomy {
+  @ds-surface(outlined radius(2));
+  padding: density(6);
+}`}</code></pre>
+      <p>
+        Why set the last padding separately? A numeric size must exist in both scales, even with an explicit radius.
+        The base theme has <code>density(6)</code> but lacks <code>radius(6)</code>, so size 6 triggers
+        {' '}<Code code="UXD_SURFACE_SIZE" />. See <Link href="/docs/surfaces">Surfaces</Link> for the other arguments.
+      </p>
     </section>
   )
 }
@@ -172,8 +178,8 @@ export function EdgesDefinition() {
     <section className="doc-section" aria-labelledby="edges-definition">
       <h2 id="edges-definition">Where a token is written</h2>
       <p>
-        In two families of the theme file: <code>borders</code> and <code>radii</code>, a key and its value. Write only what
-        changes; a token you leave out keeps the base theme’s value. A new key is a new token:
+        Define shared edges in <code>borders</code> and corners in <code>radii</code>. Omitted keys keep their base values.
+        Here the project overrides <code>border(1)</code> and adds two named presets for a focus indicator and a card.
       </p>
       <pre><code className="language-json">{`{
   "borders": {
@@ -181,53 +187,47 @@ export function EdgesDefinition() {
     "focus": "2px solid palette(primary.main)"
   },
   "radii": {
-    "2": "xs(space(3)) lg(space(4))",
     "card": "xs(space(4)) md(space(6))"
   }
 }`}</code></pre>
       <pre><code className="language-css">{`.card { border: border(1); border-radius: radius(card); }
-.field:focus { border: border(focus); }`}</code></pre>
+.field:focus-visible { outline: border(focus); outline-offset: space(1); }`}</code></pre>
       <ul>
         <li>
-          <strong>A value is a text.</strong> A CSS value (<code>8px</code>, <code>1px solid currentcolor</code>), a token (
-          <code>space(3)</code>, <code>palette(divider.main)</code>) or a responsive expression of them. A number where a text
-          belongs (<code>8</code> for <code>&quot;8px&quot;</code>) is <Code code="UXD_THEME_INVALID" />.
+          <strong>Use CSS strings.</strong> Write <code>&quot;8px&quot;</code> for a radius. A JSON number such as
+          {' '}<code>8</code> triggers <Code code="UXD_THEME_INVALID" />. A missing Spacing, Color or Palette reference
+          in a preset triggers <Code code="UXD_REFERENCE_MISSING" />.
         </li>
         <li>
-          <strong>What it names must exist.</strong> A <code>space(k)</code>, a color or a role the theme does not have is{' '}
-          <Code code="UXD_REFERENCE_MISSING" />, and the message says what does exist.
+          <strong>Check who shares a preset.</strong> In the live theme, <code>radius(2)</code> appears in
+          {' '}<EdgeNamedBy kind="radii" token="2" /> and <code>border(1)</code> in <EdgeNamedBy kind="borders" token="1" />.
+          These lists show direct theme references. Also check stylesheets and controls that use those Surfaces.
         </li>
         <li>
-          <strong>The theme names them too.</strong> On this page <code>radius(2)</code> is named by{' '}
-          <EdgeNamedBy kind="radii" token="2" />, and <code>border(1)</code> by <EdgeNamedBy kind="borders" token="1" />. Change
-          the token and each of them follows; change one of those fields to move only that role.
-        </li>
-        <li>
-          <strong>To retune, edit the token.</strong> “Cards should be rounder on desktop” is one edit to{' '}
-          <code>radii.2</code>; the components keep saying <code>radius(2)</code>. For one exceptional card, choose another token
-          or write the longhand after it.
+          <strong>Limit the change to cards.</strong> In the example, <code>radius(card)</code> changes from
+          {' '}<code>space(4)</code> to <code>space(6)</code> at <code>md</code>. Other uses of <code>radius(2)</code>
+          keep their original progression. The focus outline sits outside the field and leaves its layout size unchanged.
         </li>
       </ul>
 
       <h3 id="edges-runtime">Changing one on a running page</h3>
       <p>
-        Each token is a custom property (<code>--uxdsl__radius__2</code>, <code>--uxdsl__border__1</code>), so it can change on a
-        page that is already open: <code>applyTheme({'{'} radii: {'{'} 2: &apos;xs(space(3)) lg(space(5))&apos; {'}'} {'}'})</code>{' '}
-        rounds every card, button and field that names it. That call is what the handler at the top of this page makes. A change
-        to these two families is always a change of values, a new token and a token that steps at other breakpoints included:
-        nothing a component was compiled to changes, so none needs a rebuild.
+        After initializing the runtime, use <code>applyTheme({'{'} radii: {'{'} 2: &apos;xs(space(3)) lg(space(5))&apos; {'}'} {'}'})</code>
+        {' '}to update every use of <code>radius(2)</code>. Changing the preset at existing breakpoints updates its CSS
+        variable. Moving the <code>lg</code> threshold itself requires a rebuild.
+        See <Link href="/docs/runtime">Runtime</Link> for initialization and error handling.
       </p>
     </section>
   )
 }
 
 const RULES: [string, ReactNode][] = [
-  ['Corners: a token.', <><code>border-radius: radius(2)</code>.</>],
-  ['Edges: a token.', <><code>border: border(1)</code>, a width, a style and a color.</>],
-  ['The theme writes the value.', <>At each breakpoint, if it changes.</>],
-  ['pill and circle are built in.', <>The same in every theme.</>],
-  ['One exception: a longhand after the token.', <><code>border-style: dashed</code>.</>],
-  ['To retune, edit the token.', <>Not the component.</>],
+  ['Corners.', <>Use <code>border-radius: radius(2)</code> for shared rounding.</>],
+  ['Borders.', <>Use <code>border: border(1)</code> for a shared width, style and color.</>],
+  ['Shapes.', <>Use <code>radius(pill)</code> or <code>radius(circle)</code> for built-in shapes.</>],
+  ['Local changes.', <>Write <code>border-style: dashed</code> after the shared border.</>],
+  ['Surface size.', <>Check that both Density and Radius define the size key.</>],
+  ['Shared changes.', <>Inspect every consumer before editing the preset.</>],
 ]
 
 /** The page in six lines, then where the coding agents' guides are. */
