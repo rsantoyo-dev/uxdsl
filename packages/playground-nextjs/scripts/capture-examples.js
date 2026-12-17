@@ -48,7 +48,34 @@ const EXAMPLES = [
     id: 'paradigm',
     theme: file('paradigm/theme.json'),
     source: file('paradigm/card.uxdsl'),
-    tokens: ['--uxdsl__density__4', '--uxdsl__typography__h2-font-size'],
+    tokens: ['--uxdsl__density__4', '--uxdsl__density__3', '--uxdsl__typography__h2-font-size'],
+  },
+  // The homepage renders each variant with the exact rules displayed in its CSS panel.
+  ...['primary', 'secondary', 'info', 'success'].map(role => ({
+    id: `lab-palette-${role}`, theme: json({}), tokens: [],
+    source: uxdsl(`.trail-mark {
+  color: palette(${role}.main);
+  background: palette(${role}.main, 0.12);
+}
+.trail-pass {
+  background: palette(${role}.main);
+  color: palette(${role}.contrast);
+}
+`),
+  })),
+  ...['contained', 'outlined', 'flat'].map(role => ({
+    id: `lab-surface-${role}`, theme: json({}), tokens: [],
+    source: uxdsl(`.trail-note {\n  @ds-surface(${role} primary 3);\n}\n`),
+  })),
+  ...['primary', 'success', 'secondary'].map(tone => ({
+    id: `lab-button-${tone}`, theme: json({}), tokens: [],
+    source: uxdsl(`.save-trail {\n  @ds-button(contained ${tone} 3);\n}\n`),
+  })),
+  {
+    id: 'lab-spacing',
+    theme: file('paradigm/theme.json'),
+    source: file('paradigm/card.uxdsl'),
+    tokens: [],
   },
   {
     // "From this page to your project" on /docs/theme: a component of this site, shown as it

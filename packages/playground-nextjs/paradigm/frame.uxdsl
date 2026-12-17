@@ -6,11 +6,13 @@
 
 html, body {
   margin: 0;
-  min-height: 100%;
+  box-sizing: border-box;
 }
 
 body {
-  padding: space(5);
+  width: min(100%, var(--visible-width, 100%));
+  margin-inline: auto;
+  padding: space(3);
   background: palette(surface.light);
   color: palette(surface.contrast);
   font-family: var(--uxdsl__font__ui), system-ui, sans-serif;
@@ -19,7 +21,9 @@ body {
 /* The tinted band is the card's padding: its background stops at the content box, and the
    padding area shows the primary tone underneath. */
 .card {
-  max-width: 44rem;
+  max-width: 28rem;
+  border-color: palette(primary.main, 0.25);
+  border-radius: radius(3);
   margin: 0 auto;
   background:
     linear-gradient(palette(surface.main), palette(surface.main)) content-box,

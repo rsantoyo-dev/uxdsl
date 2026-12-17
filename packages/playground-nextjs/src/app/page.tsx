@@ -1,95 +1,67 @@
 import Link from 'next/link'
-import { Github, Package, Mail } from 'lucide-react'
-import CodeBlock from '@/components/CodeBlock'
-import ParadigmFrame from '@/components/ParadigmFrame'
+import { ArrowRight, ArrowUpRight, Braces, CheckCheck, Github, Mail, Package, PanelsTopLeft } from 'lucide-react'
+import HomeShowcase from '@/components/HomeShowcase'
+import HomePlayground, { CopyButton } from '@/components/HomePlayground'
 import { AIPrompt } from '@/components/AIPrompt'
-import HeroFeed from '@/components/HeroFeed'
 import ReadyThemes from '@/components/ReadyThemes'
-import ThemeHandlerInvite from '@/components/ThemeHandlerInvite'
+import ThemeSwitch from '@/components/ThemeSwitch'
 import { GITHUB_URL, NPM_URL } from '@/lib/docs'
-import generated from '@/generated/examples.json'
 
-// The example, its theme excerpt and its compiled CSS all come from
-// src/generated/examples.json, written by scripts/capture-examples.js with the real
-// compiler (and re-checked by `npm test`). The card in the frame is the same file.
-const paradigm = generated.examples.paradigm
-const themeExcerpt = JSON.stringify(JSON.parse(paradigm.theme), null, 2)
-
-const PILLARS = [
-  { href: '/docs/densities', title: 'Tokens that step', text: 'Spacing, density, type, radii and shadows are defined once with their breakpoint progression. A component names the token.' },
-  { href: '/docs/surfaces', title: 'Roles, not recipes', text: '@ds-surface, @ds-button and @ds-input apply a role from the theme: padding, corners, colors, border, shadow and states.' },
-  { href: '/docs/diagnostics', title: 'Nothing silent', text: 'An unknown token, breakpoint or role stops the build with a UXD_* code, the file, line and column, and what exists instead.' },
-  { href: '/docs/runtime', title: 'One JSON, three uses', text: 'The theme the build compiles is the one applyTheme changes in the browser and uxdsl theme --contrast audits.' },
+const benefits = [
+  { icon: PanelsTopLeft, href: '/docs/breakpoints', title: 'Move a breakpoint once', text: 'Change md in your theme and rebuild. Layouts, spacing and type that use md move together.' },
+  { icon: Braces, href: '/docs/language', title: 'Keep writing CSS', text: 'Use tokens alongside grid, nesting and native CSS. The compiler outputs plain CSS you can ship without JavaScript.' },
+  { icon: CheckCheck, href: '/docs/diagnostics', title: 'Catch typos at build time', text: 'Misspell a token and the compiler points to the exact line, lists valid keys and suggests a close match.' },
 ]
 
 export default function Home() {
   return (
     <main className="home">
-      <HeroFeed>
-        <AIPrompt />
-        <ReadyThemes />
-      </HeroFeed>
-
-      <ThemeHandlerInvite />
-
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero__intro">
-          <p className="home-hero__eyebrow">How it works</p>
-          <h2 id="home-title" className="home-hero__title">Breakpoints belong to the theme, not to your components.</h2>
-          <p className="home-hero__lede">
-            Spacing, type and color — and how each of them steps at a breakpoint — are defined once in a theme JSON.
-            Components name them. The compiler writes the media queries and refuses any reference it cannot resolve.
-          </p>
-        </div>
-
-        <div className="home-hero__code">
-          <div className="home-code">
-            <p className="home-code__label">The theme <span className="home-code__path">uxdsl.theme.json</span></p>
-            <CodeBlock language="json" code={themeExcerpt} />
-            <p className="home-code__label">UXDSL you write <span className="home-code__path">card.uxdsl</span></p>
-            <CodeBlock language="scss" code={paradigm.source} />
-          </div>
-          <div className="home-code">
-            <p className="home-code__label">CSS you get <span className="home-code__path">compiled by uxdsl</span></p>
-            <div className="home-code__scroll" tabIndex={0} aria-label="The compiled CSS (scrollable)">
-              <CodeBlock language="css" code={paradigm.output} />
-            </div>
+      <section className="home-wrap home-hero" aria-labelledby="home-title">
+        <div className="home-copy">
+          <div className="home-kicker"><span aria-hidden="true" /> CSS design language</div>
+          <h1 id="home-title">One theme.<br/><em>Every screen.</em></h1>
+          <p>UXDSL turns one JSON theme into responsive CSS. Reuse the same spacing, type and color tokens across components.</p>
+          <div className="home-actions">
+            <Link href="/docs/quick-start" className="home-start">Get started <ArrowRight size={19}/></Link>
+            <CopyButton install text="npm i -D uxdsl" />
           </div>
         </div>
-
-        <div className="home-hero__frame">
-          <p className="home-hero__frame-hint">
-            Drag the frame&apos;s right edge (or the slider). The card has no breakpoint in it; its padding and title step at the theme&apos;s.
-          </p>
-          <ParadigmFrame breakpoints={paradigm.breakpoints} />
-        </div>
+        <HomeShowcase />
       </section>
 
-      <section className="home-pillars" aria-labelledby="home-pillars-title">
-        <h2 id="home-pillars-title" className="home-section-title">What the theme decides</h2>
-        <div className="home-pillars__grid">
-          {PILLARS.map((pillar) => (
-            <Link key={pillar.href} href={pillar.href} className="home-pillar">
-              <h3 className="home-pillar__title">{pillar.title}</h3>
-              <p className="home-pillar__text">{pillar.text}</p>
+      <HomePlayground />
+
+      <section className="home-wrap home-why" aria-labelledby="why-title">
+        <h2 className="home-title" id="why-title">Why UXDSL?</h2>
+        <div className="home-benefits">
+          {benefits.map(({ title, href, icon: Icon, text }) => (
+            <Link href={href} key={href}>
+              <Icon size={28} aria-hidden="true"/>
+              <h3>{title} <ArrowUpRight size={17}/></h3>
+              <p>{text}</p>
             </Link>
           ))}
         </div>
       </section>
 
-      <footer className="home-footer">
-        <div className="home-footer__links">
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="home-footer__link">
-            <Github size={18} aria-hidden="true" /> GitHub
-          </a>
-          <a href={NPM_URL} target="_blank" rel="noopener noreferrer" className="home-footer__link">
-            <Package size={18} aria-hidden="true" /> npm
-          </a>
-          <a href="mailto:ricardo.santoyo@hotmail.com" className="home-footer__link">
-            <Mail size={18} aria-hidden="true" /> Contact
-          </a>
+      <section className="home-wrap home-themes" id="themes" aria-labelledby="themes-title">
+        <div>
+          <h2 className="home-title" id="themes-title">Make this site yours.</h2>
+          <p>Pick a theme or describe one. Watch this page update, fine-tune the tokens and download your JSON.</p>
+          <Link href="/docs/theme">Open theme editor <ArrowRight size={17}/></Link>
         </div>
-        <p className="home-footer__copy">© {new Date().getFullYear()} Ricardo Santoyo. MIT License.</p>
+        <div className="home-tools">
+          <AIPrompt />
+          <ReadyThemes />
+          <ThemeSwitch />
+        </div>
+      </section>
+
+      <footer className="home-wrap home-footer">
+        <span>© {new Date().getFullYear()} Ricardo Santoyo · MIT License</span>
+        <a href={GITHUB_URL}><Github size={16}/>GitHub</a>
+        <a href={NPM_URL}><Package size={16}/>npm</a>
+        <a href="mailto:ricardo.santoyo@hotmail.com"><Mail size={16}/>Contact</a>
       </footer>
     </main>
   )

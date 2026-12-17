@@ -1,5 +1,5 @@
-/* "Name a theme" (AIPrompt) in the home page's hero: one quiet line under the brand, a small
-   field, the names to try and the theme in use. Every value is a UXDSL token, role or
+/* "Name a theme" (AIPrompt) groups the field, suggestions and active theme.
+   Every value is a UXDSL token, role or
    directive; the literals left are layout (flex) and the spinner's motion. Quiet is not
    small to the finger: the field and each name keep a height a thumb can hit (space(7)),
    and on a phone the field's text is the body size, which a phone does not zoom into. */

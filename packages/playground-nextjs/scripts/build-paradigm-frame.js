@@ -35,15 +35,15 @@ async function main() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A card with no breakpoint in it</title>
+<title>Responsive card preview</title>
 <style>
 ${css.replace(/<\/style/gi, '<\\/style')}
 </style>
 </head>
 <body>
 <article class="card">
-  <h2>No breakpoint in this card</h2>
-  <p>The tinted band is <code>padding: density(4)</code>; the title is <code>@ds-typo(h2)</code>. Both step at the theme's breakpoints as you drag the frame.</p>
+  <h2>Trail notes</h2>
+  <p>The tinted edge shows <code>density(4)</code>.</p>
 </article>
 </body>
 </html>

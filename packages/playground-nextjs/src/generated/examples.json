@@ -6,10 +6,11 @@
       "themePath": "paradigm/theme.json",
       "theme": "{ \"densities\": { \"4\": \"xs(space(4)) md(space(5)) xl(space(6))\" } }",
       "sourcePath": "paradigm/card.uxdsl",
-      "source": ".card {\n  @ds-surface(contained);\n  display: grid;\n  padding: density(4);\n  gap: xs(0.5rem) md(1rem);\n}\n.card h2 { @ds-typo(h2); }",
-      "output": ":root { --uxdsl__typography__h2-font-size: var(--uxdsl__space__6); }\n@media (min-width: 480px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__7);\n  }\n}\n@media (min-width: 1024px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__8);\n  }\n}\n@media (min-width: 1280px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__9);\n  }\n}\n:root { --uxdsl__density__4: var(--uxdsl__space__4); }\n@media (min-width: 768px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__5); }\n}\n@media (min-width: 1280px) {\n  :root { --uxdsl__density__4: var(--uxdsl__space__6); }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: grid;\n  padding: var(--uxdsl__density__4);\n  gap: 0.5rem;\n}\n@media (min-width: 768px) { .card { gap: 1rem; } }\n.card h2 {\n  font-family: var(--uxdsl__typography__h2-font-family);\n  font-size: var(--uxdsl__typography__h2-font-size);\n  line-height: var(--uxdsl__typography__h2-line-height);\n  font-weight: var(--uxdsl__typography__h2-font-weight);\n  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);\n}",
+      "source": ".card {\n  @ds-surface(contained);\n  display: grid;\n  padding: density(4);\n  gap: density(3);\n}\n.card h2 { @ds-typo(h2); }",
+      "output": ":root { --uxdsl__typography__h2-font-size: var(--uxdsl__space__6); }\n@media (min-width: 480px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__7);\n  }\n}\n@media (min-width: 1024px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__8);\n  }\n}\n@media (min-width: 1280px) {\n  :root {\n    --uxdsl__typography__h2-font-size: var(--uxdsl__space__9);\n  }\n}\n:root {\n  --uxdsl__density__3: var(--uxdsl__space__3);\n  --uxdsl__density__4: var(--uxdsl__space__4);\n}\n@media (min-width: 768px) {\n  :root {\n    --uxdsl__density__3: var(--uxdsl__space__4);\n    --uxdsl__density__4: var(--uxdsl__space__5);\n  }\n}\n@media (min-width: 1280px) {\n  :root {\n    --uxdsl__density__3: var(--uxdsl__space__5);\n    --uxdsl__density__4: var(--uxdsl__space__6);\n  }\n}\n.card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: grid;\n  padding: var(--uxdsl__density__4);\n  gap: var(--uxdsl__density__3);\n}\n.card h2 {\n  font-family: var(--uxdsl__typography__h2-font-family);\n  font-size: var(--uxdsl__typography__h2-font-size);\n  line-height: var(--uxdsl__typography__h2-line-height);\n  font-weight: var(--uxdsl__typography__h2-font-weight);\n  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);\n}",
       "tokens": [
         "--uxdsl__density__4",
+        "--uxdsl__density__3",
         "--uxdsl__typography__h2-font-size"
       ],
       "breakpoints": {
@@ -19,7 +20,194 @@
         "lg": 1024,
         "xl": 1280
       },
-      "bytes": 948
+      "bytes": 915
+    },
+    "lab-palette-primary": {
+      "id": "lab-palette-primary",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-mark {\n  color: palette(primary.main);\n  background: palette(primary.main, 0.12);\n}\n.trail-pass {\n  background: palette(primary.main);\n  color: palette(primary.contrast);\n}",
+      "output": ".trail-mark {\n  color: var(--uxdsl__palette__primary-main);\n  background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 12%, transparent);\n}\n.trail-pass {\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 267
+    },
+    "lab-palette-secondary": {
+      "id": "lab-palette-secondary",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-mark {\n  color: palette(secondary.main);\n  background: palette(secondary.main, 0.12);\n}\n.trail-pass {\n  background: palette(secondary.main);\n  color: palette(secondary.contrast);\n}",
+      "output": ".trail-mark {\n  color: var(--uxdsl__palette__secondary-main);\n  background: color-mix(in srgb, var(--uxdsl__palette__secondary-main) 12%, transparent);\n}\n.trail-pass {\n  background: var(--uxdsl__palette__secondary-main);\n  color: var(--uxdsl__palette__secondary-contrast);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 275
+    },
+    "lab-palette-info": {
+      "id": "lab-palette-info",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-mark {\n  color: palette(info.main);\n  background: palette(info.main, 0.12);\n}\n.trail-pass {\n  background: palette(info.main);\n  color: palette(info.contrast);\n}",
+      "output": ".trail-mark {\n  color: var(--uxdsl__palette__info-main);\n  background: color-mix(in srgb, var(--uxdsl__palette__info-main) 12%, transparent);\n}\n.trail-pass {\n  background: var(--uxdsl__palette__info-main);\n  color: var(--uxdsl__palette__info-contrast);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 255
+    },
+    "lab-palette-success": {
+      "id": "lab-palette-success",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-mark {\n  color: palette(success.main);\n  background: palette(success.main, 0.12);\n}\n.trail-pass {\n  background: palette(success.main);\n  color: palette(success.contrast);\n}",
+      "output": ".trail-mark {\n  color: var(--uxdsl__palette__success-main);\n  background: color-mix(in srgb, var(--uxdsl__palette__success-main) 12%, transparent);\n}\n.trail-pass {\n  background: var(--uxdsl__palette__success-main);\n  color: var(--uxdsl__palette__success-contrast);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 267
+    },
+    "lab-surface-contained": {
+      "id": "lab-surface-contained",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-note {\n  @ds-surface(contained primary 3);\n}",
+      "output": ".trail-note {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 364
+    },
+    "lab-surface-outlined": {
+      "id": "lab-surface-outlined",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-note {\n  @ds-surface(outlined primary 3);\n}",
+      "output": ".trail-note {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: transparent;\n  color: var(--uxdsl__palette__primary-main);\n  border: var(--uxdsl__surface__outlined-border);\n  border-color: var(--uxdsl__palette__primary-main);\n  box-shadow: var(--uxdsl__surface__outlined-shadow);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 324
+    },
+    "lab-surface-flat": {
+      "id": "lab-surface-flat",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".trail-note {\n  @ds-surface(flat primary 3);\n}",
+      "output": ".trail-note {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: transparent;\n  color: var(--uxdsl__palette__primary-main);\n  border: var(--uxdsl__surface__flat-border);\n  box-shadow: var(--uxdsl__surface__flat-shadow);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 263
+    },
+    "lab-button-primary": {
+      "id": "lab-button-primary",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".save-trail {\n  @ds-button(contained primary 3);\n}",
+      "output": ".save-trail {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: var(--uxdsl__palette__primary-main);\n  color: var(--uxdsl__palette__primary-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  --uxdsl__button__tone-main: var(--uxdsl__palette__primary-main);\n  --uxdsl__button__tone-dark: var(--uxdsl__palette__primary-dark);\n  --uxdsl__button__tone-contrast: var(--uxdsl__palette__primary-contrast);\n}\n.save-trail:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__contained-tone-primary-hover-bg, var(--uxdsl__button__contained-hover-bg));\n  color: var(--uxdsl__button__contained-tone-primary-hover-color, var(--uxdsl__button__contained-hover-color));\n}\n.save-trail:focus-visible {\n  outline: var(--uxdsl__button__contained-tone-primary-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline));\n  outline-offset: var(--uxdsl__button__contained-tone-primary-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset));\n}\n.save-trail.is-selected, .save-trail[aria-pressed=\"true\"], .save-trail[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__contained-tone-primary-selected-bg, var(--uxdsl__button__contained-selected-bg));\n  color: var(--uxdsl__button__contained-tone-primary-selected-color, var(--uxdsl__button__contained-selected-color));\n}\n.save-trail:disabled, .save-trail[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__contained-tone-primary-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity));\n  cursor: var(--uxdsl__button__contained-tone-primary-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor));\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 1781
+    },
+    "lab-button-success": {
+      "id": "lab-button-success",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".save-trail {\n  @ds-button(contained success 3);\n}",
+      "output": ".save-trail {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: var(--uxdsl__palette__success-main);\n  color: var(--uxdsl__palette__success-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  --uxdsl__button__tone-main: var(--uxdsl__palette__success-main);\n  --uxdsl__button__tone-dark: var(--uxdsl__palette__success-dark);\n  --uxdsl__button__tone-contrast: var(--uxdsl__palette__success-contrast);\n}\n.save-trail:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__contained-tone-success-hover-bg, var(--uxdsl__button__contained-hover-bg));\n  color: var(--uxdsl__button__contained-tone-success-hover-color, var(--uxdsl__button__contained-hover-color));\n}\n.save-trail:focus-visible {\n  outline: var(--uxdsl__button__contained-tone-success-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline));\n  outline-offset: var(--uxdsl__button__contained-tone-success-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset));\n}\n.save-trail.is-selected, .save-trail[aria-pressed=\"true\"], .save-trail[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__contained-tone-success-selected-bg, var(--uxdsl__button__contained-selected-bg));\n  color: var(--uxdsl__button__contained-tone-success-selected-color, var(--uxdsl__button__contained-selected-color));\n}\n.save-trail:disabled, .save-trail[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__contained-tone-success-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity));\n  cursor: var(--uxdsl__button__contained-tone-success-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor));\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 1781
+    },
+    "lab-button-secondary": {
+      "id": "lab-button-secondary",
+      "themePath": "uxdsl.theme.json",
+      "theme": "{}",
+      "sourcePath": "example.uxdsl",
+      "source": ".save-trail {\n  @ds-button(contained secondary 3);\n}",
+      "output": ".save-trail {\n  padding: var(--uxdsl__density__3);\n  border-radius: var(--uxdsl__radius__3);\n  background: var(--uxdsl__palette__secondary-main);\n  color: var(--uxdsl__palette__secondary-contrast);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  --uxdsl__button__tone-main: var(--uxdsl__palette__secondary-main);\n  --uxdsl__button__tone-dark: var(--uxdsl__palette__secondary-dark);\n  --uxdsl__button__tone-contrast: var(--uxdsl__palette__secondary-contrast);\n}\n.save-trail:hover:not(:where(:disabled, [aria-disabled=\"true\"])) {\n  background: var(--uxdsl__button__contained-tone-secondary-hover-bg, var(--uxdsl__button__contained-hover-bg));\n  color: var(--uxdsl__button__contained-tone-secondary-hover-color, var(--uxdsl__button__contained-hover-color));\n}\n.save-trail:focus-visible {\n  outline: var(--uxdsl__button__contained-tone-secondary-focusvisible-outline, var(--uxdsl__button__contained-focusvisible-outline));\n  outline-offset: var(--uxdsl__button__contained-tone-secondary-focusvisible-outline-offset, var(--uxdsl__button__contained-focusvisible-outline-offset));\n}\n.save-trail.is-selected, .save-trail[aria-pressed=\"true\"], .save-trail[aria-selected=\"true\"] {\n  background: var(--uxdsl__button__contained-tone-secondary-selected-bg, var(--uxdsl__button__contained-selected-bg));\n  color: var(--uxdsl__button__contained-tone-secondary-selected-color, var(--uxdsl__button__contained-selected-color));\n}\n.save-trail:disabled, .save-trail[aria-disabled=\"true\"] {\n  opacity: var(--uxdsl__button__contained-tone-secondary-disabled-opacity, var(--uxdsl__button__contained-disabled-opacity));\n  cursor: var(--uxdsl__button__contained-tone-secondary-disabled-cursor, var(--uxdsl__button__contained-disabled-cursor));\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 1807
+    },
+    "lab-spacing": {
+      "id": "lab-spacing",
+      "themePath": "paradigm/theme.json",
+      "theme": "{ \"densities\": { \"4\": \"xs(space(4)) md(space(5)) xl(space(6))\" } }",
+      "sourcePath": "paradigm/card.uxdsl",
+      "source": ".card {\n  @ds-surface(contained);\n  display: grid;\n  padding: density(4);\n  gap: density(3);\n}\n.card h2 { @ds-typo(h2); }",
+      "output": ".card {\n  padding: var(--uxdsl__surface__contained-padding);\n  border-radius: var(--uxdsl__surface__contained-radius);\n  background: var(--uxdsl__surface__contained-bg);\n  color: var(--uxdsl__surface__contained-color);\n  border: var(--uxdsl__surface__contained-border);\n  border-color: var(--uxdsl__surface__contained-border-color);\n  box-shadow: var(--uxdsl__surface__contained-shadow);\n  display: grid;\n  padding: var(--uxdsl__density__4);\n  gap: var(--uxdsl__density__3);\n}\n.card h2 {\n  font-family: var(--uxdsl__typography__h2-font-family);\n  font-size: var(--uxdsl__typography__h2-font-size);\n  line-height: var(--uxdsl__typography__h2-line-height);\n  font-weight: var(--uxdsl__typography__h2-font-weight);\n  letter-spacing: var(--uxdsl__typography__h2-letter-spacing);\n  margin-block-start: var(--uxdsl__typography__h2-margin-block-start);\n  margin-block-end: var(--uxdsl__typography__h2-margin-block-end);\n}",
+      "tokens": [],
+      "breakpoints": {
+        "xs": 0,
+        "sm": 480,
+        "md": 768,
+        "lg": 1024,
+        "xl": 1280
+      },
+      "bytes": 915
     },
     "take-home": {
       "id": "take-home",
