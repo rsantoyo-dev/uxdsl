@@ -292,7 +292,7 @@ generated `@media` block.
 ```
 
 `palette(primary)` resolves to `primary.main` by default —
-`palette(primary.contrast)` reaches a specific shade the same way. Both
+`palette(primary.contrast)` selects the foreground variant the same way. Both
 compile to `var(--uxdsl__palette__primary-main)`/`...-contrast`: every
 UXDSL-generated custom property follows the same
 `--uxdsl__<family>__<key>` shape, so it's unmistakable in devtools.
@@ -1156,10 +1156,10 @@ Stability phase 5 (audit DE-8 / T7) freezes what has been shipping since
   is the only mode and `palette` the only family it can carry (the validator
   refuses anything else as `UXD_THEME_INVALID`); every other family —
   spacing, radii, shadows, surfaces, typography — has one value for both
-  modes. A dark palette key you leave out inherits the light value for that
-  key (objects merge by key, so `modes: {}` changes nothing and there is no
+  modes. A variant uses its light definition only if neither the project
+  nor the base theme defines a dark override. Overrides merge by key, so `modes: {}` changes nothing and there is no
   "disable dark mode" override; a project that wants one look in both modes
-  repeats its light values under `modes.dark.palette`). Generalizing to
+  repeats its light values under `modes.dark.palette`. Generalizing to
   `modes.<name>` later is additive and not promised.
 - A dark palette value is written in the same grammar as a light one: a
   literal, `color(family.shade)` or `palette(role.variant)`; the base theme
@@ -1981,17 +1981,20 @@ product's design, not an accident — you write only what differs. What is easy 
 miss is that "key by key" reaches all the way down:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00" } } }
+{ "palette": { "primary": { "main": "color(green.700)" } } }
 ```
 
-You now have a green `primary.main` **and the base theme's purple
+In light mode you now have a green `primary.main` **and the base theme's purple
 `primary.dark`, `primary.light` and white `primary.contrast`.** Nothing is
 wrong, and nothing warns: your button is green, and its `:hover` — which uses
 `primary.dark` — is purple. To change the hover too, override `dark` as well:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00", "dark": "#007700", "contrast": "#ffffff" } } }
+{ "palette": { "primary": { "main": "color(green.700)", "dark": "color(green.900)", "contrast": "color(white)" } } }
 ```
+
+Dark mode still uses the base theme’s `color(purple.200)` for `primary.main`.
+Change `modes.dark.palette.primary` to adjust that mode too.
 
 The same applies to a `typography_details` role: setting `h1.fontSize` keeps the
 base's `fontWeight` and `lineHeight` for that role.

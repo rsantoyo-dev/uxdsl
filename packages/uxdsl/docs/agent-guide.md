@@ -216,11 +216,12 @@ one value for both modes.
   express dark mode with a second theme, a `.dark` class or `@media` in a
   component; do not write dark values into `palette` and light ones into
   `modes`.
-- A dark key you omit inherits the light value for that key (objects merge
-  by key), so a family that should look the same in both modes needs no
-  entry, and `modes: {}` changes nothing. There is no override that turns
-  dark mode off; a project that wants one look repeats its light values
-  under `modes.dark.palette`.
+- A variant uses its light definition only when neither the project nor the
+  base theme defines a dark override. Changing only `palette.primary.main`
+  leaves the base dark `color(purple.200)` in place. An inherited reference
+  such as `palette(surface.contrast)` still resolves in the active mode.
+  `modes: {}` changes nothing. To pin a color in both modes, assign the
+  same Color reference in `palette` and `modes.dark.palette`.
 - Override a dark value by writing only the keys that change under
   `modes.dark.palette` — in the theme file, the `theme` option or an
   `applyTheme` patch; all three use the same merge, and `applyTheme` treats

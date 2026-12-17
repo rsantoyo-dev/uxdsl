@@ -154,7 +154,7 @@ export default function DocsThemePage() {
           <code> data-theme=&quot;dark&quot;</code>. Components keep naming <code>palette(…)</code>; a switch only sets the attribute:
         </p>
         <pre><code className="language-ts">{`document.documentElement.setAttribute('data-theme', 'dark')   // or 'light'; remove it to follow the OS`}</code></pre>
-        <p>The compiled ladder is on <Link href="/docs/palette#palette-dark">Palette</Link>; a dark key you omit keeps its light value.</p>
+        <p>The compiled ladder is on <Link href="/docs/palette#palette-dark">Palette</Link>; a variant uses its light definition only if neither your theme nor the base theme supplies a dark override.</p>
 
         <h3 id="fonts">Fonts</h3>
         <p>

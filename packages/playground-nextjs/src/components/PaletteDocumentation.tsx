@@ -29,7 +29,7 @@ export function PaletteIntro() {
       </p>
       <p>
         The box below is the Palette part of the <Link href={themePartHref('palette')}>Live theme handler</Link>, the same component
-        as on its own page. Recolor a role in it and this page follows: its own colors, the table and the examples under it.
+        as on its own page. Recolor a role in it and this page follows: the table and live samples update. The compiled example below uses its own theme excerpt.
       </p>
     </div>
   )
@@ -42,18 +42,17 @@ export function PaletteRolesSection() {
       <h2 id="palette-roles">The roles</h2>
       <p>
         Each row is a role of this page, read from the theme the page is running. A role is a family of variants; each variant is
-        written once for light mode and, where it differs, once for dark. A dimmed dark value keeps the light one.
+        written once for light mode and, where it differs, once for dark. A dimmed entry reuses the light definition. A reference such as <code>palette(surface.contrast)</code> can still resolve to a different color in dark mode.
       </p>
       <PaletteRoles />
       <ul>
         <li>
-          <strong>A role is a job, not a color.</strong> <code>primary</code> does not mean purple: it is purple in this theme and
-          something else in the next. Choose a role by what the element is for.
+          <strong>Choose a role by purpose.</strong> The base theme uses purple for <code>primary</code>. Your theme can assign a different color to the same action.
         </li>
         <li>
           <strong>A variant is a member of the family.</strong> Most roles have <code>main</code>, <code>light</code>,{' '}
           <code>dark</code> and <code>contrast</code>; <code>text</code> has <code>primary</code>, <code>secondary</code> and{' '}
-          <code>disabled</code>. Here <code>dark</code> is a deeper shade of the role, for a hover or a border; it is not dark mode.
+          <code>disabled</code>. The base contained button uses the <code>dark</code> variant on hover in both modes.
         </li>
         <li>
           <strong>A value can follow another role.</strong> <code>text.primary</code> is written{' '}
@@ -86,7 +85,7 @@ export function PaletteUse() {
       </p>
       <PalettePairs />
       <p>
-        This is what the compiler writes. The component gets one custom property per role; the theme’s stylesheet sets it, and sets
+        This is what the compiler writes. The component gets one custom property per variant; the theme’s stylesheet sets it, and sets
         it again for dark mode:
       </p>
       <WriteGet id="palette" />
@@ -106,19 +105,18 @@ export function PaletteUse() {
         </li>
         <li>
           <strong>The path is dotted.</strong> <code>palette(primary-main)</code> is <Code code="UXD_PALETTE_SYNTAX" />; a variant or
-          a family the theme does not have is <Code code="UXD_PALETTE_REFERENCE" />, with the ones that exist.
+          a family the theme does not have gives <Code code="UXD_PALETTE_REFERENCE" />. For example, correct <code>palette(primary.mian)</code> to <code>palette(primary.main)</code>.
         </li>
         <li>
           <strong>When not to use one.</strong> When the color itself is the point (a swatch, a scrim, a chart series) name the
-          color, <code>color(blue.700)</code> (<Link href="/docs/colors">Colors</Link>).
+          color, <code>color(sky.700)</code> (<Link href="/docs/colors">Colors</Link>).
         </li>
       </ul>
       <pre><code className="language-css">{`.cta { background: palette(primary.main); color: palette(primary.contrast); }
 .cta:hover { background: palette(primary.dark); }
 .badge { background: palette(success.main, 0.15); color: palette(success.main); }
 .muted { color: palette(text.secondary); }
-.save { @ds-button(contained success); }
-.badge { color: palette(primary.mian); }  /* UXD_PALETTE_REFERENCE: primary has main, light, dark, contrast */`}</code></pre>
+.save { @ds-button(contained success); }`}</code></pre>
     </section>
   )
 }
@@ -129,9 +127,9 @@ export function PaletteDarkMode() {
     <section className="doc-section" aria-labelledby="palette-dark">
       <h2 id="palette-dark">Dark mode</h2>
       <p>
-        Dark mode is a second set of values for the same roles, under <code>modes.dark.palette</code>. Write only the variants that
-        change; one you leave out keeps its light value. Nothing else has a dark variant: spacing, radii, shadows and type are the
-        same in both modes.
+        UXDSL merges your <code>modes.dark.palette</code> overrides with the base theme by key.
+        If you change only <code>palette.primary.main</code>, dark mode still uses the base theme’s <code>color(purple.200)</code>.
+        A variant with no dark override in either theme uses its light definition. Only Palette accepts mode overrides.
       </p>
       <pre><code className="language-json">{`{
   "palette": { "primary": { "main": "color(purple.700)", "contrast": "color(white)" } },
@@ -187,20 +185,18 @@ export function PaletteDefinition() {
           itself is <Code code="UXD_REFERENCE_CYCLE" />.
         </li>
         <li>
-          <strong>To recolor, reassign the role.</strong> “Primary actions should be sky” is one edit to <code>palette.primary</code>
-          ; the components keep saying <code>palette(primary.main)</code>. Editing the shade instead would also move everything
-          else that names it.
+          <strong>Check the hover state.</strong> The example sets both <code>primary.main</code> and <code>primary.dark</code>.
+          Changing only <code>main</code> would leave the base contained button purple on hover in light mode.
+          The new <code>brand</code> family has no dark override, so it uses the same colors in both modes.
         </li>
       </ul>
 
       <h3 id="palette-runtime">Changing one on a running page</h3>
       <p>
-        A role is a custom property, so it can change on a page that is already open:{' '}
+        After initializing the runtime with your project theme,{' '}
         <code>applyTheme({'{'} palette: {'{'} primary: {'{'} main: &apos;color(sky.700)&apos; {'}'} {'}'} {'}'})</code> recolors
-        every primary element, and a value under <code>modes.dark.palette</code> does the same for dark mode. That call is what the
-        handler at the top of this page makes. One change it refuses: a tone that loses its <code>main</code>, <code>dark</code> or{' '}
-        <code>contrast</code> changes what the directives were compiled to, so it is <Code code="UXD_THEME_STRUCTURE" /> and needs a
-        rebuild.
+        uses of <code>primary.main</code> in light mode. It leaves <code>primary.dark</code> and the base theme’s dark-mode override unchanged.
+        A change to the set of available tones requires a rebuild (<Code code="UXD_THEME_STRUCTURE" />).
       </p>
     </section>
   )
@@ -212,7 +208,7 @@ const RULES: [string, ReactNode][] = [
   ['The theme assigns the color.', <>A role points at a shade of the collection, or at another role.</>],
   ['Dark mode is modes.dark.palette.', <>Only the variants that change; the component never knows the mode.</>],
   ['To recolor, reassign the role.', <>Not the shade, and not the component.</>],
-  ['The color itself is the point: Colors.', <><code>color(blue.700)</code>, on purpose.</>],
+  ['The color itself is the point: Colors.', <><code>color(sky.700)</code>, on purpose.</>],
 ]
 
 /** The page in six lines, then where the coding agents' guide is. */

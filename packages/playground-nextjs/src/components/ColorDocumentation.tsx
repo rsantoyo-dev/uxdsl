@@ -30,7 +30,7 @@ export function ColorIntro() {
       </p>
       <p>
         The box below is the Colors part of the <Link href={themePartHref('colors')}>Live theme handler</Link>, the same component
-        as on its own page. Change a shade in it and this page follows: its own colors, the table and the examples under it.
+        as on its own page. Change a shade in it and this page follows: the table and live samples update. The compiled example below uses its own theme excerpt.
       </p>
     </div>
   )
@@ -60,8 +60,7 @@ export function ColorCollectionSection() {
           they work in a project that has no theme of its own.
         </li>
         <li>
-          <strong>A family no role names is only a color.</strong> It costs nothing to keep one for swatches or charts; it becomes
-          part of the interface when a role points at it.
+          <strong>Charts can use a shade directly.</strong> A series using <code>color(sky.700)</code> keeps that shade when you reassign <code>primary.main</code>.
         </li>
       </ul>
     </section>
@@ -79,7 +78,7 @@ export function ColorUse() {
         same text under <code>color(black)</code> at three alphas:
       </p>
       <ColorScrims />
-      <p>This is what the compiler writes: one custom property for each color, the same in both modes.</p>
+      <p>This example adds a blue family to the base theme. The compiler emits one custom property per shade, shared by both modes.</p>
       <WriteGet id="colors" />
       <ul>
         <li>
@@ -99,15 +98,14 @@ export function ColorUse() {
         </li>
         <li>
           <strong>The path is dotted.</strong> <code>color(gray-300)</code> is <Code code="UXD_COLOR_SYNTAX" />; a shade the theme
-          does not have is <Code code="UXD_COLOR_REFERENCE" />, which names its neighbours.
+          does not have is <Code code="UXD_COLOR_REFERENCE" />, as in <code>color(gray.350)</code> with the base theme.
         </li>
       </ul>
       <pre><code className="language-css">{`.swatch { background: color(purple.700); }
 .scrim { background: color(black, 0.5); }
 .glass { background: color(white, 0.6); }
 .series-2 { fill: color(sky.700); }
-.tint { background: color-mix(in oklch, color(purple.700) 30%, color(white)); }
-.swatch { background: color(gray.350); }  /* UXD_COLOR_REFERENCE: did you mean 340 or 400? */`}</code></pre>
+.tint { background: color-mix(in oklch, color(purple.700) 30%, color(white)); }`}</code></pre>
     </section>
   )
 }
@@ -133,10 +131,9 @@ export function ColorDefinition() {
 
       <h3 id="color-consumers">What moves with a shade</h3>
       <p>
-        Changing <code>colors.purple.700</code> changes every <code>color(purple.700)</code> in a stylesheet and every role that
-        names it, with the roles linked to those: the last column of the table above, and the list in the handler. Changing{' '}
-        <code>palette.primary.main</code> changes only what is primary. So “make purple 700 a bit bluer everywhere” is an edit
-        here, and “primary actions should be sky” is an edit to the role.
+        In the base theme, changing <code>colors.purple.700</code> updates a swatch using that shade in both modes.
+        It also updates <code>primary.main</code> in light mode. Dark mode uses <code>color(purple.200)</code> instead.
+        The table lists direct references. Other roles can follow them through Palette links.
       </p>
 
       <h3 id="color-runtime">Changing one on a running page</h3>
@@ -155,7 +152,7 @@ const RULES: [string, ReactNode][] = [
   ['A shade number is a position.', <>Read its value; it promises no lightness and no contrast.</>],
   ['An interface color: a role.', <>The Palette points at these colors, and components name the role.</>],
   ['The color itself is the point: color().', <>A swatch, a scrim, a chart series.</>],
-  ['Never the hex.', <><code>color(purple.700)</code>, with an alpha when it is translucent.</>],
+  ['Keep shared references.', <>Use <code>color(purple.700)</code>, with an alpha when it is translucent.</>],
   ['A shade is shared.', <>Changing one moves every role that names it.</>],
 ]
 
