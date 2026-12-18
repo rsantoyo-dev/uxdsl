@@ -22,15 +22,17 @@ export const DOCS_SECTIONS: NavSection[] = [
     title: 'Reference',
     links: [
       { href: '/docs/language', label: 'Language' },
-      { href: '/docs/theme', label: 'Theme' },
+      { href: '/docs/theme', label: 'Theme handler' },
     ],
   },
   {
     title: 'Tokens',
     links: [
       { href: '/docs/breakpoints', label: 'Breakpoints' },
-      { href: '/docs/spacing', label: 'Spacing & density' },
-      { href: '/docs/colors', label: 'Colors & palette' },
+      { href: '/docs/densities', label: 'Density' },
+      { href: '/docs/spacing', label: 'Spacing' },
+      { href: '/docs/palette', label: 'Palette' },
+      { href: '/docs/colors', label: 'Colors' },
       { href: '/docs/typography', label: 'Typography' },
       { href: '/docs/borders', label: 'Borders & radii' },
       { href: '/docs/shadows', label: 'Shadows' },

@@ -80,7 +80,7 @@ export function ThemeResolution() {
             : <>values only, so <code>applyTheme</code> would apply it without a rebuild</>}
         </p>
       )}
-      <p className="cap-note">Override only <code>main</code> and <code>dark</code>/<code>contrast</code> come from the base: the same merge <code>uxdsl theme --diff</code> labels leaf by leaf (see the CLI page).</p>
+      <p className="cap-note">Override only <code>main</code> and <code>light</code>, <code>dark</code> and <code>contrast</code> come from the base: the same merge <code>uxdsl theme --diff</code> labels leaf by leaf (see Tooling).</p>
     </div>
   )
 }

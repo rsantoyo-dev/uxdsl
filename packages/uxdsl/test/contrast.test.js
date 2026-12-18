@@ -164,6 +164,25 @@ test('checkThemeContrast: a real, obviously-failing custom role is caught, not s
   assert.ok(failures.every((f) => f.ratio !== null && f.ratio < f.required));
 });
 
+test('checkThemeContrast: every side of a multi-value border-color is checked, not only the last color', () => {
+  // `border-color: #ffffff #000000` paints the top and bottom white and the
+  // sides black. Read as one value, only the black was measured: in light
+  // mode the white edges, invisible on the white page, passed unseen.
+  const theme = resolveTheme({
+    surfaces: { 'two-sided': { bg: '#808080', color: '#000000', border: 'border(1)', 'border-color': '#ffffff #000000' } },
+  });
+  const { failures } = findFor(checkThemeContrast(theme), 'two-sided');
+  const borders = failures.filter((f) => f.pair === 'border');
+  assert.ok(borders.some((f) => f.mode === 'light' && f.ratio !== null && f.ratio < 1.1), 'the white sides fail on the light page');
+  assert.ok(borders.some((f) => f.mode === 'dark'), 'the black sides fail on the dark page');
+
+  // Control: the same edge in one color that reads on both pages has no border failure.
+  const single = resolveTheme({
+    surfaces: { 'two-sided': { bg: '#808080', color: '#000000', border: 'border(1)', 'border-color': '#808080 #808080' } },
+  });
+  assert.deepEqual(findFor(checkThemeContrast(single), 'two-sided').failures.filter((f) => f.pair === 'border'), []);
+});
+
 test('checkThemeContrast: an unresolvable color reference fails the gate — never a 0 ratio, never an automatic pass', () => {
   const theme = resolveTheme({
     surfaces: { 'dangling-ref': { bg: '#ffffff', color: 'palette(totally-made-up.main)' } },

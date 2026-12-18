@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 386" id="alpine-lake">
+  <defs>
+    <linearGradient id="lake-sky" x2="0" y2="1">
+      <stop stop-color="#ff9189"/>
+      <stop offset=".42" stop-color="#ffcd96"/>
+      <stop offset=".75" stop-color="#ffe9ad"/>
+    </linearGradient>
+    <linearGradient id="lake-water" x2=".12" y2="1">
+      <stop stop-color="#ffbe92"/>
+      <stop offset=".34" stop-color="#f593aa"/>
+      <stop offset="1" stop-color="#8681f5"/>
+    </linearGradient>
+    <linearGradient id="lake-shade" x2=".1" y2="1">
+      <stop stop-color="#764496"/>
+      <stop offset="1" stop-color="#c5719d"/>
+    </linearGradient>
+    <path id="lake-pine" d="M0-100 -5-77 -3-79 -9-64 -5-66 -13-48 -8-51 -16-33 -11-36 -20-15 -13-18 -23-4 -2-8 -2 0H2V-8L20-3 12-20 18-17 11-38 15-34 8-53 13-48 5-67 9-63 3-81 5-78Z"/>
+    <filter id="lake-grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/>
+    </filter>
+  </defs>
+  <path fill="url(#lake-sky)" d="M0 0h640v386H0z"/>
+  <circle cx="398" cy="131" r="71" fill="#fff5c4"/>
+  <g fill="#ffedc9" opacity=".82">
+    <path d="M10 87q31-8 63-8 8-12 40-10 32-26 61-2 39 1 45 9l68 7zM420 109q34-9 54-7 25-23 54-10 29-9 65 3l47 2v9zM252 48l66-8 60 5z"/>
+    <path d="M10 100h120l-97 4zM520 62l85-6 35 3z"/>
+  </g>
+  <path fill="#fa9a80" d="M0 177 70 94l43 34 75-17 88 39 21-7 26 18 33-15 21 21 65-23 33-29 51 24 114-55v181H0Z"/>
+  <path fill="#dc7495" d="m0 195 92-45 80-16 74-7 75 62 45-13 14 9 66-37 16 9 47-39 30 25 101-22v133H0Z"/>
+  <path fill="url(#lake-shade)" d="m0 167 78-59 32 13 24-13 17 4 64-61 29 31 11 1 38 50 15-6 46 59 67 45-31 21H0Z"/>
+  <path fill="#ffb387" d="m112 135 42-27 61-57-13 32-12 5-17 30-4-16-31 31 4-12zM215 51l29 31 11 1 38 50-24-18-9 1-27-34 5 25-19-22zM308 127l46 59-40-31-1 10-12-18-30 25z"/>
+  <path fill="#9c5497" d="M640 84 583 64l-22 27-15 6-46 57-22-9-58 54-56 25-16 28h292Z"/>
+  <path fill="#ffad8c" d="m499 156 46-61 15-6 23-25-9 27 7-4-48 47 3-13zM408 213l70-68-19 33-7-2z"/>
+  <path fill="#674498" d="m0 125 55 28 39-9 81 21 62 34 69 14 60 38H0Zm640-7-65 24-40 32-30 5-44 33-54 7-60 33h293Z"/>
+  <path fill="#4c3992" d="M0 153q88 13 168 53t153 39l29 10H0Zm640-8q-87 21-137 68l-127 40h264Z"/>
+  <path fill="url(#lake-water)" d="M0 244h640v142H0z"/>
+  <path fill="currentColor" opacity=".28" d="M0 251h269l-49 10 86 16-130 15 179 94H0zm640-5H429l74 24-70 11 42 3-106 102h271Z"/>
+  <g fill="#ffe9a7">
+    <rect x="322" y="245" width="12" height="3" rx="1"/>
+    <rect x="362" y="249" width="43" height="1" rx="1"/>
+    <rect x="402" y="253" width="74" height="1" rx="1"/>
+    <rect x="358" y="257" width="29" height="1" rx="1"/>
+    <rect x="398" y="261" width="60" height="3" rx="1"/>
+    <rect x="354" y="265" width="15" height="1" rx="1"/>
+    <rect x="394" y="269" width="46" height="1" rx="1"/>
+    <rect x="350" y="273" width="77" height="1" rx="1"/>
+    <rect x="390" y="277" width="32" height="3" rx="1"/>
+    <rect x="346" y="281" width="63" height="1" rx="1"/>
+    <rect x="386" y="285" width="18" height="1" rx="1"/>
+    <rect x="342" y="289" width="49" height="1" rx="1"/>
+    <rect x="382" y="293" width="80" height="3" rx="1"/>
+    <rect x="338" y="297" width="35" height="1" rx="1"/>
+    <rect x="378" y="301" width="66" height="1" rx="1"/>
+    <rect x="334" y="305" width="21" height="1" rx="1"/>
+    <rect x="374" y="309" width="52" height="3" rx="1"/>
+    <rect x="330" y="313" width="83" height="1" rx="1"/>
+    <rect x="370" y="317" width="38" height="1" rx="1"/>
+    <rect x="326" y="321" width="69" height="1" rx="1"/>
+    <rect x="366" y="325" width="24" height="3" rx="1"/>
+    <rect x="322" y="329" width="55" height="1" rx="1"/>
+    <rect x="362" y="333" width="86" height="1" rx="1"/>
+    <rect x="318" y="337" width="41" height="1" rx="1"/>
+    <rect x="358" y="341" width="72" height="3" rx="1"/>
+    <rect x="314" y="345" width="27" height="1" rx="1"/>
+    <rect x="354" y="349" width="58" height="1" rx="1"/>
+    <rect x="310" y="353" width="13" height="1" rx="1"/>
+    <rect x="350" y="357" width="44" height="3" rx="1"/>
+    <rect x="306" y="361" width="75" height="1" rx="1"/>
+    <rect x="346" y="365" width="30" height="1" rx="1"/>
+  </g>
+  <g fill="#392477">
+    <use href="#lake-pine" transform="translate(0 224) scale(0.211)"/>
+    <use href="#lake-pine" transform="translate(6 224.72) scale(0.414)"/>
+    <use href="#lake-pine" transform="translate(12 225.44) scale(0.299)"/>
+    <use href="#lake-pine" transform="translate(18 226.16) scale(0.184)"/>
+    <use href="#lake-pine" transform="translate(24 226.88) scale(0.387)"/>
+    <use href="#lake-pine" transform="translate(30 227.6) scale(0.272)"/>
+    <use href="#lake-pine" transform="translate(36 228.32) scale(0.158)"/>
+    <use href="#lake-pine" transform="translate(42 229.04) scale(0.36)"/>
+    <use href="#lake-pine" transform="translate(48 229.76) scale(0.246)"/>
+    <use href="#lake-pine" transform="translate(54 230.48) scale(0.448)"/>
+    <use href="#lake-pine" transform="translate(60 231.2) scale(0.333)"/>
+    <use href="#lake-pine" transform="translate(66 231.92) scale(0.219)"/>
+    <use href="#lake-pine" transform="translate(72 232.64) scale(0.421)"/>
+    <use href="#lake-pine" transform="translate(78 233.36) scale(0.307)"/>
+    <use href="#lake-pine" transform="translate(84 234.08) scale(0.192)"/>
+    <use href="#lake-pine" transform="translate(90 234.8) scale(0.394)"/>
+    <use href="#lake-pine" transform="translate(96 235.52) scale(0.28)"/>
+    <use href="#lake-pine" transform="translate(102 236.24) scale(0.165)"/>
+    <use href="#lake-pine" transform="translate(108 236.96) scale(0.368)"/>
+    <use href="#lake-pine" transform="translate(114 237.68) scale(0.253)"/>
+    <use href="#lake-pine" transform="translate(120 238.4) scale(0.139)"/>
+    <use href="#lake-pine" transform="translate(126 239.12) scale(0.341)"/>
+    <use href="#lake-pine" transform="translate(132 239.84) scale(0.226)"/>
+    <use href="#lake-pine" transform="translate(138 240.56) scale(0.429)"/>
+    <use href="#lake-pine" transform="translate(144 241.28) scale(0.314)"/>
+    <use href="#lake-pine" transform="translate(150 242) scale(0.2)"/>
+    <use href="#lake-pine" transform="translate(156 242.72) scale(0.402)"/>
+    <use href="#lake-pine" transform="translate(162 243.44) scale(0.288)"/>
+    <use href="#lake-pine" transform="translate(168 244.16) scale(0.173)"/>
+    <use href="#lake-pine" transform="translate(174 244.88) scale(0.375)"/>
+    <use href="#lake-pine" transform="translate(180 245.6) scale(0.261)"/>
+    <use href="#lake-pine" transform="translate(186 246.32) scale(0.146)"/>
+    <use href="#lake-pine" transform="translate(192 247.04) scale(0.349)"/>
+    <use href="#lake-pine" transform="translate(198 247.76) scale(0.234)"/>
+    <use href="#lake-pine" transform="translate(204 248.48) scale(0.436)"/>
+    <use href="#lake-pine" transform="translate(210 249.2) scale(0.322)"/>
+    <use href="#lake-pine" transform="translate(216 249.92) scale(0.207)"/>
+    <use href="#lake-pine" transform="translate(222 250.64) scale(0.41)"/>
+    <use href="#lake-pine" transform="translate(228 251.36) scale(0.295)"/>
+    <use href="#lake-pine" transform="translate(234 252.08) scale(0.181)"/>
+    <use href="#lake-pine" transform="translate(240 252.8) scale(0.383)"/>
+    <use href="#lake-pine" transform="translate(246 253.52) scale(0.268)"/>
+    <use href="#lake-pine" transform="translate(448 255) scale(0.312)"/>
+    <use href="#lake-pine" transform="translate(454 254) scale(0.61)"/>
+    <use href="#lake-pine" transform="translate(460 253) scale(0.441)"/>
+    <use href="#lake-pine" transform="translate(466 252) scale(0.272)"/>
+    <use href="#lake-pine" transform="translate(472 251) scale(0.571)"/>
+    <use href="#lake-pine" transform="translate(478 250) scale(0.402)"/>
+    <use href="#lake-pine" transform="translate(484 249) scale(0.233)"/>
+    <use href="#lake-pine" transform="translate(490 248) scale(0.532)"/>
+    <use href="#lake-pine" transform="translate(496 247) scale(0.362)"/>
+    <use href="#lake-pine" transform="translate(502 246) scale(0.661)"/>
+    <use href="#lake-pine" transform="translate(508 245) scale(0.492)"/>
+    <use href="#lake-pine" transform="translate(514 244) scale(0.323)"/>
+    <use href="#lake-pine" transform="translate(520 243) scale(0.622)"/>
+    <use href="#lake-pine" transform="translate(526 242) scale(0.453)"/>
+    <use href="#lake-pine" transform="translate(532 241) scale(0.284)"/>
+    <use href="#lake-pine" transform="translate(538 240) scale(0.582)"/>
+    <use href="#lake-pine" transform="translate(544 239) scale(0.413)"/>
+    <use href="#lake-pine" transform="translate(550 238) scale(0.244)"/>
+    <use href="#lake-pine" transform="translate(556 237) scale(0.543)"/>
+    <use href="#lake-pine" transform="translate(562 236) scale(0.374)"/>
+    <use href="#lake-pine" transform="translate(568 235) scale(0.205)"/>
+    <use href="#lake-pine" transform="translate(574 234) scale(0.503)"/>
+    <use href="#lake-pine" transform="translate(580 233) scale(0.334)"/>
+    <use href="#lake-pine" transform="translate(586 232) scale(0.633)"/>
+    <use href="#lake-pine" transform="translate(592 231) scale(0.464)"/>
+    <use href="#lake-pine" transform="translate(598 230) scale(0.295)"/>
+    <use href="#lake-pine" transform="translate(604 229) scale(0.594)"/>
+    <use href="#lake-pine" transform="translate(610 228) scale(0.424)"/>
+    <use href="#lake-pine" transform="translate(616 227) scale(0.255)"/>
+    <use href="#lake-pine" transform="translate(622 226) scale(0.554)"/>
+    <use href="#lake-pine" transform="translate(628 225) scale(0.385)"/>
+    <use href="#lake-pine" transform="translate(634 224) scale(0.216)"/>
+    <use href="#lake-pine" transform="translate(640 223) scale(0.515)"/>
+    <use href="#lake-pine" transform="translate(646 222) scale(0.346)"/>
+    <path d="M0 210 252 249l48 7-92 4 50 6L0 278Zm640-12-196 54-36 6 232 9Z"/>
+  </g>
+  <g fill="#211954">
+    <path d="M0 209q120 33 188 82l82 9-137 6 35 5L0 331Zm640-18-163 80-41 8 204 10Z"/>
+    <use href="#lake-pine" transform="translate(0 246) scale(0.498)"/>
+    <use href="#lake-pine" transform="translate(7 247.85) scale(0.975)"/>
+    <use href="#lake-pine" transform="translate(14 249.7) scale(0.705)"/>
+    <use href="#lake-pine" transform="translate(21 251.55) scale(0.435)"/>
+    <use href="#lake-pine" transform="translate(28 253.4) scale(0.912)"/>
+    <use href="#lake-pine" transform="translate(35 255.25) scale(0.642)"/>
+    <use href="#lake-pine" transform="translate(42 257.1) scale(0.372)"/>
+    <use href="#lake-pine" transform="translate(49 258.95) scale(0.849)"/>
+    <use href="#lake-pine" transform="translate(56 260.8) scale(0.579)"/>
+    <use href="#lake-pine" transform="translate(63 262.65) scale(1.056)"/>
+    <use href="#lake-pine" transform="translate(70 264.5) scale(0.786)"/>
+    <use href="#lake-pine" transform="translate(77 266.35) scale(0.516)"/>
+    <use href="#lake-pine" transform="translate(84 268.2) scale(0.993)"/>
+    <use href="#lake-pine" transform="translate(91 270.05) scale(0.723)"/>
+    <use href="#lake-pine" transform="translate(98 271.9) scale(0.453)"/>
+    <use href="#lake-pine" transform="translate(105 273.75) scale(0.93)"/>
+    <use href="#lake-pine" transform="translate(112 275.6) scale(0.66)"/>
+    <use href="#lake-pine" transform="translate(119 277.45) scale(0.39)"/>
+    <use href="#lake-pine" transform="translate(126 279.3) scale(0.867)"/>
+    <use href="#lake-pine" transform="translate(133 281.15) scale(0.597)"/>
+    <use href="#lake-pine" transform="translate(140 283) scale(0.327)"/>
+    <use href="#lake-pine" transform="translate(147 284.85) scale(0.804)"/>
+    <use href="#lake-pine" transform="translate(154 286.7) scale(0.534)"/>
+    <use href="#lake-pine" transform="translate(161 288.55) scale(1.011)"/>
+    <use href="#lake-pine" transform="translate(168 290.4) scale(0.741)"/>
+    <use href="#lake-pine" transform="translate(175 292.25) scale(0.471)"/>
+    <use href="#lake-pine" transform="translate(182 294.1) scale(0.948)"/>
+    <use href="#lake-pine" transform="translate(189 295.95) scale(0.678)"/>
+    <use href="#lake-pine" transform="translate(487 278) scale(0.543)"/>
+    <use href="#lake-pine" transform="translate(494 275.8) scale(1.063)"/>
+    <use href="#lake-pine" transform="translate(501 273.6) scale(0.769)"/>
+    <use href="#lake-pine" transform="translate(508 271.4) scale(0.474)"/>
+    <use href="#lake-pine" transform="translate(515 269.2) scale(0.995)"/>
+    <use href="#lake-pine" transform="translate(522 267) scale(0.7)"/>
+    <use href="#lake-pine" transform="translate(529 264.8) scale(0.405)"/>
+    <use href="#lake-pine" transform="translate(536 262.6) scale(0.926)"/>
+    <use href="#lake-pine" transform="translate(543 260.4) scale(0.631)"/>
+    <use href="#lake-pine" transform="translate(550 258.2) scale(1.152)"/>
+    <use href="#lake-pine" transform="translate(557 256) scale(0.857)"/>
+    <use href="#lake-pine" transform="translate(564 253.8) scale(0.563)"/>
+    <use href="#lake-pine" transform="translate(571 251.6) scale(1.083)"/>
+    <use href="#lake-pine" transform="translate(578 249.4) scale(0.788)"/>
+    <use href="#lake-pine" transform="translate(585 247.2) scale(0.494)"/>
+    <use href="#lake-pine" transform="translate(592 245) scale(1.014)"/>
+    <use href="#lake-pine" transform="translate(599 242.8) scale(0.72)"/>
+    <use href="#lake-pine" transform="translate(606 240.6) scale(0.425)"/>
+    <use href="#lake-pine" transform="translate(613 238.4) scale(0.945)"/>
+    <use href="#lake-pine" transform="translate(620 236.2) scale(0.651)"/>
+    <use href="#lake-pine" transform="translate(627 234) scale(0.356)"/>
+    <use href="#lake-pine" transform="translate(634 231.8) scale(0.877)"/>
+    <use href="#lake-pine" transform="translate(641 229.6) scale(0.582)"/>
+  </g>
+  <g fill="#161337">
+    <path d="M0 270q66 63 174 84l68 32H0Zm640 8q-42 36-94 44t-115 40l-66 24h275Z"/>
+    <use href="#lake-pine" transform="translate(2 328) scale(0.714)"/>
+    <use href="#lake-pine" transform="translate(15 330.8) scale(1.398)"/>
+    <use href="#lake-pine" transform="translate(28 333.6) scale(1.011)"/>
+    <use href="#lake-pine" transform="translate(41 336.4) scale(0.624)"/>
+    <use href="#lake-pine" transform="translate(54 339.2) scale(1.308)"/>
+    <use href="#lake-pine" transform="translate(67 342) scale(0.92)"/>
+    <use href="#lake-pine" transform="translate(80 344.8) scale(0.533)"/>
+    <use href="#lake-pine" transform="translate(93 347.6) scale(1.217)"/>
+    <use href="#lake-pine" transform="translate(106 350.4) scale(0.83)"/>
+    <use href="#lake-pine" transform="translate(119 353.2) scale(1.514)"/>
+    <use href="#lake-pine" transform="translate(132 356) scale(1.127)"/>
+    <use href="#lake-pine" transform="translate(145 358.8) scale(0.74)"/>
+    <use href="#lake-pine" transform="translate(158 361.6) scale(1.424)"/>
+    <use href="#lake-pine" transform="translate(492 354) scale(0.905)"/>
+    <use href="#lake-pine" transform="translate(506 349.4) scale(1.772)"/>
+    <use href="#lake-pine" transform="translate(520 344.8) scale(1.281)"/>
+    <use href="#lake-pine" transform="translate(534 340.2) scale(0.79)"/>
+    <use href="#lake-pine" transform="translate(548 335.6) scale(1.658)"/>
+    <use href="#lake-pine" transform="translate(562 331) scale(1.167)"/>
+    <use href="#lake-pine" transform="translate(576 326.4) scale(0.676)"/>
+    <use href="#lake-pine" transform="translate(590 321.8) scale(1.543)"/>
+    <use href="#lake-pine" transform="translate(604 317.2) scale(1.052)"/>
+    <use href="#lake-pine" transform="translate(618 312.6) scale(1.919)"/>
+    <use href="#lake-pine" transform="translate(632 308) scale(1.429)"/>
+    <use href="#lake-pine" transform="translate(646 303.4) scale(0.938)"/>
+    <use href="#lake-pine" transform="translate(660 298.8) scale(1.805)"/>
+    <use href="#lake-pine" transform="translate(44 325) scale(2.35)"/>
+    <use href="#lake-pine" transform="translate(598 348) scale(2.45)"/>
+    <path d="m290 318 35 0-6 5h-22Z"/>
+    <circle cx="307" cy="310" r="2.7"/>
+    <path d="m305 312-3 7h9l-2-7z"/>
+    <path d="m299 311 18 15" stroke="#161337" stroke-width="1.5"/>
+  </g>
+  <path d="M283 62q8-2 14 5 1-8 12-10m-63 31q7-1 11 4 3-6 10-6m41-4q4 0 8 4 1-5 8-6" fill="none" stroke="#462456" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M0 0h640v386H0z" filter="url(#lake-grain)" opacity=".17" style="mix-blend-mode:multiply"/>
+</svg>

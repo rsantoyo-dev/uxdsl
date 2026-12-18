@@ -216,11 +216,12 @@ one value for both modes.
   express dark mode with a second theme, a `.dark` class or `@media` in a
   component; do not write dark values into `palette` and light ones into
   `modes`.
-- A dark key you omit inherits the light value for that key (objects merge
-  by key), so a family that should look the same in both modes needs no
-  entry, and `modes: {}` changes nothing. There is no override that turns
-  dark mode off; a project that wants one look repeats its light values
-  under `modes.dark.palette`.
+- A variant uses its light definition only when neither the project nor the
+  base theme defines a dark override. Changing only `palette.primary.main`
+  leaves the base dark `color(purple.200)` in place. An inherited reference
+  such as `palette(surface.contrast)` still resolves in the active mode.
+  `modes: {}` changes nothing. To pin a color in both modes, assign the
+  same Color reference in `palette` and `modes.dark.palette`.
 - Override a dark value by writing only the keys that change under
   `modes.dark.palette` — in the theme file, the `theme` option or an
   `applyTheme` patch; all three use the same merge, and `applyTheme` treats
@@ -471,8 +472,11 @@ for component spacing, not automatically for border width or corner rounding.
 - Verify just below/at/above configured thresholds, box sizing, content area,
   wrapping, nested corners, aspect ratios, overflow, states and focus indicators.
   Check edge contrast and other consumers of shared presets.
-- The Borders demo consumes shared defaults, generation and inspection. Edits
-  are scoped to the preview and invalid edits retain its last valid state.
+- The playground's Borders & radii page holds that part of the Live theme
+  handler; its tables read the shared defaults and inspection (`getEdgeTokens`,
+  `inspectEdgeTheme`). An edit there changes the page's theme through
+  `applyTheme`, not the source JSON; an invalid edit is refused and the last
+  valid theme stays.
 
 **Borders decision rule:** choose a shared preset for a shared edge treatment;
 use subsequent CSS longhands for intentional local exceptions.
@@ -520,13 +524,15 @@ A preset key is not a pixel value, z-index or guaranteed strength ranking.
   is `none`; local `box-shadow: none` deliberately removes the effect.
 - Define tokens before use. Missing references fail instead of using fallbacks.
 - PostCSS, `generateThemeCss`, `generateShadowCss` and `inspectShadowTheme` share
-  `src/shadows.ts` and the preset engine. The demo consumes that same engine.
+  `src/shadows.ts` and the preset engine. The playground's Shadows page (its
+  handler part and its tables) consumes that same engine.
   The defaults are `theme/base.json`'s; do not maintain a second default map.
 - The theme JSON is the only source: a `shadow-n` declaration in a `@theme`
   block is `UXD_THEME_BLOCK_REMOVED`. There is no process-global Shadow cache.
 - Update source configuration and rebuild or replace managed runtime theme CSS.
-  Preview edits are scoped and do not save JSON. Invalid edits preserve the last
-  valid preview. Inspect actual CSS; validation is not a complete CSS validator.
+  Edits in the playground's handler change the page's theme and do not save
+  JSON. An invalid edit is refused and the last valid theme stays. Inspect
+  actual CSS; validation is not a complete CSS validator.
 - Check breakpoint boundaries, persistence at intermediate widths, multiple
   consumers, backgrounds/themes, states, ancestor clipping and focus visibility.
 
@@ -578,15 +584,33 @@ This excerpt assumes its referenced tokens and breakpoints exist.
   `@media (--<breakpoint>)` (see Breakpoints), which works on both paths; to
   change one property, put a responsive expression on it instead
   (`padding: xs(1rem) md(2rem);`).
-- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`, `shadow`.
-  Values can be CSS literals, token references or responsive expressions.
+- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`,
+  `border-color`, `shadow`. Values can be CSS literals, token references or
+  responsive expressions.
+- A role's edge is two fields. `border` names a Border token (`border(1)`),
+  which gives the edge its width and style at every breakpoint;
+  `border-color` paints it. The base roles are written that way (`contained`:
+  `border(1)` in `palette(surface.dark)`; `outlined`: `border(1)` in
+  `palette(neutral.main)`; `flat`: `border(0)` and no `border-color`), so a
+  change to `borders.1` reaches every role. A role that defines no
+  `border-color` shows the token's own color. The directive emits `border`
+  and then `border-color`, so wherever a role already defines `border-color`
+  — inherited from a base role included — a `border` written alone keeps
+  that color: to recolor a role's edge, write `border-color`; do not put the
+  color in a `border` literal. The same holds in a Button or Input state the
+  role already colors (`outlined` Button `hover`/`selected`, `contained` and
+  `outlined` Input `focus`/`invalid`).
+- Two Surface roles named `x` and `x-border` collide
+  (`UXD_SURFACE_NAME_COLLISION`: `x.border-color` and `x-border.color` both
+  produce `x-border-color`); rename one.
 - Default roles are contained, outlined and flat. Partial overrides inherit
   missing fields from the matching default; custom roles inherit contained.
   A supplied field replaces the entire expression, not individual breakpoints.
 - Preserve references: radius consumes Radius, not Spacing. Changes to shared
   dependencies can affect many Surfaces and their other consumers.
 - Tone is an intentional Palette-family override. Outlined uses transparent bg,
-  main foreground and a 1px solid main border. Flat uses transparent bg and main
+  main foreground and main as its `border-color`, keeping the role's `border`
+  token. Flat uses transparent bg and main
   foreground, preserving its border. Contained/custom roles use main bg and
   contrast foreground, preserving the configured border.
 - `surface`, `light` and `dark` are canvas identities; use them as a tone only
@@ -610,7 +634,8 @@ This excerpt assumes its referenced tokens and breakpoints exist.
   complete token-graph, CSS grammar or accessibility checker.
 - Verify responsive boundaries and persistence, tone overrides, nested containers,
   wrapping, clipping, border sizing, foreground contrast, focus and all consumers.
-  Preview changes are scoped and do not save source JSON.
+  Edits in the playground's handler change the page's theme and do not save
+  source JSON.
 
 **Decision rule:** select the shared container role; keep shared visual composition
 in the theme; use arguments or CSS for deliberate overrides.
@@ -653,8 +678,16 @@ Surfaces own the container composition. HTML/application code own interaction.
   (`--uxdsl__button__<role>-tone-<family>-<state>-<key>`) exists only where the
   tone changes the value; a component always references it with the role's
   own variable as the `var()` fallback, so resolve through that fallback.
-- Supported fields: padding, radius, bg, color, border, shadow, opacity, outline,
-  outline-offset, transform, cursor, font-weight. States: hover, active, focus,
+  When a patch makes such a value tone-independent, `applyTheme` ends its
+  managed stylesheet with `:root { <variant>: initial; … }` for each
+  per-tone variable the project's theme defined, because a theme compiled
+  into the CSS (`@uxdsl theme;`) keeps defining it with the old value and
+  would beat the fallback.
+- Supported fields: padding, radius, bg, color, border, border-color, shadow,
+  opacity, outline, outline-offset, transform, cursor, font-weight. `border`
+  and `border-color` are the Surface's pair (see Surfaces): a state recolors
+  the edge with `border-color` alone, as the base `outlined` role's `hover`
+  and `selected` do, and the width follows the Border token. States: hover, active, focus,
   focusvisible, disabled, selected. The base roles supply hover, focusvisible
   (`outline: 2px solid tone(main)`, `outline-offset: 2px` — a keyboard focus
   ring in the tone, on every `@ds-button`), selected and disabled (`opacity:
@@ -670,7 +703,8 @@ Surfaces own the container composition. HTML/application code own interaction.
 - A role is defined in the theme JSON only (a `button-<role>` pack in a
   `@theme` block is `UXD_THEME_BLOCK_REMOVED`). No global Button cache.
 - `generateButtonCss`, `inspectButtonTheme`, `buttonComponentCss`, PostCSS and
-  the demo share `src/buttons.ts`; the defaults are `theme/base.json`'s.
+  the playground (the handler part and the page's own buttons, drawn by
+  `buttonComponentCss`) share `src/buttons.ts`; the defaults are `theme/base.json`'s.
 - Updating existing values uses managed theme CSS. Structural changes (Surface
   selection, added/removed state fields) require regenerated component CSS too.
 - Verify all interaction states, responsive boundaries and affected consumers.
@@ -699,11 +733,16 @@ labels, validation and errors. Preserve intent, not just the current computed va
 - Default roles: contained, outlined, underline. Custom roles inherit contained;
   choose an existing Surface. Partial base/state fields merge; supplied responsive
   expressions replace the whole field. Explicit base fields win over composition.
-- Fields: padding, radius, bg, color, border, shadow, caret, placeholder, underline,
-  opacity, outline, outline-offset, transform, cursor, font-weight. States: hover,
+- Fields: padding, radius, bg, color, border, border-color, shadow, caret,
+  placeholder, underline, underline-color, opacity, outline, outline-offset,
+  transform, cursor, font-weight. States: hover,
   focus, focusvisible, readonly, invalid, disabled. Placeholder emits its own
-  pseudo-element, including within states. Underline maps to border-bottom; the
-  built-in underline role explicitly clears full borders and shadows.
+  pseudo-element, including within states. Underline maps to border-bottom and
+  `underline-color` to border-bottom-color: the same pair as `border` and
+  `border-color` (see Surfaces), so the base roles' `focus` and `invalid`
+  states set only the color. The built-in underline role clears full borders
+  (`border(0)`) and shadows, and its bottom edge is `border(1)` in
+  `palette(neutral.dark)`.
 - Tone overrides Surface colors and default caret/focus treatment when the effective
   theme supplies that Palette family; a field follows it by saying
   `tone(main|dark|contrast)` (the base theme's caret and focus border do). Explicit
@@ -720,7 +759,8 @@ labels, validation and errors. Preserve intent, not just the current computed va
   defined in the theme JSON only (a `@theme` pack is `UXD_THEME_BLOCK_REMOVED`);
   no global Input cache.
 - Existing values update through managed theme CSS. Structural field/Surface changes
-  require regenerated component CSS. Preview changes are scoped, not saved to JSON.
+  require regenerated component CSS. Edits in the playground's handler change the
+  page's theme and are not saved to JSON.
 - Verify responsive boundaries, persistence, keyboard focus, hover, disabled,
   readonly, invalid and placeholder styles, contrast, wrapping and shared consumers.
 
@@ -847,7 +887,7 @@ than editing generated CSS.
 Theme values have one grammar, in every family and on both CSS paths
 (stability phase 1, audit T1): a literal CSS value; a token function —
 `space(k)`, `density(k)`, `color(family.shade[, alpha])`,
-`palette(family[.variant][, alpha])`, `radius(k|pill|full|circle)`,
+`palette(family[.variant][, alpha])`, `radius(k|pill|circle)`,
 `border(k)`, `shadow(k)` — compiling to its `var(--uxdsl__<family>__<key>)`
 reference; a responsive expression over the theme's breakpoints (not in
 Spacing, Colors, Palette or `fonts.families`); and `var(--…)` as the escape
@@ -1129,8 +1169,9 @@ Never edit the copy. When changing a primitive's behavior or its AI documentatio
 relevant section here in the same change. Preserve distinct responsibilities and
 replace obsolete instructions rather than accumulating contradictory rules.
 
-On documentation pages, place the AI implementation guide last, after the
-interactive demo. Keep human explanations before the demo.
+The AI implementation guides live on `/docs/for-ai-agents`. A family page ends
+with the link to its guide, after the human explanation, the handler part and the
+live examples. Keep human explanations before the demo.
 
 Documentation examples are compiled, not just written. `npm test` runs every
 UXDSL example in the README files, this guide, `migration.md` and the playground
@@ -1175,9 +1216,12 @@ file with its reason — or `npm test` fails.
 
 Review these documentation sources for alignment:
 
+- `packages/playground-nextjs/src/components/DensityDocumentation.tsx`
 - `packages/playground-nextjs/src/components/DensityAgentGuidance.tsx`
+- `packages/playground-nextjs/src/components/SpacingDocumentation.tsx`
 - `packages/playground-nextjs/src/components/SpacingAgentGuidance.tsx`
 - `packages/playground-nextjs/src/components/SpacingPrinciple.tsx`
+- `packages/playground-nextjs/src/components/PaletteDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ColorDocumentation.tsx`
 - `packages/playground-nextjs/src/components/BreakpointDocumentation.tsx`
 - `packages/playground-nextjs/src/components/TypographyDocumentation.tsx`
@@ -1186,13 +1230,14 @@ Review these documentation sources for alignment:
 - `packages/playground-nextjs/src/components/SurfaceDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ButtonDocumentation.tsx`
 - `packages/playground-nextjs/src/components/InputDocumentation.tsx`
+- `packages/playground-nextjs/src/components/agent-guides/*.tsx` (the per-primitive guides `/docs/for-ai-agents` mounts)
 
 The pages that call UXDSL's own tools for real (MIG-B7-17 phase C) are kept aligned with the
 runtime API, the CLI and the diagnostics catalog rather than with one primitive:
 
 - `packages/playground-nextjs/src/components/RuntimeLab.tsx` and `RuntimeEngines.tsx` (`/docs/runtime`; state-changing calls run in the iframe sandbox, `src/runtime-sandbox/sandbox-entry.ts`)
-- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/contrast`)
-- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/cli`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
+- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/accessibility`)
+- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/tooling`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
 
 For changes to shared engine behavior, run the relevant tests and `npm test` from
 repository root. If language defaults or completion metadata change, run
@@ -1208,7 +1253,8 @@ Density reference: https://uxdsl.io/docs/densities
 MIG-B6-01 (shipped in `0.5.0-beta.6`) exports `KNOWN_THEME_FAMILIES`
 from `uxdsl/theme`. Reuse that registry for top-level family checks;
 do not copy it or use it as a list of nested roles or complete Palette tones.
-`modes` and legacy `typography` are recognized families; unknown top-level names
+`modes` is a recognized family; the legacy flat `typography` family is refused
+as `UXD_THEME_INVALID`; unknown top-level names
 still warn (`UXD_THEME_FAMILY`, a warning from `validateTheme`, printed by the
 CLI and reported by the PostCSS plugin through `result.warn`), and invalid
 Typography fields still fail. This does not add new modes or change strict-theme
@@ -1237,9 +1283,10 @@ Google Fonts encoder — this guide's own "Build time, runtime and one source
 of truth" section above already reflects all four) is fully landed across
 its 4 phases, closing that story. `checkThemeContrast` against
 `theme/base.json` with the shipped `theme/base.contrast-exceptions.json`
-(three patterns, stability phase 5) reports `passed: true`: 1004 pairs
-checked, 0 failing, 111 excepted, no exception issue (824/0/98 before the
-phase added the Button `focusvisible`/`disabled` states; before the phase: 123
+(three patterns, stability phase 5) reports `passed: true`: 1032 pairs
+checked, 0 failing, 116 excepted, no exception issue (1004/0/111 before the
+underline Input's bottom edge was checked; 824/0/98 before stability phase 5
+added the Button `focusvisible`/`disabled` states; before the phase: 123
 failing with the single exact record, 124 without; 156 before FEAT-009's
 MIG-B7-01). Reproduce after building `packages/uxdsl`, from the repository root:
 `node -e "const r=require('./packages/uxdsl/dist/entries/engine'); const x=require('./packages/uxdsl/src/theme/base.contrast-exceptions.json'); const p=r.checkThemeContrast(r.resolveTheme(), { exceptions: x }); console.log(p.passed, p.failures.length, p.excepted.length, p.exceptionIssues)"`.

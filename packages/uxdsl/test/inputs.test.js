@@ -37,10 +37,12 @@ test('Input tone, size, base precedence and native defaults match both adapters'
  const actual={};postcss.parse(css).walkRules('.x',r=>r.walkDecls(d=>actual[d.prop]=d.value));assert.deepEqual(actual,{...expected,width:'auto'});
  assert.equal(expected.font,'inherit');assert(!('outline' in expected));assert(!('appearance' in expected));
  assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-tone-brand-blue-base-caret'],'var(--uxdsl__palette__brand-blue-main)');
- // Stability phase 1 (T8): the invalid border names error explicitly, so no
+ // Stability phase 1 (T8): the invalid edge color names error explicitly, so no
  // tone changes it and no per-tone copy is emitted; the reference falls back.
- assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-invalid-border'],'1px solid var(--uxdsl__palette__error-main)');
- assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-tone-brand-blue-invalid-border'],undefined);
+ // The state colors the edge (border-color); its width and style stay the base's border.
+ assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-invalid-border-color'],'var(--uxdsl__palette__error-main)');
+ assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-tone-brand-blue-invalid-border-color'],undefined);
+ assert.equal(inspectInputTheme(t,0)['--uxdsl__input__search-invalid-border'],undefined);
 });
 test('an Input role is defined in the theme JSON only and does not leak into another compilation',async()=>{
  const source='.x { @ds-input(search); }';
@@ -53,8 +55,12 @@ test('underline maps to bottom border and preserves local CSS ordering',async()=
  const css=(await compile('.x { @ds-input(underline); border-bottom-width: 3px; }',withBaseline())).css;
  const base={};postcss.parse(css).walkRules('.x',r=>r.walkDecls(d=>base[d.prop]=d.value));
  assert.equal(base.border,'var(--uxdsl__input__underline-base-border)');assert.equal(base['border-bottom'],'var(--uxdsl__input__underline-base-underline)');
+ assert.equal(base['border-bottom-color'],'var(--uxdsl__input__underline-base-underline-color)');
  assert.equal(base['border-bottom-width'],'3px');
- const values=inspectInputTheme({},0);assert.equal(values['--uxdsl__input__underline-base-border'],'none');assert.equal(values['--uxdsl__input__underline-base-shadow'],'none');
+ // The cascade order the edge needs: the whole border, then the bottom edge, then its color.
+ const order=Object.keys(base);assert(order.indexOf('border')<order.indexOf('border-bottom')&&order.indexOf('border-bottom')<order.indexOf('border-bottom-color')&&order.indexOf('border-bottom-color')<order.indexOf('border-bottom-width'));
+ // border(0) and border(1) are tokens: the Border dial and a theme's borders reach the field.
+ const values=inspectInputTheme({},0);assert.equal(values['--uxdsl__input__underline-base-border'],'var(--uxdsl__border__0)');assert.equal(values['--uxdsl__input__underline-base-underline'],'var(--uxdsl__border__1)');assert.equal(values['--uxdsl__input__underline-base-underline-color'],'var(--uxdsl__palette__neutral-dark)');assert.equal(values['--uxdsl__input__underline-base-shadow'],'none');
 });
 test('invalid Input configuration fails before CSS emission in runtime and PostCSS',async()=>{
  for(const inputs of [null,{x:null},{x:{extra:'red'}},{x:{surface:'missing'}},{x:{base:null}},{x:{states:null}},{x:{states:{focus:null}}},{x:{states:{selected:{color:'red'}}}},{x:{base:{padding:'md(8px)'}}}]){

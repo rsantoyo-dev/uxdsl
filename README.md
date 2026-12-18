@@ -24,6 +24,13 @@ the five former names are deprecated in favour of `uxdsl`
 is the release gate: one tarball, installed the documented way, plus real
 Vite, Webpack, Next.js and Chrome runs.
 
+A theme file (`uxdsl.theme.json`, `.js` or `.cjs`) created while a watch or
+a development server runs is loaded without a restart: by `uxdsl build
+--watch`, `uxdsl/vite`, `uxdsl/webpack` and a host of `uxdsl/postcss` that
+honours `missing-dependency` messages. `uxdsl init` recognizes a Next.js or
+a Vite project by the package in its `package.json` as well as by its config
+file ([CHANGELOG](packages/uxdsl/CHANGELOG.md)).
+
 **The project:** [stability policy](STABILITY.md) ·
 [roadmap](docs/ROADMAP.md) · [release records](docs/releases/README.md) ·
 [what is in `docs/`](docs/README.md) ·
@@ -51,8 +58,8 @@ the release record. The most important of those — the packaged base theme not
 passing its own contrast gate (123 failing pairs as of 2026-09-28) — is closed
 by stability phase 5 (unreleased): `checkThemeContrast` on
 `packages/uxdsl/src/theme/base.json` with the shipped
-`base.contrast-exceptions.json` now reports `passed: true` — 1004 pairs checked,
-0 failing, 111 excepted (the canvas-identity families `surface`, `light` and
+`base.contrast-exceptions.json` now reports `passed: true` — 1032 pairs checked,
+0 failing, 116 excepted (the canvas-identity families `surface`, `light` and
 `dark` used as a tone and drawn on the page, covered by three pattern
 exceptions and still listed pair by pair, never counted as passing);
 `uxdsl theme --contrast` in a zero-config project exits 0 and prints the same
@@ -240,48 +247,40 @@ Spacing 1–16.
 
 ### Density documentation examples
 
-`/docs/densities` explains Density with a theme JSON excerpt, a breakpoint mapping
-table, UXDSL alongside equivalent plain CSS, and two live boxes sharing Density 4.
-A third box uses fixed `space(4)` for comparison. The Russian Doll compares levels
-measured from the same content. All live examples follow the browser viewport.
+`/docs/densities` explains Density on the Density part of the Live theme handler,
+the same component as on `/docs/theme`. Under it, a table reads every density of
+the page's theme at each breakpoint, two live boxes compare `density(4)` with a
+fixed `space(4)`, and the UXDSL is shown next to the CSS it compiles to. Spacing
+has its own page, `/docs/spacing`. All live examples follow the browser viewport.
 
 To check locally, start the Next.js playground and resize the browser across the
-theme breakpoints. Edit the active Density 4 rule and verify both responsive boxes
-change while the fixed comparison does not. Edits are local to the demo. The JSON
-and CSS are explicitly labeled reference examples; the live definition reflects edits.
-The former iframe viewport simulator was removed after reported interaction failures.
+theme breakpoints. Edit density 4 in the handler and verify that the table and the
+`density(4)` box change while the `space(4)` box does not. An edit changes the
+theme the page is running, not the theme file.
 
 ### AI documentation guidance
 
-Breakpoints documentation reads shared engine defaults for its JSON/table and
-explains inclusive viewport thresholds, inherited property values and Density
-dependencies. It preserves the live editor and cards, labels their local spacing
-exception, and includes an AI guide for local versus shared changes.
+The guides for coding agents live on one page, `/docs/for-ai-agents`: one block
+per primitive (`SpacingAgentGuidance`, `DensityAgentGuidance` and the components
+under `src/components/agent-guides/`), each with token-selection rules, theme and
+component examples, local versus shared change scenarios and verification steps.
+`AgentGuidance` is the shared presentation component: pass a unique `id`, a `title`
+and the documentation as `children`. Each guide is in the server-rendered HTML and
+has its own anchor, `#ai-<primitive>-guide`.
 
-Colors and Palette pages use `ColorDocumentation` for a shared configuration
-example, UXDSL/CSS equivalents and topic-specific AI scenarios. Colors supply
-values; Palette assigns roles through explicit references or independent literals.
-The guides distinguish reference propagation from matching hex values and include
-checks for modes, shared consumers and foreground/background contrast.
+Each family page (`/docs/spacing`, `/docs/densities`, `/docs/palette`, …) is
+written in a `*Documentation.tsx` component around that family's part of the Live
+theme handler (`ThemePartHere`): the explanation first, then the handler part,
+tables and examples that read the theme the page is running, an "In short" list,
+and last a link to the family's guide on `/docs/for-ai-agents`.
 
 UXDSL builds on standard CSS. Spacing defines the base scale; Density is its
 responsive layer and the preferred default for component spacing. Direct Spacing
 is for intentional stable values, and CSS remains available for finer control.
-`SpacingPrinciple` shares this guidance across both pages and their AI guides.
+`SpacingPrinciple` states this once, and the Spacing and Density guides render it.
 
-Density pages end with `DensityAgentGuidance`, including token-selection rules,
-theme and component examples, local-exception guidance and breakpoint verification.
-`AgentGuidance` is the shared presentation component: pass a unique `id`, a `title`
-and documentation as `children`. Keep topic content in a separate component and
-render it from the page after its examples. The guide is visible in server-rendered
-HTML and supports direct anchor links without JavaScript or an accordion.
-
-Spacing pages follow the same pattern: `SpacingExplanation` introduces the theme
-scale, UXDSL/CSS equivalents, units and the relationship to Density. Live padding
-and gap examples consume the existing runtime variables. `SpacingAgentGuidance`
-ends the page with token-selection rules, local versus shared change examples and
-verification scenarios. Playground spacing edits persist browser overrides and
-update its custom theme model; they do not write source JSON files.
+An edit in the handler changes the theme the page is running and is kept in the
+browser as the visitor's own theme; it does not write source JSON files.
 
 ## Main packages
 

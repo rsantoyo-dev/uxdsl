@@ -1,122 +1,134 @@
-.ai-prompt-container {
-  margin-top: space(4);
-  width: 100%;
-  max-width: 600px;
-  background: transparent;
-  position: relative;
-  z-index: 10;
-}
+/* "Name a theme" (AIPrompt) groups the field, suggestions and active theme.
+   Every value is a UXDSL token, role or
+   directive; the literals left are layout (flex) and the spinner's motion. Quiet is not
+   small to the finger: the field and each name keep a height a thumb can hit (space(7)),
+   and on a phone the field's text is the body size, which a phone does not zoom into. */
 
-.ai-prompt-form {
-  width: 100%;
-}
-
-.input-wrapper {
+.ai-prompt {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: space(2);
-  border-radius: radius(pill);
-  background: palette(surface.paper);
-  border: 1px solid palette(divider);
-  transition: border-color 0.2s ease;
-  position: relative;
-  z-index: 1;
+  gap: density(1) density(3);
+}
+
+/* The field: a pill with a quiet edge, holding an icon, the text and the submit button. */
+.ai-prompt__form {
+  @ds-surface(outlined radius(pill));
+
+  box-sizing: border-box;
+  display: flex;
+  flex: xs(1 1 100%) sm(0 1 space(16));
+  align-items: center;
+  min-height: space(7);
+  gap: density(1);
+  padding: density(0) density(1) density(0) density(2);
+  border-color: palette(surface.dark);
+  background: palette(surface.main);
 
   &:focus-within {
     border-color: palette(primary.main);
-    box-shadow: 0 0 0 2px palette(primary.light);
   }
 }
 
-.ai-icon {
-  color: palette(primary.main);
-  margin-right: space(2);
+.ai-prompt__icon {
+  flex: none;
+  color: palette(text.secondary);
 }
 
-.ai-input {
+.ai-prompt__input {
+  @ds-typo(body);
+
   flex: 1;
-  border: none;
+  min-width: 0;
+  padding: density(1) density(0);
+  border: border(0);
   background: transparent;
   color: palette(text.primary);
-  font-size: 1rem;
   outline: none;
 
   &::placeholder {
     color: palette(text.secondary);
   }
 
-  /* MIG-B7-17 phase E: `outline: none` left keyboard focus invisible. */
+  /* The field itself shows keyboard focus (the pill around it only changes its border). */
   &:focus-visible {
-    outline: 2px solid palette(primary.main);
-    outline-offset: 2px;
+    outline: space(1) solid palette(primary.main);
+    outline-offset: space(1);
+    border-radius: radius(1);
   }
 }
 
-.ai-submit-btn {
- @ds-button(flat primary);
-  
-  &:disabled {
-    color: palette(action.disabled);
-    border-color: palette(action.disabled);
+@media (--md) {
+  .ai-prompt__input {
+    @ds-typo(body-sm);
   }
 }
 
-.ai-response {
-  margin-top: space(4);
-  padding: space(4);
-  border-radius: radius(3);
-  background: palette(surface.paper);
-  border: 1px solid palette(divider);
-  color: palette(text.primary);
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
+.ai-prompt__submit {
+  @ds-button(flat primary 1 radius(pill));
 
-.theme-loading-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: color(black, 0.7); /* a modal scrim: black whatever the mode */
-  backdrop-filter: blur(4px);
-  display: grid;
-  place-items: center;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.loading-content {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: space(4);
-  color: color(white);
+  justify-content: center;
+  min-width: space(7);
+  min-height: space(7);
 }
 
-.loading-spinner {
-  animation: spin 1s linear infinite;
-  color: palette(primary.light);
+@keyframes ai-prompt-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.loading-text {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: color(white);
-  text-align: center;
+.ai-prompt__spinner {
+  animation: ai-prompt-spin 1s linear infinite;
 }
 
-.loading-theme-name {
-  font-family: monospace;
-  background: color(white, 0.1);
-  padding: space(1) space(2);
-  border-radius: radius(2);
-  color: palette(primary.light);
+/* Names to try: text, not chips. */
+.ai-prompt__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(0);
 }
 
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.ai-prompt__suggestion {
+  @ds-button(flat 1);
+  @ds-typo(caption);
+
+  min-height: space(7);
+  color: palette(text.secondary);
+
+  &:hover:not(:disabled) {
+    color: palette(primary.main);
+  }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.ai-prompt__status {
+  @ds-typo(caption);
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(1);
+  color: palette(text.secondary);
+}
+
+.ai-prompt__reset {
+  @ds-button(flat 1);
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  gap: density(1);
+  min-height: space(7);
+}
+
+/* A line of its own under the field. */
+.ai-prompt__error {
+  @ds-typo(caption);
+
+  flex: 1 1 100%;
+  color: palette(error.main);
 }

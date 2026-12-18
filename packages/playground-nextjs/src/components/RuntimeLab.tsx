@@ -18,8 +18,11 @@ import { useTheme } from './ThemeContext'
 
 type SiteEntry = { n: number; primary: string; families: number }
 
+/** The families of an override: `$schema` is a key of the theme file, not a family. */
+const families = (override: Record<string, unknown>) => Object.keys(override).filter((key) => key !== '$schema')
+
 export function SiteThemeState() {
-  const { currentTheme, isDark } = useTheme()
+  const { currentTheme, customThemeName, isDark } = useTheme()
   const [applied, setApplied] = useState<{ primary: string; families: string[] }>({ primary: '', families: [] })
   const [computed, setComputed] = useState('')
   const [entries, setEntries] = useState<SiteEntry[]>([])
@@ -27,7 +30,7 @@ export function SiteThemeState() {
 
   const read = useCallback(() => {
     const override = getAppliedTheme()
-    setApplied({ primary: override?.palette?.primary?.main ?? '(not set by the override)', families: Object.keys(override) })
+    setApplied({ primary: override?.palette?.primary?.main ?? '(not set by the override)', families: families(override) })
     setComputed(getComputedStyle(document.documentElement).getPropertyValue('--uxdsl__palette__primary-main').trim())
   }, [])
 
@@ -36,7 +39,7 @@ export function SiteThemeState() {
     const unsubscribe = subscribeTheme((override) => {
       counter.current += 1
       const n = counter.current
-      setEntries((list) => [{ n, primary: override?.palette?.primary?.main ?? '—', families: Object.keys(override).length }, ...list].slice(0, 8))
+      setEntries((list) => [{ n, primary: override?.palette?.primary?.main ?? '—', families: families(override).length }, ...list].slice(0, 8))
       read()
     })
     return unsubscribe
@@ -49,7 +52,7 @@ export function SiteThemeState() {
     <div className="cap-card" data-testid="site-theme-state">
       <h3 className="cap-card__title">This site, right now</h3>
       <dl className="cap-facts">
-        <dt>Theme selected in the header</dt><dd><code>{currentTheme}</code></dd>
+        <dt>Theme selected in the header</dt><dd><code>{currentTheme === 'custom' ? `own: ${customThemeName}` : 'default'}</code></dd>
         <dt><code>getAppliedTheme()</code> — families in the applied override</dt><dd>{applied.families.length ? applied.families.join(', ') : '{} (not initialized yet)'}</dd>
         <dt><code>getAppliedTheme().palette.primary.main</code></dt><dd><code>{applied.primary}</code></dd>
         <dt><code>getComputedStyle(document.documentElement).getPropertyValue(&apos;--uxdsl__palette__primary-main&apos;)</code> — the computed custom property</dt><dd><code>{computed}</code></dd>
@@ -80,7 +83,7 @@ const STEPS: Step[] = [
   { group: 'Theme API', call: `applyTheme({ breakpoints: { md: 900 } })`, note: 'Moving a threshold changes what the compiler emitted: refused with UXD_THEME_STRUCTURE.', run: (lab) => lab.api.applyTheme({ breakpoints: { md: 900 } }) },
   { group: 'Theme API', call: 'resetTheme()', note: 'Back to the override it was initialized with — not the packaged base.', run: (lab) => lab.api.resetTheme() },
   { group: 'Theme API', call: `loadPersistedTheme({ key: ${KEY} })`, note: 'The saved override comes back, validated like any patch.', run: (lab) => lab.api.loadPersistedTheme({ key: lab.storageKey }) },
-  { group: 'Theme API', call: 'getAppliedTheme()', note: 'What is applied now, as a copy.', run: (lab) => { const t = lab.api.getAppliedTheme(); return { families: Object.keys(t).length, 'palette.primary.main': t?.palette?.primary?.main } } },
+  { group: 'Theme API', call: 'getAppliedTheme()', note: 'What is applied now, as a copy.', run: (lab) => { const t = lab.api.getAppliedTheme(); return { families: Object.keys(t).filter((key) => key !== '$schema').length, 'palette.primary.main': t?.palette?.primary?.main } } },
   { group: 'Theme API', call: `resetTheme({ clearPersist: true, key: ${KEY} })`, note: 'Reset and forget the saved override.', run: (lab) => lab.api.resetTheme({ clearPersist: true, key: lab.storageKey }) },
   { group: 'One token at a time — still applyTheme', call: `applyTheme({ colors: { gray: { 300: '${AMBER}' } } })`, note: 'A Color token: only color(gray.300) consumers follow. Where updateColor used to write an inline property, this replaces the custom property in the managed stylesheet.', run: (lab) => lab.api.applyTheme({ colors: { gray: { 300: AMBER } } }) },
   { group: 'One token at a time — still applyTheme', call: `applyTheme({ spacing: { 5: '2rem' } })`, note: 'density(4) is space(5) at this width, so the Density box grows; the space(4) box does not.', run: (lab) => lab.api.applyTheme({ spacing: { 5: '2rem' } }) },
@@ -150,7 +153,7 @@ export function RuntimeSandbox() {
             </ol>
           </div>
         ))}
-        <button type="button" className="cap-button cap-button--reset" onClick={() => frame.current?.contentWindow?.location.reload()}>Reload the sandbox (undo everything)</button>
+        <button type="button" className="cap-button cap-button--reset" onClick={() => frame.current?.contentWindow?.location.reload()}>Reload the sandbox (undo what was applied)</button>
       </div>
       <div className="cap-card">
         <h3 className="cap-card__title">What the sandbox reports</h3>

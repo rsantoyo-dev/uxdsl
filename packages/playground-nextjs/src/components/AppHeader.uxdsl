@@ -18,7 +18,7 @@
   padding: space(3) xs(space(4)) md(space(6));
   display: flex;
   align-items: center;
-  gap: xs(space(3)) md(space(6));
+  gap: xs(space(3)) md(space(4)) lg(space(6));
 }
 
 .app-header__brand {
@@ -59,10 +59,12 @@
 
 .app-header__version {
   @ds-typo(caption);
-  display: xs(none) sm(inline-block);
+  /* From the width where the links, the theme control and it fit in one row. */
+  display: xs(none) lg(inline-block);
   margin: 0;
   padding: space(1) space(3);
-  border: 1px solid palette(divider.main);
+  border: border(1);
+  border-color: palette(divider.main);
   border-radius: radius(pill);
   color: palette(text.secondary);
   text-decoration: none;
@@ -82,7 +84,7 @@
 .app-header__links {
   display: flex;
   align-items: center;
-  gap: xs(space(1)) md(space(3));
+  gap: xs(space(1)) lg(space(3));
   margin-left: auto;
 }
 
@@ -115,6 +117,11 @@
   display: xs(none) md(inline);
 }
 
+/* The links that leave the site keep their icon alone until the header has room for every name. */
+.app-header__link-label--wide {
+  display: xs(none) lg(inline);
+}
+
 .app-header__settings {
   display: flex;
   align-items: center;
@@ -125,50 +132,6 @@
   display: xs(none) sm(flex);
   align-items: center;
   gap: space(2);
-}
-
-/* Each button is filled with its theme's color, ringed by the page's divider so it shows in
-   both modes. */
-.theme-color-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: radius(circle);
-  border: 2px solid palette(surface.main);
-  box-shadow: 0 0 0 1px palette(divider.main);
-  background: var(--theme-color);
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.15s ease;
-
-  &:hover {
-    transform: scale(1.1);
-  }
-
-  &.is-active {
-    box-shadow: 0 0 0 2px palette(surface.light), 0 0 0 4px palette(primary.main);
-  }
-
-  &:focus-visible {
-    outline: 2px solid palette(primary.main);
-    outline-offset: 4px;
-  }
-}
-
-/* Swatches of *other* themes, which the active Palette cannot give: Color identities. */
-.theme-color-btn--default {
-  --theme-color: color(purple.600);
-}
-
-.theme-color-btn--green {
-  --theme-color: color(green.600);
-}
-
-.theme-color-btn--slate {
-  --theme-color: color(slate.800);
-}
-
-.theme-color-btn--custom {
-  --theme-color: color(pink.300);
 }
 
 .theme-toggle {

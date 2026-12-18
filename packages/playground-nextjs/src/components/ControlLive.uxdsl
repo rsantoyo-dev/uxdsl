@@ -1,0 +1,65 @@
+/* The live pieces of /docs/buttons and /docs/inputs (ControlLive.tsx). A control is a role by
+   ControlSpecimen: the rule @ds-button or @ds-input would compile, asked to the family's
+   engine. The marks shared with the other pages are DocLive.uxdsl. Every value is a UXDSL
+   token, role or directive; the literals left are layout. */
+
+/* What the role leaves to the component: a button's text and its pointer. The role's own
+   rule comes after this one, so a font weight or a cursor it writes wins. */
+.ctl__control {
+  @ds-typo(body-sm);
+}
+
+button.ctl__control {
+  cursor: pointer;
+}
+
+.ctl__piece {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  margin-block: density(4);
+}
+
+.ctl__roles td:first-child,
+.ctl__states td:first-child,
+.ctl__whole {
+  white-space: nowrap;
+}
+
+/* A field, a selector or a variable is read whole, on its own line. */
+.ctl__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* A control keeps a width a field can be typed in, whatever its column. */
+.ctl__cell {
+  min-width: space(14);
+  padding: density(3);
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.ctl__named {
+  min-width: space(13);
+}
+
+/* One role in every tone, in every size. */
+/* Over the stage's own centering: the controls read from the start, on one base line. */
+.dlv__stage.ctl__grid {
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+
+.ctl__shown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: density(1);
+  margin: density(0);
+  min-width: space(12);
+}
+
+/* A field fills its place, so its place has a width. */
+.ctl__shown--inputs {
+  width: space(15);
+}

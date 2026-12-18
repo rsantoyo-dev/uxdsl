@@ -1,0 +1,61 @@
+/* The ready-made themes (ReadyThemes.tsx): one quiet line of buttons, each with the color that
+   stands for its theme. Every value is a UXDSL token, role or directive; the literals left
+   are layout (flex). */
+
+.rdy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(1) density(2);
+}
+
+.rdy__title {
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  gap: density(1);
+  color: palette(text.primary);
+  font-weight: 600;
+}
+
+.rdy__icon {
+  flex: none;
+  color: palette(primary.main);
+}
+
+.rdy__theme {
+  @ds-button(outlined primary 1 radius(pill));
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  gap: density(1);
+  padding: density(1) density(3) density(1) density(1);
+  font-weight: 600;
+}
+
+/* The color of a theme that is not the one on the page, which the active Palette cannot
+   give: a Color identity, one rule per name of src/lib/ready-themes.js. */
+.rdy__swatch {
+  flex: none;
+  width: space(5);
+  height: space(5);
+  border: border(1);
+  border-color: palette(divider.main);
+  border-radius: radius(circle);
+}
+
+.rdy__swatch--green {
+  background: color(green.600);
+}
+
+.rdy__swatch--slate {
+  background: color(slate.800);
+}
+
+.rdy__note {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+}

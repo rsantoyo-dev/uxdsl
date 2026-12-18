@@ -172,28 +172,6 @@
   }
 }
 
-.mini-theme-btn {
-  width: 16px;
-  height: 16px;
-  border-radius: radius(circle);
-  border: 1px solid palette(divider.main);
-  padding: 0;
-  cursor: pointer;
-
-  &.is-active {
-    box-shadow: 0 0 0 2px palette(primary.main);
-  }
-
-  &:focus-visible {
-    outline: 2px solid palette(primary.main);
-    outline-offset: 2px;
-  }
-}
-
-.mini-theme-btn--default { background: color(purple.600); }
-.mini-theme-btn--green { background: color(green.600); }
-.mini-theme-btn--slate { background: color(slate.800); }
-
 .mini-theme-toggle {
   width: 20px;
   height: 20px;
@@ -201,7 +179,7 @@
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: none;
+  border: border(0);
   padding: 0;
   cursor: pointer;
   color: palette(text.secondary);

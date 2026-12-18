@@ -1,22 +1,28 @@
-import DemoColors from '@/components/DemoColors'
-import PalettePlayground from '@/components/PalettePlayground'
-import WriteGet from '@/components/WriteGet'
-import { ColorRules } from '@/components/ColorDocumentation'
+import ColorsEditor from '@/components/ColorsEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  ColorIntro,
+  ColorCollectionSection,
+  ColorUse,
+  ColorDefinition,
+  ColorRules,
+} from '@/components/ColorDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
-export const metadata = { title: 'Colors & palette' }
+export const metadata = { title: 'Colors' }
 
-<PageTitle
-  title="Colors & palette"
-  subtitle="Colors are the values; the palette gives them roles, with a dark value where one differs, and components name the role."
-/>
+<PageTitle title="Colors" subtitle="The collection: families of shades and single names, one value each. The palette draws from it." />
 
-<DemoColors />
+<ColorIntro />
 
-<section id="usage" className="palette-docs__usage">
-  <PalettePlayground />
-</section>
+<ThemePartHere id="colors">
+  <ColorsEditor />
+</ThemePartHere>
 
-<WriteGet id="colors" />
+<ColorCollectionSection />
+
+<ColorUse />
+
+<ColorDefinition />
 
 <ColorRules />

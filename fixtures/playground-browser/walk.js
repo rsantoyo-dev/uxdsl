@@ -237,7 +237,10 @@ async function checkContrast(page, report, where, themeName) {
   if (JSON.stringify(nodeSignatures) !== JSON.stringify(shown.signatures)) report.fail(where, `contrast-mismatch failing pairs for ${themeName} differ from Node's (${shown.signatures.length} vs ${nodeSignatures.length})`);
   if (JSON.stringify(nodeExcepted) !== JSON.stringify(shown.excepted)) report.fail(where, `contrast-mismatch excepted pairs for ${themeName} differ from Node's (${shown.excepted ? shown.excepted.length : 'none exposed'} vs ${nodeExcepted.length})`);
   if (shown.exceptedRows !== nodeExcepted.length) report.fail(where, `contrast-mismatch the page lists ${shown.exceptedRows} excepted pair(s) for ${themeName}, Node reports ${nodeExcepted.length}`);
-  if (shown.summary.theme !== themeName) report.fail(where, `contrast-mismatch the page says theme "${shown.summary.theme}", expected "${themeName}"`);
+  // The site has two themes, Default and the visitor's own; a configured theme is on the page as
+  // the own theme started from it (its origin).
+  const onPage = shown.summary.theme === 'custom' ? shown.summary.origin : shown.summary.theme;
+  if (onPage !== themeName) report.fail(where, `contrast-mismatch the page says theme "${onPage}", expected "${themeName}"`);
   return { themeName, ...got };
 }
 
@@ -275,7 +278,16 @@ async function checkParadigm(page, report, where, inject) {
     });
   }
   const seen = [];
-  for (const width of [390, 800, 1300]) {
+  const slider = page.locator('.paradigm-frame__control input[type="range"]');
+  const [min, max] = await slider.evaluate(input => [Number(input.min), Number(input.max)]);
+  const widths = new Set([390, 800, 1300]);
+  for (const threshold of Object.values(theme.breakpoints)) {
+    if (!threshold) continue;
+    for (const width of [threshold - 1, threshold, threshold + 1]) {
+      if (width >= min && width <= max) widths.add(width);
+    }
+  }
+  for (const width of [...widths].sort((a, b) => a - b)) {
     await page.evaluate((value) => {
       const input = document.querySelector('.paradigm-frame__control input[type="range"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, String(value));
@@ -290,6 +302,16 @@ async function checkParadigm(page, report, where, inject) {
     if (Number(shown.width) !== width) report.fail(where, `paradigm-mismatch the slider set ${width}px but the frame reports ${shown.width}px`);
     if (shown.breakpoint !== expected.active) report.fail(where, `paradigm-mismatch at ${width}px the frame says breakpoint "${shown.breakpoint}", the theme says "${expected.active}"`);
     if (shown.density !== density) report.fail(where, `paradigm-mismatch at ${width}px the frame's --uxdsl__density__4 is "${shown.density}", the theme says ${expected.value} = "${density}"`);
+    // A correct theme variable alone doesn't prove the example actually consumes it.
+    const padding = await page.frameLocator('.paradigm-frame__iframe').locator('.card').evaluate(card => {
+      const probe = card.ownerDocument.createElement('div');
+      probe.style.paddingTop = 'var(--uxdsl__density__4)';
+      card.appendChild(probe);
+      const value = getComputedStyle(probe).paddingTop;
+      probe.remove();
+      return value;
+    });
+    if (shown.padding !== padding) report.fail(where, `paradigm-mismatch at ${width}px card padding is ${shown.padding}, expected ${padding}`);
     seen.push(`${width}px: ${shown.breakpoint}, density(4) = ${shown.density} (${shown.padding}), h2 ${shown.fontSize}`);
   }
   return seen;
@@ -325,14 +347,18 @@ async function walk(browser, { routes, widths, schemes, inject = null, focusWidt
       }
       process.stdout.write(`  ${scheme} ${route}\n`);
     }
-    // The contrast page against Node, for the default theme and after switching theme in the header.
+    // The contrast page against Node, for the default theme and for a ready-made theme: chosen on
+    // the home page, it is the visitor's own theme, which the next page opens from the browser's storage.
     if (routes.includes('/docs/accessibility')) {
       where = `/docs/accessibility ${scheme}`;
       await page.setViewportSize({ width: 1280, height: 900 });
       await load(page, `http://localhost:${PORT}/docs/accessibility`);
       for (const themeName of contrastThemes) {
         if (themeName !== 'default') {
-          await page.locator(`#AppHeader .theme-color-btn--${themeName}`).first().click();
+          await load(page, `http://localhost:${PORT}/`);
+          await page.locator(`[data-ready-theme="${themeName}"]`).first().click();
+          await page.waitForTimeout(300);
+          await load(page, `http://localhost:${PORT}/docs/accessibility`);
           await page.waitForTimeout(300);
         }
         const compareAs = inject === 'contrast-mismatch' ? (themeName === 'default' ? 'slate' : 'default') : themeName;

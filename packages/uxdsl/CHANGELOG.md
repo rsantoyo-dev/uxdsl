@@ -45,8 +45,117 @@ them. See `docs/releases/0.5.0-beta.9.md`.
   with the theme.
 - In the browser, `applyTheme` and the rest of `uxdsl/runtime`'s theme API
   replace the per-token setters.
+- A role's edge is two fields: `border` names a Border token and
+  `border-color` paints it. A theme that wrote a role's color inside its
+  `border` writes `border-color` instead.
 - Some colors, focus rings and disabled states of the base theme change: read
   the `Visual changes` tables before upgrading.
+
+### Catalog and contrast-exception wording (documentation audit)
+
+No compiled CSS, theme value or contrast result changes. Texts a tool reads:
+
+- `DIAGNOSTIC_CATALOG`: the Surface, Button and Input map entries describe
+  role objects; `UXD_SURFACE_FIELD` names its seven fields, `border-color`
+  included; `UXD_EDGE_ARGUMENT` and `UXD_SHADOW_ARGUMENT` cover no argument as
+  well as more than one; `UXD_THEME_PERSIST` says which failures are a warning
+  and which return `ok: false`; `UXD_EDGE_MAP`, `UXD_DENSITY_KEY`,
+  `UXD_SURFACE_REFERENCE` and `UXD_DIRECTIVE_UNKNOWN` are reworded.
+- `theme/base.contrast-exceptions.json`: the `surface` pattern's reason gives
+  the ratios its `dark` reaches as hover and selected text (3.13:1, 3.21:1).
+  Its id, pattern and the pairs it covers are unchanged.
+
+### `applyTheme` and per-tone variants
+
+#### Fixed
+
+- A patch that makes a Button/Input state value tone-independent
+  (`hover.bg: "palette(error.main)"`) now reaches toned components. Its
+  per-tone variants left the managed stylesheet, but a theme compiled into
+  the CSS (`@uxdsl theme;`) kept them with the old value, beating the
+  fallback. The managed stylesheet now resets each variant the project's
+  theme defines and the applied one does not (`initial`).
+
+#### Visual changes
+
+- None at build time.
+
+### A role's edge is a Border token and a color: `border-color`, `underline-color`
+
+Surfaces, Buttons and Inputs gain the field `border-color`, and Inputs
+`underline-color`. In a role, `border` names a Border token, which gives the
+edge its width and style at every breakpoint, and `border-color` paints it; a
+role that defines no `border-color` shows the token's own color. `underline`
+and `underline-color` are the same pair for an Input's bottom edge. The base
+roles are written that way, so the edges of `@ds-surface`, `@ds-button` and
+`@ds-input` follow the theme's `borders` instead of a `1px solid` written
+into each role.
+
+| Base role | Before | Now |
+| --- | --- | --- |
+| `surfaces.contained` | `border: 1px solid palette(surface.dark)` | `border: border(1)`, `border-color: palette(surface.dark)` |
+| `surfaces.outlined` | `border: 1px solid palette(neutral.main)` | `border: border(1)`, `border-color: palette(neutral.main)` |
+| `surfaces.flat` | `border: none` | `border: border(0)` |
+| `buttons.outlined` `hover`, `selected` | `border: 1px solid tone(dark)`, `1px solid tone(main)` | `border-color: tone(dark)`, `tone(main)` |
+| `inputs.contained`, `inputs.outlined` `focus`, `invalid` | `border: 1px solid tone(main)`, `1px solid palette(error.main)` | `border-color: tone(main)`, `palette(error.main)` |
+| `inputs.underline` | `border: none`, `underline: 1px solid palette(neutral.dark)` | `border: border(0)`, `underline: border(1)`, `underline-color: palette(neutral.dark)` |
+| `inputs.underline` `focus`, `invalid` | `underline: 1px solid tone(main)`, `1px solid palette(error.main)` | `underline-color: tone(main)`, `palette(error.main)` |
+
+A toned `outlined` Surface keeps its `border` token and takes the tone's
+`main` as `border-color` (it used to write `1px solid` itself).
+`checkThemeContrast` reads the color longhand and now checks an Input's
+bottom edge too: the base theme reports 1032 pairs checked, 0 failing, 116
+excepted (1004/0/111 before). The 5 new excepted pairs are the `underline`
+Input's focus edge in the canvas-identity tones, the class the three shipped
+patterns already cover. A `border-color` that names its sides apart
+(`#ffffff #000000`) is checked side by side, each color against the page,
+instead of by its last color alone.
+
+#### Breaking
+
+- **A `border` written alone keeps the color the role already has.** The
+  directive emits `border` and then `border-color`, so a theme that set
+  `surfaces.contained.border: "2px solid palette(brand.dark)"` now gets a
+  2px edge in `palette(surface.dark)`. Write the color where it belongs:
+  `"border": "border(2)", "border-color": "palette(brand.dark)"`. The same
+  holds for a custom Surface role (it inherits `contained`'s `border-color`),
+  for the `outlined` Button's `hover` and `selected` states, for the
+  `contained` and `outlined` Inputs' `focus` and `invalid` states, and for
+  `underline`/`underline-color` on the `underline` Input. A state the base
+  role gives no `border-color` (a `contained` Button's `hover`) still takes
+  a whole `border` value, color included. A `border` declaration written in
+  a stylesheet after the directive is unchanged: it resets all three.
+- **The variables of those states are renamed with their field.**
+  `--uxdsl__button__outlined-hover-border` and `-selected-border`,
+  `--uxdsl__input__contained-focus-border`, `-invalid-border` (and
+  `outlined`'s) are now `…-border-color` and hold a color;
+  `--uxdsl__input__underline-focus-underline` and `-invalid-underline` are
+  `…-underline-color`. `--uxdsl__surface__contained-border` and
+  `--uxdsl__surface__outlined-border` now hold `var(--uxdsl__border__1)`,
+  next to the new `--uxdsl__surface__contained-border-color` and
+  `--uxdsl__surface__outlined-border-color`. A stylesheet that reads one of
+  the old names directly has to follow.
+- **Surface roles named `x` and `x-border` collide**:
+  `UXD_SURFACE_NAME_COLLISION`, because `x.border-color` and
+  `x-border.color` produce the same variable. Rename one of the two.
+- **At run time, a `border-color` on a role or state that has none is a
+  structural change.** `applyTheme({ surfaces: { flat: { "border-color": … } } })`
+  is refused with `UXD_THEME_STRUCTURE`, like any field a build did not
+  compile; changing a `border-color` that exists, or `borders.1`, applies
+  live.
+
+#### Visual changes
+
+- None with the base theme's own `borders`: `border(1)` is `1px solid`, and
+  each role paints it with the color it had.
+- **A theme that changed `borders.0` or `borders.1` now sees it on every
+  role.** With `"borders": { "1": "xs(1px solid …) md(2px solid …)" }`, the
+  `contained` and `outlined` Surfaces, every Button and Input built on them
+  and the `underline` Input's bottom edge are 2px from `md` up; they stayed
+  1px before. The color is still each role's `border-color`, not the
+  token's.
+- **`flat` and the `underline` Input follow `borders.0`** where they wrote
+  `none`; the base value of `borders.0` is `none`.
 
 ### The release candidate: Node 20.19 or later, and the release gate (MIG-B9-91)
 
@@ -457,6 +566,49 @@ None: no compiled output changes.
   CSS (for example `.a { v: var(--uxdsl__space__2); } .b { v: 6px; }` where
   it got `.a { v: 1; } .b { v: 1; }`). Every other compiled output, the
   Bootstrap corpus and the theme CSS are byte-identical.
+
+### A theme file created while a watch runs is loaded, `init` detects Next.js and Vite by their package, and its next steps fit a terminal
+
+Found by following the quick start as written, which starts the watch first
+and adds `uxdsl.theme.json` afterwards.
+
+- **A theme file created during a session is loaded, on every host.** Each
+  host registered only the theme file that existed when it started, so one
+  created afterwards changed nothing until a restart. With discovery on (no
+  `theme` option, `discoverTheme` not `false`), every name the file can have
+  and no file has yet (`uxdsl.theme.cjs`, `uxdsl.theme.js`,
+  `uxdsl.theme.json`) is now registered:
+  - `uxdsl build --watch` follows them next to the config, and rebuilds every
+    entry when one is created, edited or deleted. The theme file is followed
+    through its directory only, not also as a watch target: as a target, its
+    appearing or disappearing recreated the watcher, and a theme file
+    created while the new one armed its directories was missed;
+  - `uxdsl/webpack` registers them with `this.addMissingDependency()`, on a
+    compile that succeeds and on one that fails;
+  - `uxdsl/vite` adds them with `addWatchFile` from a new `transform` hook
+    (dev server and `vite build --watch`), and from a load that fails;
+  - `uxdsl/postcss` reports each as a `missing-dependency` message, which
+    postcss-loader (Next.js's included) hands to webpack.
+  An explicit `theme` or `discoverTheme: false` registers none.
+- **`uxdsl init` detects a framework by its package too.** Next.js is
+  detected by `next` in the project's `dependencies` or `devDependencies`, or
+  by `next.config.{js,mjs,ts,mts}`; Vite by `vite` there, or by
+  `vite.config.{js,mjs,cjs,ts,mts,cts}`. It used to look only for
+  `next.config.{js,mjs,ts}` and `vite.config.{js,ts}`, so a Next.js project
+  with no config file got no `postcss.config.js` and no notice. A package
+  whose name merely starts the same (`next-themes`, `vitest`) detects nothing.
+- **`init`'s next steps are wrapped.** Steps 1 and 3 were single lines of 186
+  and 98 columns; no line it prints is now wider than 100.
+
+Known limits: after a build that failed under `vite build --watch`, a theme
+file created under polling, on Linux or on Windows is seen only under the
+first of its names (`uxdsl.theme.cjs`); `vite build --watch` on Vite 8 was not
+tried; and the `missing-dependency` message was verified as a message, not in
+a running `next dev`.
+
+#### Visual changes
+
+None: compiled output and the theme CSS are byte-identical.
 
 ### Every host's watch recovers after a failed compile, and the adapters' errors are located (MIG-B9-39)
 

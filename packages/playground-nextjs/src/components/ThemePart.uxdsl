@@ -1,0 +1,193 @@
+/* One part of the theme, as the Live theme handler shows it (ThemePart.tsx): in the handler's
+   list, and on the documentation page of the part. The classes keep the handler's prefix: it
+   is the same row in both places. Every value is a UXDSL token, role or directive; the
+   literals left are layout (flex) and the motion of a row. */
+
+/* One part: a header that opens and closes it, and its panel. */
+.lth__part {
+  @ds-surface(outlined radius(3));
+
+  padding: density(0);
+  /* A part that is an address (#surfaces) stops below the page's bars. */
+  scroll-margin-top: space(12);
+  background: palette(surface.main);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover,
+  &.is-open {
+    border-color: palette(primary.main);
+  }
+
+  &:hover {
+    box-shadow: shadow(2);
+  }
+}
+
+.lth__part-heading {
+  margin: density(0);
+}
+
+.lth__part-header {
+  @ds-button(flat 2 radius(3));
+  @ds-typo(body-sm);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: density(3);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The drawing, in a box of one size so the names line up and the rows are the same height. */
+.lth__part-spec {
+  @ds-surface(flat radius(2));
+
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: xs(space(11)) md(space(12));
+  height: space(8);
+  padding: density(0);
+  background: palette(primary.main, 0.08);
+}
+
+.lth__part-name {
+  display: flex;
+  flex: xs(1) md(0 1 15rem);
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lth__part-label {
+  @ds-typo(subtitle2);
+
+  /* A heading where the part stands on its own page. */
+  margin: density(0);
+  color: palette(surface.contrast);
+  font-weight: 700;
+}
+
+.lth__part-hint {
+  @ds-typo(caption);
+
+  color: palette(text.secondary);
+}
+
+/* What the theme has in this part now. On a phone the header is the drawing and the name. */
+.lth__part-facts {
+  display: xs(none) md(flex);
+  flex: 1;
+  flex-wrap: wrap;
+  gap: density(1);
+  min-width: 0;
+}
+
+.lth__fact {
+  @ds-surface(outlined 1 radius(pill));
+  @ds-typo(caption);
+
+  padding-inline: density(2);
+  color: palette(text.secondary);
+  white-space: nowrap;
+}
+
+.lth__part-changed {
+  @ds-surface(contained primary 1 radius(pill));
+  @ds-typo(caption);
+
+  flex: none;
+  padding-inline: density(2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lth__part-chevron {
+  flex: none;
+  color: palette(primary.main);
+  transition: transform 0.15s ease;
+}
+
+.lth__part.is-open .lth__part-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lth__part,
+  .lth__part-chevron {
+    transition: none;
+  }
+}
+
+.lth__part-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: density(3);
+  border-top: border(1);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.lth__part-close {
+  @ds-button(flat primary 1);
+  @ds-typo(caption);
+
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: density(1);
+  margin-top: density(3);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The part on its own page (ThemePartHere): it stands open, so its header is a heading and a
+   link to the other parts, not a button. */
+.lth__part--standing {
+  box-shadow: shadow(2);
+}
+
+.lth__part-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: density(2) density(3);
+  padding: density(2);
+}
+
+.lth__part-summary {
+  @ds-typo(body-sm);
+
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: density(3);
+  min-width: 0;
+}
+
+/* Where the part comes from, above its name. */
+.lth__part-from {
+  @ds-typo(caption);
+
+  color: palette(primary.main);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.lth__part-all {
+  @ds-button(flat primary 1);
+  @ds-typo(caption);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: density(1);
+  font-weight: 600;
+  text-decoration: none;
+}

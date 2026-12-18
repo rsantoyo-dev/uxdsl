@@ -7,6 +7,7 @@
 
 import captures from '@/generated/compiler-captures.json'
 import { DIAGNOSTIC_CATALOG } from 'uxdsl/language'
+import { Marked } from './Marked'
 
 type Diagnostic = { code: string; title: string; source: string; theme: unknown; argv: string[]; exit: number; stderr: string }
 
@@ -23,7 +24,7 @@ export function DiagnosticsList() {
           </>) : null}
           <p className="cap-note"><code>src/example.uxdsl</code></p>
           <pre className="cap-terminal"><code>{d.source.trimEnd()}</code></pre>
-          <pre className="cap-terminal"><code><span className="cap-terminal__prompt">$ uxdsl {d.argv.join(' ')}</span><span className="cap-terminal__err">{`\n${d.stderr.trimEnd()}`}</span></code></pre>
+          <pre className="cap-terminal"><code><span className="cap-terminal__prompt">$ npx uxdsl {d.argv.join(' ')}</span><span className="cap-terminal__err">{`\n${d.stderr.trimEnd()}`}</span></code></pre>
         </details>
       ))}
     </div>
@@ -31,8 +32,8 @@ export function DiagnosticsList() {
 }
 
 const OWNERS: Array<[string, string]> = [
-  ['compiler', 'The compiler (your stylesheet)'],
-  ['theme', 'The theme (validateTheme and the engines, build and run time alike)'],
+  ['compiler', 'Reported by the compiler (stylesheets, options and the reference check)'],
+  ['theme', 'Reported by the theme validator and the family engines, at build and at run time (a theme value, or a directive naming a role, tone or size)'],
   ['runtime', 'The browser runtime (returned on a result, never thrown)'],
   ['core', "compile()'s Sass stage (protect and Dart Sass, before the plugin)"],
 ]
@@ -52,8 +53,8 @@ export function DiagnosticsCatalog() {
               <tbody>{rows.map(([code, entry]) => (
                 <tr key={code} id={code.toLowerCase()} data-code={code}>
                   <td><code>{code}</code>{captured.has(code) ? <> <a href={`#capture-${code.toLowerCase()}`}>example</a></> : null}</td>
-                  <td>{entry.meaning}</td>
-                  <td>{entry.fix}</td>
+                  <td><Marked text={entry.meaning} /></td>
+                  <td><Marked text={entry.fix} /></td>
                 </tr>
               ))}</tbody>
             </table>

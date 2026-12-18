@@ -15,8 +15,10 @@ export function BorderAgentGuidance() {
         <li>Rebuild and check breakpoint boundaries, box sizing, content area, layout shifts, states and edge contrast. Keep accessible focus indicators.</li>
       </ul>
       <p><strong>Decision rule:</strong> Choose a shared Border for a shared edge treatment. Use local longhands for intentional exceptions. Change the theme only for a shared change.</p>
-      <h3>Agent reasoning example</h3>
-      <p>For “make only the selected card&apos;s border dashed,” retain its preset and add a local dashed style after it. The shared variable changes do not reset that longhand. Check its responsive widths and confirm unselected cards keep their existing style.</p>
+      <h3>Change only the selected card</h3>
+      <pre><code className="language-css">{`.card { border: border(1); }
+.card.is-selected { border-style: dashed; }`}</code></pre>
+      <p>Check both states at each breakpoint. The selected card keeps the shared width and color. For a Surface, check whether the role also sets <code>border-color</code>.</p>
     </AgentGuidance>
     <AgentGuidance id="ai-radii-guide" title="How an AI agent should use Radii">
       <p><strong>Responsibility: maintain shared corner shapes and their responsive behavior.</strong> Preserve intent, not just the current computed value.</p>
@@ -29,8 +31,11 @@ export function BorderAgentGuidance() {
         <li>Rebuild and inspect breakpoint boundaries, nested corners, images, overflow, focus outlines and different aspect ratios.</li>
       </ul>
       <p><strong>Decision rule:</strong> Choose a configured Radius for shared corner styling. Define its progression in the theme. Use native CSS for deliberate independent shapes.</p>
-      <h3>Agent reasoning example</h3>
-      <p>For “make every card using radius-2 rounder on desktop,” inspect all consumers and the configured desktop threshold, update that preset&apos;s progression, rebuild and verify mobile, boundary widths and desktop. Keep components using <code>radius(2)</code>.</p>
+      <h3>Round only the cards that need it</h3>
+      <p>Before editing <code>radii[&quot;2&quot;]</code>, check which Surfaces and controls use it. If only cards should change at <code>lg</code>, define a card preset in the theme and use it on those cards.</p>
+      <pre><code className="language-json">{`{ "radii": { "card": "xs(space(2)) lg(space(4))" } }`}</code></pre>
+      <pre><code className="language-css">{`.card { @ds-surface(contained radius(card)); }`}</code></pre>
+      <p>With the base theme, the card keeps its original padding and its corners change from <code>space(2)</code> to <code>space(4)</code> at 1024px. Other uses of <code>radius(2)</code> still switch to <code>space(3)</code>.</p>
     </AgentGuidance>
   </>
 }

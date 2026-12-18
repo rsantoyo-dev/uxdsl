@@ -1,22 +1,37 @@
-import DemoSurfaces from '@/components/DemoSurfaces'
+import SurfacesEditor from '@/components/SurfacesEditor'
 import SurfaceGrid from '@/components/SurfaceGrid'
-import WriteGet from '@/components/WriteGet'
-import { SurfaceRules } from '@/components/SurfaceDocumentation'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  SurfacesIntro,
+  SurfaceRolesSection,
+  SurfaceDirective,
+  SurfacesUse,
+  SurfacesDefinition,
+  SurfacesRules,
+} from '@/components/SurfaceDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Surfaces' }
 
 <PageTitle
   title="Surfaces"
-  subtitle="A container role composes padding, corners, colors, border and shadow from the theme; a component names the role."
+  subtitle="A container with a name: a component names the role, the theme says its padding, corners, colors, border and shadow."
 />
 
-<DemoSurfaces />
+<SurfacesIntro />
 
-<WriteGet id="surfaces" />
+<ThemePartHere id="surfaces">
+  <SurfacesEditor />
+</ThemePartHere>
 
-<SurfaceRules />
+<SurfaceRolesSection />
 
-<section id="productivity">
-  <SurfaceGrid />
-</section>
+<SurfaceDirective />
+
+<SurfacesUse />
+
+<SurfaceGrid />
+
+<SurfacesDefinition />
+
+<SurfacesRules />

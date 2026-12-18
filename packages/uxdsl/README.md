@@ -55,7 +55,8 @@ built in); `build` compiles the entry once
 to a plain `.css` file you import from your app like any other stylesheet.
 `npx uxdsl build --watch` recompiles as you edit (it follows every entry and
 every file Dart Sass loaded, and the config's `watch` globs add paths —
-"Watch mode" in the CLI guide). See
+"Watch mode" in the CLI guide). A theme file created, edited or deleted while
+it runs is picked up too, under any of its names. See
 [the CLI guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/cli.md) for the full setup
 (Next.js/Vite detection, `uxdsl:build`/`uxdsl:watch` scripts, multi-entry
 projects).
@@ -277,8 +278,8 @@ compiles to:
 @media (min-width: 1280px) { .card { padding: 1.5rem; } }
 ```
 
-Any property accepts any of the five breakpoints (`xs sm md lg xl`) —
-write the value once per breakpoint you care about, get the media queries
+Responsive declarations accept the theme’s breakpoint names (the defaults are `xs sm md lg xl`).
+Write the value once per breakpoint you care about, get the media queries
 generated for you. `!important` on a responsive value is kept at every
 breakpoint, not just the base one — `padding: xs(1rem) md(2rem)
 !important;` compiles to `!important` in both the base rule and the
@@ -291,7 +292,7 @@ generated `@media` block.
 ```
 
 `palette(primary)` resolves to `primary.main` by default —
-`palette(primary.contrast)` reaches a specific shade the same way. Both
+`palette(primary.contrast)` selects the foreground variant the same way. Both
 compile to `var(--uxdsl__palette__primary-main)`/`...-contrast`: every
 UXDSL-generated custom property follows the same
 `--uxdsl__<family>__<key>` shape, so it's unmistakable in devtools.
@@ -340,7 +341,7 @@ that works in the theme file works here — see
 [Applying a theme at run time](#applying-a-theme-at-run-time-applytheme).
 
 <p align="center">
-  <a href="https://uxdsl.vercel.app/">
+  <a href="https://uxdsl.io/">
     <strong>Explore Smart Mixins, Theming and Component Packs in the full docs & playground &rarr;</strong>
   </a>
 </p>
@@ -351,7 +352,7 @@ that works in the theme file works here — see
 
 ## Breakpoints (source of truth)
 
-The default breakpoint map is centralized and exported from the runtime:
+Import the default breakpoint map from the theme entry point.
 
 - `uxdsl/theme` → `DEFAULT_BREAKPOINTS`
 
@@ -361,7 +362,11 @@ Canonical defaults:
 { xs: 0, sm: 480, md: 768, lg: 1024, xl: 1280 }
 ```
 
-Use this exported constant in integrations instead of duplicating literal values.
+Use this constant for base defaults. For a customized project, read the resolved
+theme’s breakpoints. With `flex-direction: xs(column) md(row)`, the base theme
+switches to a row at 768px. Moving `md` to 800px keeps the column at 799px
+and switches to a row at 800px. At 1024px, `lg` is active and `md(row)` still
+supplies the direction.
 
 **The theme is the only place a breakpoint is configured.** A project changes
 or adds a threshold in its theme's `breakpoints` family (`{ "breakpoints":
@@ -410,12 +415,11 @@ stays as written. It works anywhere an `@media` may be written, on both paths
 ```css
 @media (--lg) { .nav { display: flex; } }
 @media print and (--md) { .nav { display: none; } }
-@media (--xs) { .nav { color: red; } }  /* UXD_BREAKPOINT_CONTEXT: the base breakpoint has no query */
 ```
 
 Theme names match in any case (`(--LG)` is `lg`). A literal query such as
 `@media (min-width: 1024px)` is plain CSS and is never rewritten. The base
-breakpoint (`xs`) has no query, so `(--xs)` fails; so does `@media (--lg)`
+breakpoint (`xs`) has no query, so `(--xs)` fails with `UXD_BREAKPOINT_CONTEXT`. Write base rules outside the media block. The same diagnostic applies to `@media (--lg)`
 under `@keyframes` (or `@font-face`, `@page`, `@counter-style`), and a
 breakpoint name outside parentheses (`@media --lg`, what Sass prints for an
 unquoted `$query: (--lg)`; quote it). Only `@media` preludes are rewritten:
@@ -511,7 +515,7 @@ has replaced `(--gutter)` in a prelude, a `var(--gutter)` left in the same
 prelude does not make it fail.
 
 <p align="center">
-  <a href="https://uxdsl.vercel.app/docs/home">
+  <a href="https://uxdsl.io/docs/introduction">
     <strong>Explore the Full Docs &rarr;</strong>
   </a>
 </p>
@@ -781,9 +785,37 @@ next to `densities.0` (`0`), `radii.0` (`0`) and `shadows.0` (`none`), so
 `space(0)`, `border(0)`, `density(0)`, `radius(0)` and `shadow(0)` all
 resolve with no theme of the project's own and "no edge" stays a token
 (`border: border(0)`) rather than a literal. The shipped ranges are
-`spacing` 0–16, `densities` 0–15 (each referencing `spacing` 1–16),
+`spacing` 0–16, `densities` 0–15 (zero is literal, levels 1–15 use `spacing` 1–16),
 `radii` 0–5, `borders` 0–5, `shadows` 0–5; a key is a position in the
 scale, not a pixel count.
+
+---
+
+## Shared box shadows
+
+Define a preset under `shadows` and select it with `box-shadow: shadow(card)`.
+For example, this project adds a card shadow without changing the base
+`shadow(2)` used by the contained Input on focus.
+
+```json
+{
+  "shadows": {
+    "card": "xs(0 1px 2px color(black, 0.08)) md(0 1px 2px color(black, 0.08), 0 6px 16px color(black, 0.12))",
+    "inset": "inset 0 space(1) space(3) color(black, 0.2)"
+  }
+}
+```
+
+```css
+.card { box-shadow: shadow(card); }
+.well { box-shadow: shadow(card), shadow(inset); }
+```
+
+Each breakpoint replaces the entire list. With the base thresholds, the
+card has one layer below 768px and two from 768px up. The well adds one
+inner layer at both sizes. Commas inside color functions stay inside the
+layer. Use `shadow(0)` on its own because the base value `none` invalidates
+a comma-separated shadow list.
 
 ---
 
@@ -802,8 +834,20 @@ token key the standalone `radius()`/`shadow()` value functions accept:
 @ds-input(contained 2 shadow(0));
 ```
 
-The override replaces only that one property — `size`'s padding is
-untouched, and the two overrides are independent of each other. Each may
+A numeric size requires a key shared by Density and Radius, even when
+the directive also supplies a radius override. The base theme includes
+`density(6)` and ends its numbered radii at 5. Using size 6 on a Surface
+therefore triggers `UXD_SURFACE_SIZE`. For independent padding, omit
+the size and set the padding after the directive.
+
+```css
+.panel {
+  @ds-surface(outlined radius(2));
+  padding: density(6);
+}
+```
+
+A radius or shadow argument changes only its own property. Each may
 appear once: a repeated `radius()` or `shadow()` fails as
 `UXD_SURFACE_ARGUMENT`/`UXD_BUTTON_ARGUMENT`/`UXD_INPUT_ARGUMENT`, and an
 undefined key as `UXD_SURFACE_REFERENCE` (the standalone functions report
@@ -1005,7 +1049,7 @@ Every custom property this compiler emits or consumes carries the shared
 `--uxdsl__density__2`, `--uxdsl__radius__2`/`--uxdsl__border__1`,
 `--uxdsl__shadow__1`, `--uxdsl__surface__contained-padding`,
 `--uxdsl__button__contained-hover-bg`,
-`--uxdsl__input__outlined-focus-border`, `--uxdsl__typography__h1-font-size`,
+`--uxdsl__input__outlined-focus-border-color`, `--uxdsl__typography__h1-font-size`,
 `--uxdsl__font__ui`, `--uxdsl__palette__primary-main`,
 `--uxdsl__color__gray-300`. One shared, always-`uxdsl__`-prefixed
 namespace is what makes a UXDSL-generated variable unambiguous to spot in
@@ -1155,10 +1199,10 @@ Stability phase 5 (audit DE-8 / T7) freezes what has been shipping since
   is the only mode and `palette` the only family it can carry (the validator
   refuses anything else as `UXD_THEME_INVALID`); every other family —
   spacing, radii, shadows, surfaces, typography — has one value for both
-  modes. A dark palette key you leave out inherits the light value for that
-  key (objects merge by key, so `modes: {}` changes nothing and there is no
+  modes. A variant uses its light definition only if neither the project
+  nor the base theme defines a dark override. Overrides merge by key, so `modes: {}` changes nothing and there is no
   "disable dark mode" override; a project that wants one look in both modes
-  repeats its light values under `modes.dark.palette`). Generalizing to
+  repeats its light values under `modes.dark.palette`. Generalizing to
   `modes.<name>` later is additive and not promised.
 - A dark palette value is written in the same grammar as a light one: a
   literal, `color(family.shade)` or `palette(role.variant)`; the base theme
@@ -1277,7 +1321,10 @@ reference — always `var(<per-tone>, var(<role's own>))` — falls back to the
 role's own variable. That halves the size of the theme block for the base
 theme (745 → 591 declarations; the 154 dropped ones were byte-identical
 copies). Read a component's value through that fallback, never by looking
-up the per-tone name alone.
+up the per-tone name alone. When a patch drops a variant the project's
+compiled theme defines, `applyTheme` resets it to `initial` so the fallback
+applies: its managed stylesheet then ends with a rule such as
+`:root { --uxdsl__button__contained-tone-primary-hover-bg: initial; }`.
 
 ### What the base Button and Input roles ship as states
 
@@ -1341,7 +1388,10 @@ what PostCSS/the runtime actually emit. An unresolvable color reference
 always fails the check (never a silent pass, never treated as a 0 ratio).
 A `disabled` state is still computed and listed in `report.checked`, but
 never blocks `report.passed` on its own (`exempt: true`) — WCAG itself
-does not hold inactive controls to the normative threshold.
+does not hold inactive controls to the normative threshold. A role's
+`border-color` that names its sides apart (`#ffffff #000000`) is one
+`border` pair per distinct color, each against the page; an Input's bottom
+edge reads the bottom side.
 
 **Exceptions** (`uxdsl/theme/base.contrast-exceptions.json`) cover
 a finding that is unsupported *by the nature of the role* — never a color
@@ -1401,9 +1451,10 @@ of phase 3's three findings — `inputs.*.base.placeholder` follows the
 requested tone on `contained`, the only Input role whose background
 actually tints — and stability phase 5 (`0.5.0-beta.9`) closed
 the rest: `checkThemeContrast(resolveTheme(), { exceptions })` with the
-shipped exceptions file reports **`passed: true` — 1004 pairs checked, 0
-failing, 111 excepted, no exception issue** (824/0/98 before the same phase
-added the Button `focusvisible`/`disabled` states), and `uxdsl theme --contrast` in
+shipped exceptions file reports **`passed: true` — 1032 pairs checked, 0
+failing, 116 excepted, no exception issue** (824/0/98 before the same phase
+added the Button `focusvisible`/`disabled` states; 1004/0/111 before the
+underline Input's bottom edge was checked), and `uxdsl theme --contrast` in
 a project with no theme override exits 0 with the same report. What
 changed: `warning` was re-chosen for light mode (`main` `#b45309`, `dark`
 `#92400e`, `contrast` `#ffffff`) and given its own dark-mode `dark`
@@ -1412,7 +1463,7 @@ and hover gray) and `light.dark` (`#334155`) were corrected — the
 CHANGELOG's "Visual changes" table has every before/after; and the
 canvas-identity families (`light`/`dark`/`surface` used as a tone, drawing
 their own color on the page) are excepted as the structural class they are,
-three patterns, every covered pair still listed. The 111 excepted pairs are
+three patterns, every covered pair still listed. The 116 excepted pairs are
 all of that class; reverting any corrected value makes the gate fail again,
 not through an exception (`test/base-theme-contrast.test.js`).
 
@@ -1491,10 +1542,25 @@ encoding instead of drifting from what the compiler itself emits.
 
 ### What `@ds-typo` emits
 
-**MIG-B6-17 (FEAT-008).** `@ds-typo(role)` emits exactly one declaration per
-field the effective theme defines for that role — the role's own fields layered
-over `default`'s, the same composition the variable generator uses — and nothing
-else. Every declaration is a bare `var(--uxdsl__typography__<role>-<suffix>)`
+Choose HTML headings for the document hierarchy. A section heading can
+use a different visual role, for example `<h2 class="delivery-title">`
+styled with `.delivery-title { @ds-typo(h1); }`.
+
+UXDSL merges a project override into the base role field by field, then
+fills missing fields from `typography_details.default`. Each field replaces
+its entire progression. For example, this override keeps the base `h1`
+weight of 700 and replaces its responsive line height with 1.25 at every width.
+
+```json
+{
+  "typography_details": {
+    "h1": { "lineHeight": "1.25" }
+  }
+}
+```
+
+`@ds-typo(role)` emits one declaration per field of the resolved role.
+Every declaration is a bare `var(--uxdsl__typography__<role>-<suffix>)`
 with **no literal fallback**, so the directive can never apply a value your
 theme did not ask for:
 
@@ -1517,13 +1583,10 @@ theme did not ask for:
 }
 ```
 
-A field the theme does not define is simply not emitted — the element keeps
-whatever it inherits, or the browser default. In particular the directive does
-**not** reset `text-transform`, `font-style` or `text-decoration`, and never
-emits `opacity` (not a typography field at all). Define the field in
-`typography_details` when that value is the intended design; see the beta.6
-CHANGELOG entry for the exact before/after list and a recipe to restore the
-previous behaviour.
+Fields absent from both the role and `default` follow the normal CSS cascade.
+For example, the base `caption` leaves `text-transform`, `font-style` and
+`text-decoration` untouched. Typography rejects `opacity` as an unknown field.
+For muted text, add `color: palette(text.secondary);` to the component.
 
 **Precedence** follows the directive's position in the rule, like any other
 declaration: `.a { @ds-typo(h1); font-size: 3rem; }` keeps `3rem`, while
@@ -1973,17 +2036,20 @@ product's design, not an accident — you write only what differs. What is easy 
 miss is that "key by key" reaches all the way down:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00" } } }
+{ "palette": { "primary": { "main": "color(green.700)" } } }
 ```
 
-You now have a green `primary.main` **and the base theme's purple
+In light mode you now have a green `primary.main` **and the base theme's purple
 `primary.dark`, `primary.light` and white `primary.contrast`.** Nothing is
 wrong, and nothing warns: your button is green, and its `:hover` — which uses
 `primary.dark` — is purple. To change the hover too, override `dark` as well:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00", "dark": "#007700", "contrast": "#ffffff" } } }
+{ "palette": { "primary": { "main": "color(green.700)", "dark": "color(green.900)", "contrast": "color(white)" } } }
 ```
+
+Dark mode still uses the base theme’s `color(purple.200)` for `primary.main`.
+Change `modes.dark.palette.primary` to adjust that mode too.
 
 The same applies to a `typography_details` role: setting `h1.fontSize` keeps the
 base's `fontWeight` and `lineHeight` for that role.
@@ -2088,7 +2154,7 @@ with `UXD_THEME_STRUCTURE`, naming what changed and telling you to rebuild:
 
 | Rejected — rebuild required | Allowed — applied immediately |
 | --- | --- |
-| Adding or removing a `typography_details` field | Changing any token's value |
+| Changing which fields an existing typography role emits | Changing any token's value |
 | Introducing a state a role does not emit (`active`, say) | Responsive expressions over the same thresholds |
 | Changing the Surface a Button or Input composes from | Dark-mode (`modes.dark`) colors |
 | Moving an existing breakpoint threshold | Adding a new token or breakpoint name |

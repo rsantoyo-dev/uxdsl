@@ -1,0 +1,50 @@
+/* The live pieces of /docs/typography (TypographyLive.tsx). A sample's type is TypeSample's:
+   the declarations @ds-typo would write. The marks shared with the other token pages are
+   DocLive.uxdsl. Every value is a UXDSL token, role or directive; the literals left are
+   layout (flex). */
+
+/* The scale: a role per row, a breakpoint per column. Nothing wraps, the table scrolls. */
+.tyd__scale th,
+.tyd__scale td {
+  white-space: nowrap;
+}
+
+.tyd__sample {
+  display: block;
+  color: palette(surface.contrast);
+}
+
+/* One role, field by field. */
+.tyd__fields {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  margin-block: density(4);
+}
+
+.tyd__specimen {
+  @ds-surface(outlined 3);
+
+  margin: density(0);
+  overflow-wrap: anywhere;
+}
+
+/* A value is read whole: nothing wraps, the table scrolls. */
+.tyd__table td,
+.tyd__table th {
+  white-space: nowrap;
+}
+
+/* The fonts: the family, drawn in itself. Only the list of roles wraps. */
+.tyd__fonts td:nth-child(-n + 4) {
+  white-space: nowrap;
+}
+
+/* The list keeps a readable measure when the table is wider than the window. */
+.tyd__fonts td:last-child {
+  min-width: space(16);
+}
+
+.tyd__font {
+  @ds-typo(h4);
+}
