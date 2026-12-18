@@ -48,7 +48,34 @@ const EXAMPLES = [
     id: 'paradigm',
     theme: file('paradigm/theme.json'),
     source: file('paradigm/card.uxdsl'),
-    tokens: ['--uxdsl__density__4', '--uxdsl__typography__h2-font-size'],
+    tokens: ['--uxdsl__density__4', '--uxdsl__density__3', '--uxdsl__typography__h2-font-size'],
+  },
+  // The homepage renders each variant with the exact rules displayed in its CSS panel.
+  ...['primary', 'secondary', 'info', 'success'].map(role => ({
+    id: `lab-palette-${role}`, theme: json({}), tokens: [],
+    source: uxdsl(`.trail-mark {
+  color: palette(${role}.main);
+  background: palette(${role}.main, 0.12);
+}
+.trail-pass {
+  background: palette(${role}.main);
+  color: palette(${role}.contrast);
+}
+`),
+  })),
+  ...['contained', 'outlined', 'flat'].map(role => ({
+    id: `lab-surface-${role}`, theme: json({}), tokens: [],
+    source: uxdsl(`.trail-note {\n  @ds-surface(${role} primary 3);\n}\n`),
+  })),
+  ...['primary', 'success', 'secondary'].map(tone => ({
+    id: `lab-button-${tone}`, theme: json({}), tokens: [],
+    source: uxdsl(`.save-trail {\n  @ds-button(contained ${tone} 3);\n}\n`),
+  })),
+  {
+    id: 'lab-spacing',
+    theme: file('paradigm/theme.json'),
+    source: file('paradigm/card.uxdsl'),
+    tokens: [],
   },
   {
     // "From this page to your project" on /docs/theme: a component of this site, shown as it
@@ -140,15 +167,15 @@ const EXAMPLES = [
   },
   {
     id: 'borders',
-    theme: json({ borders: { 1: 'xs(1px solid palette(divider.main)) md(2px solid palette(divider.main))' }, radii: { 2: 'xs(space(2)) md(space(3))' } }),
-    source: uxdsl('.card {\n  border: border(1);\n  border-radius: radius(2);\n}\n.chip { border-radius: radius(pill); }\n.avatar { border-radius: radius(circle); }\n'),
+    theme: json({ borders: { 1: 'xs(1px solid palette(divider.main)) md(2px solid palette(divider.main))' }, radii: { 2: 'xs(space(2)) lg(space(3))' } }),
+    source: uxdsl('.card {\n  border: border(1);\n  border-radius: radius(2);\n}\n.card--draft { border-style: dashed; }\n.chip { border-radius: radius(pill); }\n.avatar {\n  width: space(8);\n  height: space(8);\n  border-radius: radius(circle);\n}\n'),
     tokens: ['--uxdsl__border__1', '--uxdsl__radius__2'],
   },
   {
     id: 'shadows',
-    theme: json({ shadows: { 2: 'xs(0 1px 2px rgba(0, 0, 0, 0.12)) md(0 4px 12px rgba(0, 0, 0, 0.16))' } }),
-    source: uxdsl('.card { box-shadow: shadow(2); }\n.flat { box-shadow: shadow(0); }\n'),
-    tokens: ['--uxdsl__shadow__0', '--uxdsl__shadow__2'],
+    theme: json({ shadows: { card: 'xs(0 1px 2px color(black, 0.08)) md(0 1px 2px color(black, 0.08), 0 6px 16px color(black, 0.12))' } }),
+    source: uxdsl('.card { box-shadow: shadow(card); }\n.flat { box-shadow: shadow(0); }\n'),
+    tokens: ['--uxdsl__shadow__0', '--uxdsl__shadow__card'],
   },
   {
     id: 'surfaces',

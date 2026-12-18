@@ -12,12 +12,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-const DESCRIPTION = 'UXDSL is CSS where breakpoints belong to the theme, not to your components. Spacing, type, color and roles are defined once in a theme JSON; components name them, and the compiler turns them into plain CSS and refuses any reference it cannot resolve.'
+const DESCRIPTION = 'UXDSL compiles shared design tokens, responsive spacing and component styles into plain CSS. Try the playground and inspect the generated CSS.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'UXDSL — breakpoint-free components, responsive tokens',
+    default: 'UXDSL — Responsive design tokens for CSS',
     template: '%s | UXDSL',
   },
   description: DESCRIPTION,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     title: 'UXDSL',
-    description: 'Breakpoint-free components. Responsive tokens.',
+    description: DESCRIPTION,
     url: SITE_URL,
     siteName: 'UXDSL',
     locale: 'en_US',
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary',
     title: 'UXDSL',
-    description: 'Breakpoint-free components. Responsive tokens.',
+    description: DESCRIPTION,
     images: ['/uxdsl-alpha.png'],
   },
   robots: {

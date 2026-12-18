@@ -40,7 +40,7 @@ Adjust the path when `node_modules` is hoisted to a monorepo root. A link alone 
 <thead><tr><th>Do not replace…</th><th>…with</th><th>because</th></tr></thead>
 <tbody>
 <tr><td><code>density(4)</code></td><td><code>space(4)</code> or <code>0.75rem</code></td><td>the density steps at its breakpoints; the space does not</td></tr>
-<tr><td><code>palette(primary.main)</code></td><td><code>color(purple.700)</code> or a hex</td><td>the role follows a theme change and dark mode; a color does not</td></tr>
+<tr><td><code>palette(primary.main)</code></td><td><code>color(purple.700)</code> or a hex</td><td>the role follows Palette overrides in each mode. A direct color follows edits to that shade.</td></tr>
 <tr><td><code>@ds-typo(h2)</code></td><td>a fixed <code>font-size</code></td><td>the role's size and line height change per breakpoint</td></tr>
 <tr><td><code>@ds-surface(contained)</code></td><td>its seven resolved properties</td><td>the role is shared; a copy is not</td></tr>
 </tbody>

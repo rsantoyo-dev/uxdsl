@@ -30,7 +30,7 @@ if (!result.ok) console.error(result.error.code, result.error.message)
 It swaps custom properties; it cannot rewrite the rules a build compiled into your components. So a patch that would change *which declarations* a directive emits is refused with `UXD_THEME_STRUCTURE` and the instruction to rebuild:
 
 - moving an existing breakpoint (`{ breakpoints: { md: 900 } }`) — every component's media queries carry it;
-- adding or removing a `typography_details` field, or a Button or Input state the role does not emit;
+- changing the set of fields an existing Typography role emits, or adding a Button or Input state the role does not emit;
 - changing a Button's or Input's surface, or removing `main`/`dark`/`contrast` from a palette family used as a tone;
 - removing a token, a role or a breakpoint the applied theme defines. So once a patch has added one, `resetTheme()` and a `replace: true` patch without it are refused too: reload to go back.
 

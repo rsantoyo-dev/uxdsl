@@ -21,19 +21,17 @@ export function TypographyIntro() {
   return (
     <div className="doc-section">
       <p>
-        Typography gives text its roles. <code>h1</code> is the look of a page’s title, <code>p</code> of its running text,{' '}
-        <code>caption</code> of the small print under a figure. A component names the role, <code>@ds-typo(h1)</code>, and the theme
-        says what it looks like: its font, its weight, its line height and its size at each width. In your window the size of{' '}
-        <code>h1</code> is <TypeNow role="h1" />.
+        Use <code>@ds-typo(h1)</code> to give page titles a shared style. In your current theme and viewport,
+        the <code>h1</code> role sets the font size to <TypeNow role="h1" />.
       </p>
       <p>
-        It is the text token to reach for first. A component that names a role carries no font size of its own, so the whole type
-        scale can be retuned from the theme, and text grows with the window without a media query in any component.
+        Choose the HTML element for the document hierarchy. For example, this section heading keeps its <code>&lt;h2&gt;</code> semantics while using the same visual style as a page title.
       </p>
+      <pre><code className="language-html">{`<h2 class="delivery-title">Delivery options</h2>`}</code></pre>
+      <pre><code className="language-css">{`.delivery-title { @ds-typo(h1); }`}</code></pre>
       <p>
-        The box below is the Typography part of the <Link href={themePartHref('typography')}>Live theme handler</Link>, the same
-        component as on its own page. Change a role or a font in it and this page follows: its own text, the tables and the samples
-        under it.
+        Try changing the <code>h1</code> size in the <Link href={themePartHref('typography')}>Live theme handler</Link> below.
+        The live tables and samples follow your edits. The compiled example uses its own theme excerpt.
       </p>
     </div>
   )
@@ -51,23 +49,21 @@ export function TypographyRolesSection() {
       <TypeScale />
       <ul>
         <li>
-          <strong>A role is a look, not an element.</strong> <code>@ds-typo(h1)</code> styles whatever rule it is written in: an{' '}
-          <code>&lt;h2&gt;</code> can wear it. Choose the element for the document’s outline and the role for how the text should
-          look.
+          <strong>Check what changes at each width.</strong> In the base theme, <code>h1</code> uses <code>space(7)</code>
+          {' '}below <code>md</code> and <code>space(8)</code> from <code>md</code> until <code>lg</code>.
+          The <code>body</code> size stays at <code>space(5)</code> while its line height changes at <code>md</code>.
         </li>
         <li>
-          <strong>A size steps at breakpoints.</strong> <code>xs(space(7)) md(space(8))</code> is one size below <code>md</code> and
-          another from it up; it does not grow in between. A field written with breakpoints needs its base, <code>xs</code>, or it
-          is <Code code="UXD_TYPO_BASE" />.
+          <strong>Give each responsive field a base value.</strong> Use <code>xs(space(7)) md(space(8))</code>.
+          Writing only <code>md(space(8))</code> in a typography field triggers <Code code="UXD_TYPO_BASE" />.
         </li>
         <li>
-          <strong>Sizes come from the Spacing scale.</strong> <code>space(9)</code> is a size of{' '}
-          <Link href="/docs/spacing">Spacing</Link>, so retuning the scale retunes the type with it. Any CSS length works too:{' '}
-          <code>1.125rem</code>, <code>clamp(2rem, 5vw, 4rem)</code>.
+          <strong>Choose the size source.</strong> Use <code>space(9)</code> to follow the shared <Link href="/docs/spacing">Spacing</Link> scale.
+          A CSS value such as <code>1.125rem</code> or <code>clamp(2rem, 5vw, 4rem)</code> can give a role its own sizing rule.
         </li>
         <li>
-          <strong>Line height has no unit.</strong> <code>1.3</code> is 1.3 times the font size, whatever the size is at that width.
-          Keep it a plain number.
+          <strong>Keep the intended line-height units.</strong> A unitless <code>1.3</code> scales with the font size.
+          At 20px it gives a 26px line height. A length such as <code>24px</code> stays at 24px as the font size changes.
         </li>
       </ul>
     </section>
@@ -78,44 +74,50 @@ export function TypographyRolesSection() {
 export function TypographyUse() {
   return (
     <section className="doc-section" aria-labelledby="typography-use">
-      <h2 id="typography-use">Name the role, not the size</h2>
+      <h2 id="typography-use">Apply a role with @ds-typo</h2>
       <p>
-        Write <code>@ds-typo(role)</code> in the rule of the text it styles. It writes one declaration per field the role has, each
-        pointing at a custom property the theme’s stylesheet sets, and sets again at each breakpoint where the field changes:
+        Place the directive inside the rule that styles the text. UXDSL emits one declaration for each field the role uses.
+        This example overrides two fields of <code>h2</code>. Its breakpoints and sizes can differ from the live table above.
       </p>
       <WriteGet id="typography" />
       <p>
-        A role’s fields are its own over those of <code>default</code>, the role under every role. Pick one to see where each of
-        its fields comes from, and what it is in your window:
+        Below 768px this heading uses <code>space(6)</code> and a line height of <code>1.25</code>.
+        At 768px both change to <code>space(7)</code> and <code>1.3</code>. At 1280px only the size changes,
+        to <code>space(9)</code>. The line height stays at <code>1.3</code>.
+      </p>
+      <p>
+        Why does the CSS include seven declarations? The example keeps the base <code>h2</code> weight and letter spacing.
+        The <code>default</code> role supplies the font family and both block margins.
+        Select a role below to trace each field in the live theme.
       </p>
       <TypeFields />
       <ul>
         <li>
-          <strong><code>default</code> fills what a role leaves out.</strong> A role’s own field replaces the whole value, breakpoints
-          included: a role that writes <code>lineHeight: xs(1.2)</code> no longer has the <code>md</code> step of{' '}
-          <code>default</code>.
+          <strong>Each field has its own progression.</strong> The project theme overrides the base role field by field.
+          Then <code>default</code> supplies any missing fields. A role with <code>&quot;lineHeight&quot;: &quot;xs(1.2)&quot;</code> uses
+          {' '}<code>1.2</code> at every width, even if <code>default</code> defines an <code>md</code> step.
         </li>
         <li>
-          <strong>Nothing is reset.</strong> A field neither of them writes is not in the CSS, so the element keeps what it inherits.
-          The directive does not undo a <code>text-transform</code> or a <code>font-style</code> set elsewhere.
+          <strong>Other CSS still applies.</strong> If neither the role nor <code>default</code> defines <code>fontStyle</code>,
+          the directive leaves <code>font-style</code> to the CSS cascade, including inheritance and browser styles.
         </li>
         <li>
-          <strong>What comes after the directive wins.</strong> <code>{'.eyebrow { @ds-typo(caption); margin: 0; }'}</code> keeps{' '}
-          <code>margin: 0</code>. That is the place for the one exception a component needs.
+          <strong>Place local overrides after the directive.</strong> In the example below, <code>margin: 0</code> removes
+          the bottom margin that the base <code>h1</code> role gives this title. Other titles keep their margins.
         </li>
         <li>
           <strong>Muted text is a color.</strong> There is no <code>opacity</code> field (<Code code="UXD_TYPO_FIELD" />): write{' '}
           <code>color: palette(text.secondary)</code> on the component (<Link href="/docs/palette">Palette</Link>).
         </li>
         <li>
-          <strong>One role, one word.</strong> A role the theme does not have is <Code code="UXD_TYPO_REFERENCE" />, with the ones
-          that exist; it never falls back to <code>default</code>. A second word is <Code code="UXD_TYPO_ARGUMENT" />.
+          <strong>Pass one configured role.</strong> With the base theme, <code>@ds-typo(hero)</code> triggers
+          {' '}<Code code="UXD_TYPO_REFERENCE" /> because <code>hero</code> is undefined.
+          Passing a second argument triggers <Code code="UXD_TYPO_ARGUMENT" />.
         </li>
       </ul>
-      <pre><code className="language-css">{`.page-title { @ds-typo(h1); }
-.eyebrow { @ds-typo(caption); margin: 0; text-transform: uppercase; }
-.muted { @ds-typo(body-sm); color: palette(text.secondary); }
-.title { @ds-typo(hero); }  /* UXD_TYPO_REFERENCE: the theme has no hero role */`}</code></pre>
+      <pre><code className="language-css">{`.page-title { @ds-typo(h1); margin: 0; }
+.eyebrow { @ds-typo(caption); text-transform: uppercase; }
+.muted { @ds-typo(body-sm); color: palette(text.secondary); }`}</code></pre>
     </section>
   )
 }
@@ -133,16 +135,16 @@ export function TypographyFonts() {
       <TypeFonts />
       <ul>
         <li>
-          <strong><code>fonts.google</code> loads them.</strong> Each entry is a Google Fonts family with the weights to fetch (
-          <code>Inter:wght@400;500;600;700</code>); the theme’s stylesheet starts with its <code>@import</code>. An empty list
-          loads nothing, for fonts the project hosts itself.
+          <strong>Load the font files.</strong> For each <code>fonts.google</code> entry UXDSL generates a Google Fonts <code>@import</code> in the theme stylesheet. To host fonts yourself, set <code>&quot;google&quot;: []</code> and
+          supply your own <code>@font-face</code> rules.
         </li>
         <li>
-          <strong>It is a list, and a list is replaced whole.</strong> A theme that adds a font repeats the entries it keeps.
+          <strong>Keep the entries you need.</strong> The project replaces the entire <code>fonts.google</code> list.
+          This example keeps Inter and adds Playfair Display at weight 700 for headings and quotes.
         </li>
         <li>
-          <strong>Fetch the weights the roles use.</strong> A role’s <code>fontWeight</code> that was not fetched is drawn by the
-          browser from the nearest one it has.
+          <strong>Load the weights your roles request.</strong> If a weight is missing, the browser may choose another
+          available weight or synthesize bold text.
         </li>
         <li>
           <strong>A role can name a family that may not be there.</strong> The base theme writes <code>h5</code>, <code>h6</code>,{' '}
@@ -161,7 +163,7 @@ export function TypographyFonts() {
   }
 }`}</code></pre>
       <pre><code className="language-css">{`.page-title { @ds-typo(h1); }
-.pull-quote { font-family: var(--uxdsl__font__display); }`}</code></pre>
+.pull-quote { font-family: var(--uxdsl__font__display); font-weight: 700; }`}</code></pre>
     </section>
   )
 }
@@ -173,8 +175,9 @@ export function TypographyDefinition() {
     <section className="doc-section" aria-labelledby="typography-definition">
       <h2 id="typography-definition">Where a role is written</h2>
       <p>
-        In one place: <code>typography_details</code> in the theme file, a role and its fields. Write only what changes; a field you
-        leave out keeps the base theme’s value. A new key is a new role:
+        Define roles in <code>typography_details</code>. This example replaces the entire <code>h1</code> size progression
+        with two steps and adds a new role called <code>eyebrow</code>. At <code>md</code> the title still uses
+        {' '}<code>space(8)</code>. It switches to <code>space(11)</code> at <code>lg</code> and keeps it at <code>xl</code>.
       </p>
       <pre><code className="language-json">{`{
   "typography_details": {
@@ -192,44 +195,47 @@ export function TypographyDefinition() {
       <ul>
         <li>
           <strong>The fields.</strong> {fields.map((field, i) => <span key={field}>{i ? ', ' : ''}<code>{field}</code></span>)}. Each
-          is a text: a CSS value, a token or a responsive expression. Any other field is <Code code="UXD_TYPO_FIELD" />, and a
-          number where a text belongs (<code>700</code> for <code>&quot;700&quot;</code>) is <Code code="UXD_THEME_INVALID" />.
+          must be a nonempty string containing a CSS value, a token or a responsive expression. Any other field is <Code code="UXD_TYPO_FIELD" />, and a
+          number in place of a string (<code>700</code> for <code>&quot;700&quot;</code>) is <Code code="UXD_THEME_INVALID" />.
         </li>
         <li>
           <strong>A new role starts from <code>default</code>.</strong> <code>eyebrow</code> above writes four fields and takes the
           rest, its font and its line height among them, from <code>default</code>.
         </li>
         <li>
-          <strong>To retune, edit the role.</strong> “Titles should be larger on desktop” is one edit to{' '}
-          <code>typography_details.h1</code>; the components keep saying <code>@ds-typo(h1)</code>. For one exceptional title,
-          choose another role or write the CSS after the directive.
+          <strong>Check the scope.</strong> Editing <code>typography_details.h1</code> changes every use of
+          {' '}<code>@ds-typo(h1)</code>. For a single title, choose another role or add a local declaration after the directive.
         </li>
         <li>
-          <strong>A size points at the scale.</strong> A <code>space(k)</code> the theme does not have is{' '}
-          <Code code="UXD_REFERENCE_MISSING" />, with the sizes that exist.
+          <strong>Check spacing references.</strong> An undefined <code>space(k)</code> in the theme triggers{' '}
+          <Code code="UXD_REFERENCE_MISSING" />. Check the effective spacing scale before choosing a key.
         </li>
       </ul>
 
       <h3 id="typography-runtime">Changing one on a running page</h3>
       <p>
-        Each field of each role is a custom property (<code>--uxdsl__typography__h1-font-size</code>), so it can change on a page
-        that is already open: <code>applyTheme({'{'} typography_details: {'{'} h1: {'{'} fontWeight: &apos;500&apos; {'}'} {'}'}{' '}
-        {'}'})</code> makes every title lighter, and a font chosen in <code>fonts</code> is fetched and applied the same way. The
-        handler at the top of this page calls the same function. A new role applies too. One change it refuses: a field a role did
-        not have, or one taken away, changes what <code>@ds-typo</code> was compiled to, so it is{' '}
-        <Code code="UXD_THEME_STRUCTURE" /> and needs a rebuild.
+        Once the runtime is initialized, change an existing field with{' '}
+        <code>applyTheme({'{'} typography_details: {'{'} h1: {'{'} fontWeight: &apos;600&apos; {'}'} {'}'} {'}'})</code>.
+        This changes the requested weight from 700 to 600 for consumers of the base <code>h1</code> role.
+        The base theme already requests both weights.
+      </p>
+      <p>
+        Adding <code>textTransform</code> to the base <code>h1</code> would require a new CSS declaration.
+        Changing the set of fields an existing role emits triggers <Code code="UXD_THEME_STRUCTURE" /> and requires a rebuild.
+        The runtime can add a new role’s variables, but compiling <code>@ds-typo</code> for that role requires its definition
+        in the build theme.
       </p>
     </section>
   )
 }
 
 const RULES: [string, ReactNode][] = [
-  ['Text: a role.', <><code>@ds-typo(h1)</code>, chosen by how the text should look.</>],
-  ['The element is the document’s.', <>An <code>&lt;h2&gt;</code> can wear the <code>h1</code> role.</>],
-  ['The theme writes the look.', <>Font, weight, line height, and a size per breakpoint.</>],
-  ['default is under every role.', <>A role’s own field replaces it, whole.</>],
-  ['A font is named once.', <><code>fonts.families</code>, loaded by <code>fonts.google</code>.</>],
-  ['To retune, edit the role.', <>Not the component.</>],
+  ['Choose semantic HTML.', <>Use the heading level that fits the document.</>],
+  ['Select a visual role.', <>Apply <code>@ds-typo(h1)</code> to share a title style.</>],
+  ['Check each field.', <>Size and line height can change at different widths.</>],
+  ['Inspect defaults.', <><code>default</code> supplies missing fields after the theme merge.</>],
+  ['Check font loading.', <>Match the family and weights to the files you load.</>],
+  ['Choose the scope.', <>Edit the role for all consumers or add a local declaration after the directive.</>],
 ]
 
 /** The page in six lines, then where the coding agents' guide is. */

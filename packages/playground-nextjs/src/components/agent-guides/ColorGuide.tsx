@@ -67,19 +67,19 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
   color: palette(primary.contrast);
 }`}</code></pre>
       {topic === 'colors'
-        ? <p>The swatch intentionally consumes <code>blue-700</code> directly. In the JSON, <code>primary.main</code> also references that Color. Updating the Color changes both; reassigning the Palette role changes its consumers while the swatch keeps representing <code>blue-700</code>.</p>
-        : <p>The action consumes <code>primary.main</code>, which currently references <code>blue-700</code>. Reassign the role to another defined Color to update its consumers while keeping their semantic declarations intact.</p>}
+        ? <p>The swatch intentionally consumes <code>blue.700</code> directly. In the JSON, <code>primary.main</code> also references that Color. Updating the Color changes both; reassigning the Palette role changes its consumers while the swatch keeps representing <code>blue.700</code>.</p>
+        : <p>The action consumes <code>primary.main</code>, which in light mode references <code>blue.700</code>. Reassign the role to another defined Color to update its consumers while keeping their semantic declarations intact.</p>}
       <h3>Agent reasoning example</h3>
       {topic === 'palette' ? <>
-        <blockquote>Change primary actions to use the existing blue-500 color.</blockquote>
+        <blockquote>Change primary actions to use the existing blue.500 color.</blockquote>
         <ol>
-          <li>Confirm <code>blue-500</code> exists and inspect the primary role, its consumers and mode overrides.</li>
+          <li>Confirm <code>blue.500</code> exists and inspect the primary role, its consumers and mode overrides.</li>
           <li>Update <code>palette.primary.main</code> to <code>color(blue.500)</code> in the intended theme scope.</li>
-          <li>Keep components using <code>palette(primary.main)</code>; leave direct blue-700 references unchanged.</li>
+          <li>Keep components using <code>palette(primary.main)</code>; leave direct blue.700 references unchanged.</li>
           <li>Apply the theme and verify affected actions, states and modes. Recheck the contrast foreground and adjust its definition if the design requires it.</li>
         </ol>
       </> : <>
-        <blockquote>Update blue-700 across the theme, including palette roles linked to it.</blockquote>
+        <blockquote>Update blue.700 across the theme, including palette roles linked to it.</blockquote>
         <ol>
           <li>Locate <code>{'colors.blue["700"]'}</code>, its direct consumers, and palette references to it.</li>
           <li>Update the color value in the source JSON, preserving palette references rather than replacing them with copied hex values.</li>

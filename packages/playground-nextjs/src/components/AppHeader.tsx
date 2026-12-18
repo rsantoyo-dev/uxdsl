@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Sun, Moon, Github, Package, SlidersHorizontal } from 'lucide-react'
 import { UXDSLLogo } from '@/components/UXDSLLogo'
 import { useTheme } from '@/components/ThemeContext'
@@ -13,8 +14,9 @@ const VERSION = process.env.UXDSL_VERSION || ''
 export default function AppHeader() {
   const { isDark, toggleDarkMode } = useTheme()
 
+  const home = usePathname() === '/'
   return (
-    <header id="AppHeader" className="app-header">
+    <header id="AppHeader" className={home ? "app-header app-header--home" : "app-header"}>
       <div className="app-header__container">
         <div className="app-header__brand">
           <Link href="/" className="app-header__home" aria-label="UXDSL home">
@@ -29,10 +31,11 @@ export default function AppHeader() {
         </div>
 
         <nav className="app-header__links" aria-label="Site">
+          {home && <a className="app-header__link app-header__play" href="#playground">Playground</a>}
           <Link href="/docs/introduction" className="app-header__link">Docs</Link>
           <Link href="/docs/theme" className="app-header__link" aria-label="Live theme handler">
             <SlidersHorizontal size={18} aria-hidden="true" />
-            <span className="app-header__link-label">Theme handler</span>
+            <span className="app-header__link-label">{home ? 'Themes' : 'Theme handler'}</span>
           </Link>
           <a href={GITHUB_URL} className="app-header__link" target="_blank" rel="noopener noreferrer" aria-label="UXDSL on GitHub">
             <Github size={18} aria-hidden="true" />
@@ -45,10 +48,7 @@ export default function AppHeader() {
         </nav>
 
         <div className="app-header__settings">
-          {/* Default or the visitor's own theme, and the steps of the own one. */}
-          <div className="app-header__themes">
-            <ThemeSwitch />
-          </div>
+          {!home && <div className="app-header__themes"><ThemeSwitch /></div>}
           <button type="button" className="theme-toggle" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             {isDark ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>

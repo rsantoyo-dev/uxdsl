@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { responsiveEntries, resolveResponsiveValue, inspectResponsiveValue } from 'uxdsl/language'
-import { generateShadowCss, getShadowTokens } from 'uxdsl/engine'
+import { generateShadowCss, getShadowTokens, tokenValueToCss } from 'uxdsl/engine'
 import { useTheme } from './ThemeContext'
 import { useBreakpoints } from './BreakpointsProvider'
 import { InteractiveDemoContainer } from './InteractiveDemoContainer'
@@ -14,9 +14,10 @@ import { shadowUsage } from '../lib/usage-snippets'
 type Layer = { inset: boolean; x: string; y: string; blur: string; spread: string; color: string }
 
 // ShadowsEditor.uxdsl generates one class per token of the base theme, shadow(n), so every
-// tile is the token itself and follows each edit. A key added in the JSON part is listed, drawn plain.
+// tile follows each edit. For tokens added at runtime, use the same variable as ShadowBox.
 const PREVIEW_KEYS = ['0', '1', '2', '3', '4', '5']
 const tokenClass = (key: string) => (PREVIEW_KEYS.includes(key) ? `esh-shadow--${key}` : '')
+const customShadow = (key: string) => tokenClass(key) ? undefined : { boxShadow: tokenValueToCss(`shadow(${key})`) }
 const selected = (on: boolean) => (on ? ' is-selected' : '')
 const LENGTHS: { part: 'x' | 'y' | 'blur' | 'spread'; label: string; min: number; max: number }[] = [
   { part: 'x', label: 'x', min: -40, max: 40 },
@@ -81,6 +82,7 @@ export default function ShadowsEditor() {
   const keys = useMemo(() => edgeKeys(tokens), [tokens])
   const [key, setKey] = useState('2')
   useEffect(() => { if (keys.length && !keys.includes(key)) setKey(keys[0]) }, [keys, key])
+  const previewStyle = customShadow(key)
   const definition: string = tokens[key] ?? ''
   const order = useMemo(() => Object.keys(breakpoints).sort((a, b) => breakpoints[a] - breakpoints[b]), [breakpoints])
   const [bp, setBp] = useState(order[0] ?? 'xs')
@@ -126,7 +128,7 @@ export default function ShadowsEditor() {
       title="Shadows"
       toolbar={
         <span className="esh__hint">
-          Pick a token: every tile is <code>shadow(n)</code> itself, and the card, button and menu use <code>shadow({key})</code>.
+          Choose a preset to preview it on all three components. The current selection is <code>shadow({key})</code>.
         </span>
       }
     >
@@ -138,7 +140,7 @@ export default function ShadowsEditor() {
           <div className="esh__gallery" role="radiogroup" aria-label="Shadow tokens">
             {keys.map((k) => (
               <button key={k} type="button" role="radio" aria-checked={k === key} className={`esh__tile${selected(k === key)}`} onClick={() => setKey(k)}>
-                <span className={`esh__box ${tokenClass(k)}`} aria-hidden="true" />
+                <span className={`esh__box ${tokenClass(k)}`} style={customShadow(k)} aria-hidden="true" />
                 <code className="esh__tile-name">shadow({k})</code>
               </button>
             ))}
@@ -147,12 +149,12 @@ export default function ShadowsEditor() {
           <div className="esh__stage">
             <code className="esh__stage-label">shadow({key}) on real components · your window{active ? `: ${active}` : ''}</code>
             <div className="esh__samples">
-              <div className={`esh__card esh-s--${key}`}>
+              <div className={`esh__card esh-s--${key}`} style={previewStyle}>
                 <span className="esh__card-title">@ds-surface(contained)</span>
                 <span className="esh__card-text">then box-shadow: shadow({key});</span>
               </div>
-              <button type="button" className={`esh__button esh-s--${key}`}>A button</button>
-              <ul className={`esh__menu esh-s--${key}`} aria-label="A sample menu">
+              <button type="button" className={`esh__button esh-s--${key}`} style={previewStyle}>A button</button>
+              <ul className={`esh__menu esh-s--${key}`} style={previewStyle} aria-label="A sample menu">
                 <li>Rename</li>
                 <li>Duplicate</li>
                 <li>Delete</li>
@@ -222,11 +224,9 @@ export default function ShadowsEditor() {
         note={<>Layers, colors and breakpoints stay in the theme; the component only says which depth.</>}
         blocks={[{ label: 'In a stylesheet (.uxdsl)', code: usage.stylesheet }, jsonBlock(usage.excerpt)]}
       >
-        {tokenClass(key) ? (
-          <Result label=".card"><div className={`usx-box usx-box--card ${tokenClass(key)}`}>shadow({key})</div></Result>
-        ) : (
-          <p className="esh__hint">This token was added on this page: a rebuild compiles a class for its live box.</p>
-        )}
+        <Result label=".card">
+          <div className={`usx-box usx-box--card ${tokenClass(key)}`} style={previewStyle}>shadow({key})</div>
+        </Result>
       </UsageExample>
     </InteractiveDemoContainer>
   )

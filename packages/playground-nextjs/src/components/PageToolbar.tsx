@@ -10,8 +10,12 @@ import { useTheme } from '@/components/ThemeContext'
 import ThemeSwitch from '@/components/ThemeSwitch'
 
 export default function PageToolbar() {
-  const { toggle } = useNav()
   const pathname = usePathname()
+  return pathname === '/' ? null : <DocsToolbar pathname={pathname} />
+}
+
+function DocsToolbar({ pathname }: { pathname: string }) {
+  const { toggle } = useNav()
   const { breakpoints } = useBreakpoints()
   const [activeBp, setActiveBp] = useState<string>('xs')
   const [windowWidth, setWindowWidth] = useState(0)

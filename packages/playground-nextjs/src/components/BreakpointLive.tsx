@@ -8,7 +8,7 @@ import { activeBreakpoint as activeAt, sortedBreakpoints as sorted, useWindowWid
 // The live pieces of /docs/breakpoints. Each reads the page's breakpoints from
 // BreakpointsProvider: the ones the site was compiled with, or the ones previewed in the
 // Breakpoints part of the theme handler at the top of the page. So a breakpoint moved there
-// moves every number, table row and example here, and nothing on the page is typed by hand.
+// updates the live tables and chips. WriteGet shows a separate compiled example.
 // The marks they share with the other token pages (dlv__*) are DocLive.uxdsl.
 
 /** A breakpoint's width on the page now, for a sentence: `<BreakpointWidth name="md" />` reads "768px". */
@@ -47,7 +47,7 @@ export function BreakpointScale() {
                   {active === name && <span className="dlv__tag">your window</span>}
                 </td>
                 <td>
-                  {next ? `${from}px to ${breakpoints[next] - 1}px` : `${from}px and wider`}
+                  {next ? `${from}px to below ${breakpoints[next]}px` : `${from}px and wider`}
                   {moved && <span className="dlv__warn">previewed; compiled {compiled[name]}px</span>}
                 </td>
                 <td><code>{name}(…)</code></td>

@@ -112,7 +112,9 @@ export function SurfaceDirective() {
         </li>
         <li>
           <strong>A size picks the padding and the corners together.</strong> <code>2</code> is <code>density(2)</code> and{' '}
-          <code>radius(2)</code>, so the key must exist in both scales, or it is <Code code="UXD_SURFACE_SIZE" />.
+          <code>radius(2)</code>, so the key must exist in both scales even if you override the corners.
+          An invalid size triggers <Code code="UXD_SURFACE_SIZE" />. See how to
+          {' '}<Link href="/docs/borders#edges-surface-size">use a larger density independently</Link>.
         </li>
         <li>
           <strong><code>radius(k)</code> and <code>shadow(k)</code> change one field.</strong> They win over the size:{' '}

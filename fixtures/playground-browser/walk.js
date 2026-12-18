@@ -278,7 +278,16 @@ async function checkParadigm(page, report, where, inject) {
     });
   }
   const seen = [];
-  for (const width of [390, 800, 1300]) {
+  const slider = page.locator('.paradigm-frame__control input[type="range"]');
+  const [min, max] = await slider.evaluate(input => [Number(input.min), Number(input.max)]);
+  const widths = new Set([390, 800, 1300]);
+  for (const threshold of Object.values(theme.breakpoints)) {
+    if (!threshold) continue;
+    for (const width of [threshold - 1, threshold, threshold + 1]) {
+      if (width >= min && width <= max) widths.add(width);
+    }
+  }
+  for (const width of [...widths].sort((a, b) => a - b)) {
     await page.evaluate((value) => {
       const input = document.querySelector('.paradigm-frame__control input[type="range"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, String(value));
@@ -293,6 +302,16 @@ async function checkParadigm(page, report, where, inject) {
     if (Number(shown.width) !== width) report.fail(where, `paradigm-mismatch the slider set ${width}px but the frame reports ${shown.width}px`);
     if (shown.breakpoint !== expected.active) report.fail(where, `paradigm-mismatch at ${width}px the frame says breakpoint "${shown.breakpoint}", the theme says "${expected.active}"`);
     if (shown.density !== density) report.fail(where, `paradigm-mismatch at ${width}px the frame's --uxdsl__density__4 is "${shown.density}", the theme says ${expected.value} = "${density}"`);
+    // A correct theme variable alone doesn't prove the example actually consumes it.
+    const padding = await page.frameLocator('.paradigm-frame__iframe').locator('.card').evaluate(card => {
+      const probe = card.ownerDocument.createElement('div');
+      probe.style.paddingTop = 'var(--uxdsl__density__4)';
+      card.appendChild(probe);
+      const value = getComputedStyle(probe).paddingTop;
+      probe.remove();
+      return value;
+    });
+    if (shown.padding !== padding) report.fail(where, `paradigm-mismatch at ${width}px card padding is ${shown.padding}, expected ${padding}`);
     seen.push(`${width}px: ${shown.breakpoint}, density(4) = ${shown.density} (${shown.padding}), h2 ${shown.fontSize}`);
   }
   return seen;
