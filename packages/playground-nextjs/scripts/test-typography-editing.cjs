@@ -50,6 +50,13 @@ test('a font preset writes the family and its Google entry, and drops fonts noth
   // Control: a Google font another family still names is kept.
   const both = { google: ['Inter:wght@400', 'Fira Code:wght@400'], families: { ui: 'Inter, sans-serif', code: '"Fira Code", monospace' } };
   assert.deepEqual(t.fontPresetPatch(both, 'ui', lora).fonts.google, ['Fira Code:wght@400', lora.google]);
+  // A font a text role writes out (a generated theme's heading font) is kept too, and only
+  // because a role names it: without `details` the same entry is dropped.
+  const inter = t.FONT_PRESETS.find((preset) => preset.name === 'Inter');
+  const generated = { google: ['Lato:wght@400;700', 'Lora:wght@700'], families: { ui: 'Lato, sans-serif' } };
+  const headings = { h1: { fontFamily: 'Lora, serif' }, h2: { fontWeight: '700' } };
+  assert.deepEqual(t.fontPresetPatch(generated, 'ui', inter, headings).fonts.google, ['Lora:wght@700', inter.google]);
+  assert.deepEqual(t.fontPresetPatch(generated, 'ui', inter).fonts.google, [inter.google]);
   assert.deepEqual(t.familyOptions(baseTheme.fonts).map((o) => o.value), Object.keys(baseTheme.fonts.families).map((k) => `var(--uxdsl__font__${k})`));
   assert.equal(t.googleName('Space+Grotesk:wght@400'), 'Space Grotesk');
 });

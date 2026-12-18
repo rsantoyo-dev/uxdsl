@@ -129,14 +129,20 @@ function stackNames(stack, name) {
 /**
  * The patch that sets `fonts.families[target]` to a preset, with its Google Fonts entry.
  * `fonts.google` is an array, so the patch carries the whole list: the entries some family
- * still names after the change, and the preset's. A font nothing names any more is dropped,
- * so switching fonts does not pile up @imports.
+ * or some text role (`details`, the theme's `typography_details`) still names after the
+ * change, and the preset's. A role can write its font out: a generated theme gives its
+ * headings their own font that way. A font nothing names any more is dropped, so switching
+ * fonts does not pile up @imports.
  */
-function fontPresetPatch(fonts, target, preset) {
+function fontPresetPatch(fonts, target, preset, details = {}) {
   const families = { ...((fonts && fonts.families) || {}), [target]: preset.stack };
+  const stacks = [
+    ...Object.values(families),
+    ...Object.values(details || {}).map((fields) => (fields && fields.fontFamily) || '').filter(Boolean),
+  ];
   const kept = ((fonts && fonts.google) || []).filter((entry) => {
     const name = googleName(entry);
-    return name.toLowerCase() !== preset.name.toLowerCase() && Object.values(families).some((stack) => stackNames(stack, name));
+    return name.toLowerCase() !== preset.name.toLowerCase() && stacks.some((stack) => stackNames(stack, name));
   });
   return { fonts: { google: [...kept, preset.google], families: { [target]: preset.stack } } };
 }

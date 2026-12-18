@@ -82,7 +82,7 @@ export default function QuickLooks() {
     const preset = FONT_PRESETS.find((candidate) => candidate.name === name)
     if (!preset || !activeThemeData) return
     apply(
-      fontPresetPatch(activeThemeData.fonts, 'ui', preset),
+      fontPresetPatch(activeThemeData.fonts, 'ui', preset, activeThemeData.typography_details),
       `Font: ${preset.name}. fonts.families.ui is now ${preset.stack}, and fonts.google loads it: every text role that uses the ui font follows.`,
     )
   }

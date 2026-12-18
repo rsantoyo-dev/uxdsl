@@ -133,7 +133,7 @@ export default function TypographyEditor({ defaultRole = 'h1' }: { defaultRole?:
     const preset = FONT_PRESETS.find((p) => p.name === name)
     if (!preset) return
     try {
-      setCustomTheme(customThemeName || 'Custom Theme', fontPresetPatch(fonts, target, preset))
+      setCustomTheme(customThemeName || 'Custom Theme', fontPresetPatch(fonts, target, preset, details))
       setFontError(null)
     } catch (cause) {
       setFontError(cause instanceof Error ? cause.message : String(cause))
