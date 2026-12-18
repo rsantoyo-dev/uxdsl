@@ -43,7 +43,8 @@ export function ColorCollectionSection() {
       <h2 id="color-collection">The collection</h2>
       <p>
         Each row is a family of this page, read from the theme the page is running, with the Palette roles that name one of its
-        shades. Before changing a shade, read its last column: those roles change with it.
+        shades. Before changing a shade, read its last column for the roles that name it; the handler above also lists the roles linked
+        to those and the borders that name the shade.
       </p>
       <ColorFamilies />
       <ul>
@@ -140,7 +141,7 @@ export function ColorDefinition() {
       <p>
         A color is a custom property, so it can change on a page that is already open:{' '}
         <code>applyTheme({'{'} colors: {'{'} purple: {'{'} 700: &apos;#6d28d9&apos; {'}'} {'}'} {'}'})</code> replaces it, and
-        everything that names it follows. That call is what the handler at the top of this page makes. It does not write your
+        everything that names it follows. The handler at the top of this page calls the same function. It does not write your
         theme file: the handler gives the JSON to paste into <code>uxdsl.theme.json</code>.
       </p>
     </section>

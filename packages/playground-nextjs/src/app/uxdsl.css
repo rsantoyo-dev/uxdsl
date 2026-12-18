@@ -3780,11 +3780,16 @@ button.ctl__control {
   overflow-wrap: anywhere;
 }
 
-.doc-section a {
+/* The version line and the diagnostics tables sit outside a .doc-section and carry links too. */
+.doc-section a,
+.version-line a,
+.cap-table-wrap a {
   color: var(--uxdsl__palette__primary-main);
   text-underline-offset: 2px;
 }
-.doc-section a:focus-visible {
+.doc-section a:focus-visible,
+.version-line a:focus-visible,
+.cap-table-wrap a:focus-visible {
   outline: 2px solid var(--uxdsl__palette__primary-main);
   outline-offset: 2px;
   border-radius: var(--uxdsl__radius__1);

@@ -268,7 +268,7 @@ export function ButtonsDefinition() {
       <p>
         <code>applyTheme</code> replaces the values, so a new value shows on a page that is already open:{' '}
         <code>applyTheme({'{'} buttons: {'{'} contained: {'{'} states: {'{'} hover: {'{'} bg: &apos;palette(success.main)&apos; {'}'} {'}'} {'}'} {'}'} {'}'})</code>.
-        That call is what the handler at the top of this page makes. It cannot rewrite the rule. A state the role did not
+        The handler at the top of this page calls the same function. It cannot rewrite the rule. A state the role did not
         draw, a field a state did not have or another Surface changes the rule itself, and it is refused with{' '}
         <Code code="UXD_THEME_STRUCTURE" />: write it in the theme file and rebuild (<Link href="/docs/runtime">Runtime</Link>).
       </p>

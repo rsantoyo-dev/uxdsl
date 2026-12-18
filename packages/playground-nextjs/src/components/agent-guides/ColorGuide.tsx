@@ -34,7 +34,7 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
         <ul>
           <li>Inspect <code>colors</code> and its families, shades and named entries. Treat shade numbers as keys, not calculated brightness or contrast guarantees.</li>
           <li>Use <code>color(token)</code> directly only when a specific color identity is intentional, such as a swatch representing that token.</li>
-          <li>Before changing a Color value, trace direct <code>color()</code> consumers, CSS variable references and runtime links from Palette. Equal hex values alone do not establish a dependency.</li>
+          <li>Before changing a Color value, trace direct <code>color()</code> consumers and the Palette roles that reference it. Equal hex values alone do not establish a dependency.</li>
           <li>Update the base Color only when all its direct and linked consumers are intended to receive the change. If the request concerns a UI role, reassign that Palette role instead.</li>
           <li>Preserve explicit references from Palette to Colors. Do not replace them with copied hex values when the link should remain active.</li>
           <li>Reuse existing Color tokens and define any required new token before referencing it. Do not create a duplicate merely to reproduce an existing value.</li>
@@ -49,7 +49,7 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
           <li>Prefer <code>palette(role.variant)</code> when styling interface roles. Confirm the role, variant and any referenced Color exist in the intended theme.</li>
           <li>Do not replace a Palette reference with a Color reference merely to reproduce the current visual result. Preserve the semantic layer when the component expresses a UI role.</li>
           <li>Reassign a Palette role when its meaning stays the same but its visual color should change. Keep components connected to the role rather than rewriting their color declarations.</li>
-          <li>Use explicit CSS variable references in JSON when a role should follow a Color token. A literal color is independent; matching a Color token’s hex value does not link them.</li>
+          <li>Write <code>color(family.shade)</code> (or <code>palette(role.variant)</code>) in the JSON when a role should follow a token, never the compiled <code>var(--uxdsl__…)</code> name. A literal color is independent; matching a Color token’s hex value does not link them.</li>
           <li>For a change limited to one component, select an appropriate existing role or a deliberate local exception. Do not reassign a shared role unless its other consumers should change.</li>
           <li>Update the Palette definition in the source theme or with an <code>applyTheme</code> patch. Review mode-specific assignments so they preserve the intended role.</li>
           <li>Verify consumers of the reassigned role, interaction states and modes. Confirm direct Color consumers remain unchanged. Check the actual foreground/background contrast; the variant name <code>contrast</code> is not automatic validation.</li>

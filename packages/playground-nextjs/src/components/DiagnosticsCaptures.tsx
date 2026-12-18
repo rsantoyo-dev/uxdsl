@@ -7,6 +7,7 @@
 
 import captures from '@/generated/compiler-captures.json'
 import { DIAGNOSTIC_CATALOG } from 'uxdsl/language'
+import { Marked } from './Marked'
 
 type Diagnostic = { code: string; title: string; source: string; theme: unknown; argv: string[]; exit: number; stderr: string }
 
@@ -31,8 +32,8 @@ export function DiagnosticsList() {
 }
 
 const OWNERS: Array<[string, string]> = [
-  ['compiler', 'The compiler (your stylesheet)'],
-  ['theme', 'The theme (validateTheme and the engines, build and run time alike)'],
+  ['compiler', 'Reported by the compiler (stylesheets, options and the reference check)'],
+  ['theme', 'Reported by the theme validator and the family engines, at build and at run time (a theme value, or a directive naming a role, tone or size)'],
   ['runtime', 'The browser runtime (returned on a result, never thrown)'],
   ['core', "compile()'s Sass stage (protect and Dart Sass, before the plugin)"],
 ]
@@ -52,8 +53,8 @@ export function DiagnosticsCatalog() {
               <tbody>{rows.map(([code, entry]) => (
                 <tr key={code} id={code.toLowerCase()} data-code={code}>
                   <td><code>{code}</code>{captured.has(code) ? <> <a href={`#capture-${code.toLowerCase()}`}>example</a></> : null}</td>
-                  <td>{entry.meaning}</td>
-                  <td>{entry.fix}</td>
+                  <td><Marked text={entry.meaning} /></td>
+                  <td><Marked text={entry.fix} /></td>
                 </tr>
               ))}</tbody>
             </table>

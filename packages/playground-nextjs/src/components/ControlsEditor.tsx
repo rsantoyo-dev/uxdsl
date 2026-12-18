@@ -227,7 +227,9 @@ export default function ControlsEditor({ family: only }: { family?: Family } = {
         </div>
       </div>
       <UsageExample
-        note={<>The states come with the role: hover, keyboard focus, selected (<code>aria-pressed</code>, <code>.is-selected</code>), disabled. Keep the real element, <code>&lt;button&gt;</code> or <code>&lt;input&gt;</code>, for behavior and accessibility.</>}
+        note={family === 'inputs'
+          ? <>The states come with the role: focus, invalid (<code>aria-invalid</code>, <code>:invalid</code>), disabled. Keep the real <code>&lt;input&gt;</code> with its <code>&lt;label&gt;</code>, for behavior and accessibility.</>
+          : <>The states come with the role: hover, keyboard focus, selected (<code>aria-pressed</code>, <code>.is-selected</code>), disabled. Keep the real <code>&lt;button&gt;</code>, for behavior and accessibility.</>}
         blocks={[{ label: 'In a stylesheet (.uxdsl)', code: usage.stylesheet }, jsonBlock(usage.excerpt)]}
       >
         {controlClass(family, role, tone) && (family === 'buttons' ? (

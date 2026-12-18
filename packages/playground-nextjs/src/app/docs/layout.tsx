@@ -9,9 +9,9 @@ export default function DocsLayout({
   return (
     <div className="layout">
       <SideNav sections={getDocsSections()} />
-      <div className="layout__content">
+      <main className="layout__content">
         {children}
-      </div>
+      </main>
     </div>
   )
 }

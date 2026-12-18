@@ -31,9 +31,10 @@ It swaps custom properties; it cannot rewrite the rules a build compiled into yo
 
 - moving an existing breakpoint (`{ breakpoints: { md: 900 } }`) — every component's media queries carry it;
 - changing the set of fields an existing Typography role emits, or adding a Button or Input state the role does not emit;
-- changing a Button's or Input's surface, or removing `main`/`dark`/`contrast` from a palette family used as a tone.
+- changing a Button's or Input's surface, or removing `main`/`dark`/`contrast` from a palette family used as a tone;
+- removing a token, a role or a breakpoint the applied theme defines. So once a patch has added one, `resetTheme()` and a `replace: true` patch without it are refused too: reload to go back.
 
-Token values, responsive expressions over the same breakpoints, dark-mode colors and new tokens apply. Before the first call, every other call is `UXD_THEME_NOT_INITIALIZED`.
+Token values, responsive expressions over the same breakpoints, dark-mode colors and new tokens apply. Before the first call, `resetTheme` and `loadPersistedTheme` are refused with `UXD_THEME_NOT_INITIALIZED`; `getAppliedTheme()` returns `{}` and `subscribeTheme` can already be called.
 
 ## On the server
 
@@ -47,11 +48,11 @@ const css = generateThemeCss(effectiveTheme)   // render as <style id="uxdsl-ssr
 
 ## Light and dark
 
-Dark mode is part of the compiled theme, not a runtime patch: `data-theme="dark"` or `"light"` on `<html>` pins a mode, and with no attribute the OS preference decides. See [Theme](/docs/theme#dark-mode).
+Dark mode is part of the compiled theme, not a runtime patch: `data-theme="dark"` or `"light"` on `<html>` pins a mode, and with no attribute the OS preference decides. See [Theme handler](/docs/theme#dark-mode).
 
 ## The theme this site applied
 
-This site calls `applyTheme(themes.default, { replace: true, styleId: 'uxdsl-ssr-theme' })` once, then applies the header's other themes the same way. These panels only read that state.
+This site calls `applyTheme(themes.default, { replace: true, styleId: 'uxdsl-ssr-theme' })` once, then applies the visitor's own theme the same way: the header's Own, with every ready-made theme or edit that becomes a step of it. These panels only read that state.
 
 </div>
 
@@ -61,7 +62,7 @@ This site calls `applyTheme(themes.default, { replace: true, styleId: 'uxdsl-ssr
 
 ## Calls that change state run in a sandbox
 
-On this page they would compete with the site's own theme, so they run in the frame below: a page compiled with this site's default theme, with its own document and its own copy of the runtime. Run the steps in order; `applyTheme({ breakpoints: { md: 900 } })` is refused with `UXD_THEME_STRUCTURE`. Reload the sandbox to undo everything.
+On this page they would compete with the site's own theme, so they run in the frame below: a page compiled with this site's default theme, with its own document and its own copy of the runtime. Run the steps in order; `applyTheme({ breakpoints: { md: 900 } })` is refused with `UXD_THEME_STRUCTURE`. Reload the sandbox to undo what it applied; the override step 3 saved stays in this browser until the last Theme API step, `resetTheme({ clearPersist: true, key })`.
 
 </div>
 

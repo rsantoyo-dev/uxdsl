@@ -157,7 +157,7 @@ export function DensityDefinition() {
         A density is a custom property that the theme’s stylesheet sets at each breakpoint. So, unlike a breakpoint’s width, it can
         change on a page that is already open:{' '}
         <code>applyTheme({'{'} densities: {'{'} 4: &apos;xs(space(5)) xl(space(7))&apos; {'}'} {'}'})</code> replaces the definition
-        and every <code>density(4)</code> on the page follows. That call is what the handler at the top of this page makes. It
+        and every <code>density(4)</code> on the page follows. The handler at the top of this page calls the same function. It
         does not write your theme file: the handler gives the JSON to paste into <code>uxdsl.theme.json</code>.
       </p>
     </section>

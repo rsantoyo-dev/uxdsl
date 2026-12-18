@@ -127,7 +127,7 @@ export default function LiveThemeHandler() {
             <SlidersHorizontal size={20} className="lth__title-icon" aria-hidden="true" />
             Fine-tune every part by hand
           </h2>
-          <p className="lth__lede">The Palette is open. Open any other part: what it is for, one thing to try, its editor and the code for your project.</p>
+          <p className="lth__lede">Open any part: what it is for, one thing to try, its editor and the code for your project. The Palette starts open.</p>
           {anyOpen && (
             <button type="button" className="lth__close-all" onClick={closeAll}>
               Close all

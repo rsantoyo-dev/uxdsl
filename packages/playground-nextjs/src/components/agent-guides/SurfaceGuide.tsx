@@ -5,9 +5,9 @@ export function SurfaceAgentGuidance() {
     <p><strong>Responsibility: maintain shared container treatments by composing existing design-system roles and tokens.</strong> Preserve intent, not just the current computed value.</p>
     <ul>
       <li>Inspect the effective <code>surfaces</code> configuration, breakpoints and referenced Density, Radii, Palette, Borders and Shadows before selecting a role.</li>
-      <li>Reuse a suitable configured role with <code>@ds-surface(role)</code>. Do not rebuild its six properties locally merely because the result looks identical today.</li>
+      <li>Reuse a suitable configured role with <code>@ds-surface(role)</code>. Do not rebuild its properties locally merely because the result looks identical today.</li>
       <li>Preserve token references. Surface radius references Radius, not Spacing; the Surface consumes that system&apos;s shape behavior.</li>
-      <li>Use a tone only when an explicit Palette-family override is intended. Check which fields it overrides for the selected variant.</li>
+      <li>Use a tone only when an explicit Palette-family override is intended. Check which fields it overrides for the selected role.</li>
       <li>Use the size argument only after checking both <code>density(n)</code> and <code>radius(n)</code>. Do not infer measurements from the numeric key.</li>
       <li>Change a shared Surface only when all its consumers should follow. Use a different role or subsequent local CSS for an intentional exception.</li>
       <li>Partial overrides inherit missing fields; replacing a field replaces its full responsive expression. Custom roles inherit contained defaults.</li>

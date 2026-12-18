@@ -70,7 +70,7 @@ export default function DocsThemePage() {
         <nav className="thp__nav" aria-label="On this page">
           <ol className="thp__steps">
             <li><a className="thp__step" href="#looks"><span className="thp__num" aria-hidden="true">1</span>Change it</a></li>
-            <li><a className="thp__step" href="#showcase"><span className="thp__num" aria-hidden="true">2</span>Watch the site follow</a></li>
+            <li><a className="thp__step" href="#showcase"><span className="thp__num" aria-hidden="true">2</span>Watch a page follow</a></li>
             <li><a className="thp__step" href="#take-home"><span className="thp__num" aria-hidden="true">3</span>Take it home</a></li>
           </ol>
           <a className="thp__more" href="#reference">The theme file</a>
@@ -131,7 +131,7 @@ export default function DocsThemePage() {
         </p>
         <pre><code className="language-json">{JSON.stringify(override, null, 2)}</code></pre>
         <pre><code>{`palette.primary → ${JSON.stringify(merged.palette.primary)}\nspacing["4"]   → ${JSON.stringify(merged.spacing['4'])}   spacing["5"] → ${JSON.stringify(merged.spacing['5'])}`}</code></pre>
-        <p><code>uxdsl theme</code> prints the effective theme and <code>uxdsl theme --diff</code> labels every leaf <code>project</code> or <code>default</code> (<Link href="/docs/tooling#theme">Tooling</Link>).</p>
+        <p><code>uxdsl theme</code> prints the effective theme and <code>uxdsl theme --diff</code> prints the families the theme file mentions, each leaf labeled <code>project</code> or <code>default</code> (<Link href="/docs/tooling#theme">Tooling</Link>).</p>
 
         <h3 id="values">Values</h3>
         <p>Every leaf is a nonempty string (a breakpoint width is a number), written in one grammar on every path:</p>
@@ -143,9 +143,9 @@ export default function DocsThemePage() {
         </ul>
         <p>
           <code>validateTheme</code> (<code>uxdsl/theme</code>) is the one validator: the plugin, the CLI, <code>generateThemeCss</code> and
-          <code> applyTheme</code> all call it, and nothing is coerced. A number where a string belongs, as this page’s build found:
+          <code> applyTheme</code> all call it, and nothing is coerced. A string where a number belongs and a number where a string belongs, as this page’s build found:
         </p>
-        <pre><code>{invalid.errors.map((error: { path?: string; code?: string; message?: string }) => `${error.code ?? ''} ${error.path ?? ''}: ${error.message ?? ''}`).join('\n')}</code></pre>
+        <pre><code>{invalid.errors.map((error: { message?: string }) => error.message ?? '').join('\n')}</code></pre>
 
         <h3 id="dark-mode">Dark mode</h3>
         <p>

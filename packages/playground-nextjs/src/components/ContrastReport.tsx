@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react'
 import { checkThemeContrast, resolveTheme } from 'uxdsl/theme'
 import exceptions from 'uxdsl/theme/base.contrast-exceptions.json'
 import { useTheme } from './ThemeContext'
+import { Marked } from './Marked'
 
 type Filter = 'all' | 'light' | 'dark'
 
@@ -58,7 +59,7 @@ export default function ContrastReport() {
           <tbody>
             {report.exceptions.map((e) => (
               <tr key={e.id}>
-                <td><code>{e.id}</code></td><td>{e.kind}</td><td>{e.matched ? `${e.covered} pair(s)` : 'nothing (stale)'}</td><td>{e.record.reason}</td>
+                <td><code>{e.id}</code></td><td>{e.kind}</td><td>{e.matched ? `${e.covered} pair(s)` : 'nothing (stale)'}</td><td><Marked text={e.record.reason} /></td>
               </tr>
             ))}
           </tbody>

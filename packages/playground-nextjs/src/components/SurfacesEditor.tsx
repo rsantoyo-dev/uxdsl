@@ -20,7 +20,7 @@ const selected = (on: boolean) => (on ? ' is-selected' : '')
 const surfaceClass = (role: string, tone: string) => (SURFACE_ROLES.includes(role) ? `esf-s--${role}${tone ? `-${tone}` : ''}` : '')
 
 /**
- * Edits the Surface roles of the active theme (`surfaces`): the six fields a container role
+ * Edits the Surface roles of the active theme (`surfaces`): the seven fields a container role
  * composes from the other tokens, padding from Density, corners from Radii, colors from the
  * Palette, edge from Borders, depth from Shadows. Every role is drawn live with the tone
  * chosen above, and the Buttons and Inputs built on the chosen one are listed: they follow
@@ -86,7 +86,8 @@ export default function SurfacesEditor() {
           )}
           <p className="esf__note">
             A tone replaces the role’s colors with a Palette family: contained takes its main as background and contrast as text,
-            outlined and flat take its main as text (outlined as border-color too). Every other field stays the role’s.
+            outlined and flat take its main as text (outlined as border-color too) and a transparent background, whatever the
+            role’s bg is. Every other field stays the role’s.
           </p>
         </div>
 

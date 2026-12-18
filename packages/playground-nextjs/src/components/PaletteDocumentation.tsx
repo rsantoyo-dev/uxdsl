@@ -61,7 +61,8 @@ export function PaletteRolesSection() {
         <li>
           <strong>A tone is a role with <code>main</code>, <code>dark</code> and <code>contrast</code>.</strong> Those are the roles a
           directive takes as its color: <code>@ds-button(contained success)</code>. A family without them, such as{' '}
-          <code>divider</code>, is not one (<Code code="UXD_SURFACE_TONE" />).
+          <code>divider</code>, is not one: <Code code="UXD_SURFACE_TONE" />, <Code code="UXD_BUTTON_TONE" /> or{' '}
+          <Code code="UXD_INPUT_TONE" />, by the directive that names it.
         </li>
         <li>
           <strong><code>surface</code>, <code>light</code> and <code>dark</code> are the page itself.</strong> As a tone, use them
@@ -85,7 +86,7 @@ export function PaletteUse() {
       </p>
       <PalettePairs />
       <p>
-        This is what the compiler writes. The component gets one custom property per variant; the theme’s stylesheet sets it, and sets
+        This is what the compiler writes. The component gets one custom property per variant it names; the theme’s stylesheet sets it, and sets
         it again for dark mode:
       </p>
       <WriteGet id="palette" />
