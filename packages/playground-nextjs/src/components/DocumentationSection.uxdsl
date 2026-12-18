@@ -48,7 +48,10 @@
   overflow-wrap: anywhere;
 }
 
-.doc-section a {
+/* The version line and the diagnostics tables sit outside a .doc-section and carry links too. */
+.doc-section a,
+.version-line a,
+.cap-table-wrap a {
   color: palette(primary.main);
   text-underline-offset: 2px;
 

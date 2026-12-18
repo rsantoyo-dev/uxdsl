@@ -195,7 +195,8 @@ export function EdgesDefinition() {
         </li>
         <li>
           <strong>What it names must exist.</strong> A <code>space(k)</code>, a color or a role the theme does not have is{' '}
-          <Code code="UXD_REFERENCE_MISSING" />, and the message says what does exist.
+          <Code code="UXD_REFERENCE_MISSING" />. The message names the chain to the missing token; for a <code>space(k)</code> it also
+          lists the keys that exist.
         </li>
         <li>
           <strong>The theme names them too.</strong> On this page <code>radius(2)</code> is named by{' '}
@@ -213,7 +214,7 @@ export function EdgesDefinition() {
       <p>
         Each token is a custom property (<code>--uxdsl__radius__2</code>, <code>--uxdsl__border__1</code>), so it can change on a
         page that is already open: <code>applyTheme({'{'} radii: {'{'} 2: &apos;xs(space(3)) lg(space(5))&apos; {'}'} {'}'})</code>{' '}
-        rounds every card, button and field that names it. That call is what the handler at the top of this page makes. A change
+        rounds every card, button and field that names it. The handler at the top of this page calls the same function. A change
         to these two families is always a change of values, a new token and a token that steps at other breakpoints included:
         nothing a component was compiled to changes, so none needs a rebuild.
       </p>

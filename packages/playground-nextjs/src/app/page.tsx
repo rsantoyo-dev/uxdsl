@@ -16,7 +16,7 @@ const paradigm = generated.examples.paradigm
 const themeExcerpt = JSON.stringify(JSON.parse(paradigm.theme), null, 2)
 
 const PILLARS = [
-  { href: '/docs/densities', title: 'Tokens that step', text: 'Spacing, density, type, radii and shadows are defined once with their breakpoint progression. A component names the token.' },
+  { href: '/docs/densities', title: 'Tokens that step', text: 'Density, type, borders, radii and shadows are defined once with their breakpoint progression. A component names the token.' },
   { href: '/docs/surfaces', title: 'Roles, not recipes', text: '@ds-surface, @ds-button and @ds-input apply a role from the theme: padding, corners, colors, border, shadow and states.' },
   { href: '/docs/diagnostics', title: 'Nothing silent', text: 'An unknown token, breakpoint or role stops the build with a UXD_* code, the file, line and column, and what exists instead.' },
   { href: '/docs/runtime', title: 'One JSON, three uses', text: 'The theme the build compiles is the one applyTheme changes in the browser and uxdsl theme --contrast audits.' },
@@ -37,7 +37,7 @@ export default function Home() {
           <p className="home-hero__eyebrow">How it works</p>
           <h2 id="home-title" className="home-hero__title">Breakpoints belong to the theme, not to your components.</h2>
           <p className="home-hero__lede">
-            Spacing, type and color — and how each of them steps at a breakpoint — are defined once in a theme JSON.
+            Spacing, type and color are defined once in a theme JSON, with how density and type step at each breakpoint.
             Components name them. The compiler writes the media queries and refuses any reference it cannot resolve.
           </p>
         </div>
@@ -59,7 +59,7 @@ export default function Home() {
 
         <div className="home-hero__frame">
           <p className="home-hero__frame-hint">
-            Drag the frame&apos;s right edge (or the slider). The card has no breakpoint in it; its padding and title step at the theme&apos;s.
+            Drag the frame&apos;s right edge (or the slider). The card writes no pixel width; its padding and title step at the theme&apos;s breakpoints.
           </p>
           <ParadigmFrame breakpoints={paradigm.breakpoints} />
         </div>

@@ -341,7 +341,7 @@ that works in the theme file works here — see
 [Applying a theme at run time](#applying-a-theme-at-run-time-applytheme).
 
 <p align="center">
-  <a href="https://uxdsl.vercel.app/">
+  <a href="https://uxdsl.io/">
     <strong>Explore Smart Mixins, Theming and Component Packs in the full docs & playground &rarr;</strong>
   </a>
 </p>
@@ -512,7 +512,7 @@ has replaced `(--gutter)` in a prelude, a `var(--gutter)` left in the same
 prelude does not make it fail.
 
 <p align="center">
-  <a href="https://uxdsl.vercel.app/docs/home">
+  <a href="https://uxdsl.io/docs/introduction">
     <strong>Explore the Full Docs &rarr;</strong>
   </a>
 </p>

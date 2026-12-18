@@ -317,7 +317,7 @@ $hf-families: primary, secondary, success, info, warning, error;
 
 .hf-responsive__grid {
   display: grid;
-  grid-template-columns: xs(minmax(0, 1fr)) md(repeat(3, minmax(0, 1fr)));
+  grid-template-columns: xs(1fr) md(repeat(3, 1fr));
   gap: density(2);
 }
 

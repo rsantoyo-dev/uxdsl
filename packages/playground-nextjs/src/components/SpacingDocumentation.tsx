@@ -87,8 +87,8 @@ export function SpacingUse() {
           with every other component (<Link href="/docs/densities">Density</Link>).
         </li>
         <li>
-          <strong>Do not choose <code>space(4)</code> because it matches <code>density(4)</code> today.</strong> They match at one
-          width. Choose by what the element should do when the window changes.
+          <strong>Do not choose <code>space(4)</code> because it matches <code>density(4)</code> today.</strong> In the base theme they
+          match below <code>md</code> and differ from it up. Choose by what the element should do when the window changes.
         </li>
         <li>
           <strong>Do not write the length.</strong> <code>0.75rem</code> looks the same as <code>space(4)</code> and stops following
@@ -135,7 +135,7 @@ export function SpacingDefinition() {
       <p>
         A size is a custom property, so it can change on a page that is already open:{' '}
         <code>applyTheme({'{'} spacing: {'{'} 4: &apos;1rem&apos; {'}'} {'}'})</code> replaces it, and everything that names it
-        follows. That call is what the handler at the top of this page makes. It does not write your theme file: the handler gives
+        follows. The handler at the top of this page calls the same function. It does not write your theme file: the handler gives
         the JSON to paste into <code>uxdsl.theme.json</code>.
       </p>
     </section>
@@ -148,7 +148,7 @@ const RULES: [string, ReactNode][] = [
   ['A component’s padding and gap: a density.', <>It is built from these sizes and changes with the window.</>],
   ['A size that must not step: space(n).', <>An icon, an avatar, the room around a rule.</>],
   ['Never the length.', <><code>space(4)</code>, not <code>0.75rem</code>; <code>calc()</code> for arithmetic.</>],
-  ['A size is shared.', <>Changing one moves every density, radius and text role built from it.</>],
+  ['A size is shared.', <>Changing one moves every density, radius, border and text role built from it.</>],
 ]
 
 /** The page in six lines, then where the coding agents' guide is. */

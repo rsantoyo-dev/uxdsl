@@ -213,9 +213,9 @@ export function TypographyDefinition() {
       <h3 id="typography-runtime">Changing one on a running page</h3>
       <p>
         Each field of each role is a custom property (<code>--uxdsl__typography__h1-font-size</code>), so it can change on a page
-        that is already open: <code>applyTheme({'{'} typography_details: {'{'} h1: {'{'} fontWeight: &apos;800&apos; {'}'} {'}'}{' '}
-        {'}'})</code> makes every title bolder, and a font chosen in <code>fonts</code> is fetched and applied the same way. That
-        call is what the handler at the top of this page makes. A new role applies too. One change it refuses: a field a role did
+        that is already open: <code>applyTheme({'{'} typography_details: {'{'} h1: {'{'} fontWeight: &apos;500&apos; {'}'} {'}'}{' '}
+        {'}'})</code> makes every title lighter, and a font chosen in <code>fonts</code> is fetched and applied the same way. The
+        handler at the top of this page calls the same function. A new role applies too. One change it refuses: a field a role did
         not have, or one taken away, changes what <code>@ds-typo</code> was compiled to, so it is{' '}
         <Code code="UXD_THEME_STRUCTURE" /> and needs a rebuild.
       </p>

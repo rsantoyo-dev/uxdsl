@@ -880,7 +880,7 @@ than editing generated CSS.
 Theme values have one grammar, in every family and on both CSS paths
 (stability phase 1, audit T1): a literal CSS value; a token function —
 `space(k)`, `density(k)`, `color(family.shade[, alpha])`,
-`palette(family[.variant][, alpha])`, `radius(k|pill|full|circle)`,
+`palette(family[.variant][, alpha])`, `radius(k|pill|circle)`,
 `border(k)`, `shadow(k)` — compiling to its `var(--uxdsl__<family>__<key>)`
 reference; a responsive expression over the theme's breakpoints (not in
 Spacing, Colors, Palette or `fonts.families`); and `var(--…)` as the escape
@@ -1162,8 +1162,9 @@ Never edit the copy. When changing a primitive's behavior or its AI documentatio
 relevant section here in the same change. Preserve distinct responsibilities and
 replace obsolete instructions rather than accumulating contradictory rules.
 
-On documentation pages, place the AI implementation guide last, after the
-interactive demo. Keep human explanations before the demo.
+The AI implementation guides live on `/docs/for-ai-agents`. A family page ends
+with the link to its guide, after the human explanation, the handler part and the
+live examples. Keep human explanations before the demo.
 
 Documentation examples are compiled, not just written. `npm test` runs every
 UXDSL example in the README files, this guide, `migration.md` and the playground
@@ -1222,13 +1223,14 @@ Review these documentation sources for alignment:
 - `packages/playground-nextjs/src/components/SurfaceDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ButtonDocumentation.tsx`
 - `packages/playground-nextjs/src/components/InputDocumentation.tsx`
+- `packages/playground-nextjs/src/components/agent-guides/*.tsx` (the per-primitive guides `/docs/for-ai-agents` mounts)
 
 The pages that call UXDSL's own tools for real (MIG-B7-17 phase C) are kept aligned with the
 runtime API, the CLI and the diagnostics catalog rather than with one primitive:
 
 - `packages/playground-nextjs/src/components/RuntimeLab.tsx` and `RuntimeEngines.tsx` (`/docs/runtime`; state-changing calls run in the iframe sandbox, `src/runtime-sandbox/sandbox-entry.ts`)
-- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/contrast`)
-- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/cli`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
+- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/accessibility`)
+- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/tooling`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
 
 For changes to shared engine behavior, run the relevant tests and `npm test` from
 repository root. If language defaults or completion metadata change, run
@@ -1244,7 +1246,8 @@ Density reference: https://uxdsl.io/docs/densities
 MIG-B6-01 (shipped in `0.5.0-beta.6`) exports `KNOWN_THEME_FAMILIES`
 from `uxdsl/theme`. Reuse that registry for top-level family checks;
 do not copy it or use it as a list of nested roles or complete Palette tones.
-`modes` and legacy `typography` are recognized families; unknown top-level names
+`modes` is a recognized family; the legacy flat `typography` family is refused
+as `UXD_THEME_INVALID`; unknown top-level names
 still warn (`UXD_THEME_FAMILY`, a warning from `validateTheme`, printed by the
 CLI and reported by the PostCSS plugin through `result.warn`), and invalid
 Typography fields still fail. This does not add new modes or change strict-theme

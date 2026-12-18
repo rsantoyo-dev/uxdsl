@@ -44,7 +44,7 @@ function partFacts(theme) {
     .sort((a, b) => Number(a[1]) - Number(b[1]))
     .map(([name, width]) => `${name} ${width}`);
   const font = String((t.fonts && t.fonts.families && t.fonts.families.ui) || '').split(',')[0].trim().replace(/^["']|["']$/g, '');
-  const textRoles = keys(t.typography_details).filter((role) => role !== 'default');
+  const textRoles = keys(t.typography_details);
   const surfaces = keys(t.surfaces);
   // The last size of the scale, as the theme writes it.
   const sizes = keys(t.spacing);

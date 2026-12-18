@@ -77,8 +77,8 @@ export function ShadowAnatomy() {
     <section className="doc-section" aria-labelledby="shadow-layers">
       <h2 id="shadow-layers">A shadow is a list of layers</h2>
       <p>
-        Pick a shadow to read its layers in your window. The base theme writes each of its shadows as two: a tight one close to
-        the box and a wider, softer one around it.
+        Pick a shadow to read its layers in your window. The base theme writes each of its shadows from 1 to 5 as two layers: a tight
+        one close to the box and a wider, softer one around it. <code>shadow(0)</code> is <code>none</code>.
       </p>
       <ShadowLayers />
       <ul>
@@ -123,7 +123,8 @@ export function ShadowsUse() {
           both depths in the theme.
         </li>
         <li>
-          <strong><code>shadow()</code> takes the key only.</strong> A second word is <Code code="UXD_SHADOW_ARGUMENT" />. A key
+          <strong><code>shadow()</code> takes the key only.</strong> A second argument, <code>shadow(2, 3)</code>, is{' '}
+          <Code code="UXD_SHADOW_ARGUMENT" />. A key
           the theme does not have is <Code code="UXD_SHADOW_REFERENCE" />, with the keys that exist and the nearest one. The
           former <code>elevation()</code> is <Code code="UXD_SYNTAX_REMOVED" />, with what to write.
         </li>
@@ -133,7 +134,8 @@ export function ShadowsUse() {
         </li>
         <li>
           <strong>It is made for <code>box-shadow</code>.</strong> A shadow with a spread or an <code>inset</code> is not a
-          valid <code>text-shadow</code> or <code>drop-shadow()</code>. The compiler does not check that, and the browser drops
+          valid <code>text-shadow</code> or <code>drop-shadow()</code>, and <code>drop-shadow()</code> takes one layer only, so
+          none of the base theme’s two-layer shadows works in it. The compiler does not check that, and the browser drops
           the declaration.
         </li>
         <li>
@@ -176,7 +178,8 @@ export function ShadowsDefinition() {
         </li>
         <li>
           <strong>What it names must exist.</strong> A color, a role or a <code>space(k)</code> the theme does not have is{' '}
-          <Code code="UXD_REFERENCE_MISSING" />, and the message says what does exist.
+          <Code code="UXD_REFERENCE_MISSING" />. The message names the chain to the missing token; for a <code>space(k)</code> it also
+          lists the keys that exist.
         </li>
         <li>
           <strong>Two tokens can share a box.</strong> <code>box-shadow: shadow(1), shadow(inset)</code> draws both, the first
@@ -188,8 +191,8 @@ export function ShadowsDefinition() {
           <Link href="/docs/surfaces">Surfaces</Link>).
         </li>
         <li>
-          <strong>To retune, edit the token.</strong> “Softer shadows under every card” is one edit to <code>shadows.2</code>,
-          keeping its layers; the components keep saying <code>shadow(2)</code>. For one card with less depth, name another
+          <strong>To retune, edit the token.</strong> “Softer shadows under every card” is one edit to <code>shadows.1</code>,
+          keeping its layers; the components keep saying <code>shadow(1)</code>. For one card with less depth, name another
           token on that card.
         </li>
       </ul>
@@ -198,7 +201,7 @@ export function ShadowsDefinition() {
       <p>
         Each shadow is a custom property (<code>--uxdsl__shadow__2</code>), so it can change on a page that is already open:{' '}
         <code>applyTheme({'{'} shadows: {'{'} 2: &apos;0 8px 24px color(black, 0.18)&apos; {'}'} {'}'})</code> deepens every
-        component that names it. That call is what the handler at the top of this page makes. A change to this family is always a
+        component that names it. The handler at the top of this page calls the same function. A change to this family is always a
         change of values, a new token and a shadow that steps at other breakpoints included: nothing a component was compiled to
         changes, so none needs a rebuild.
       </p>

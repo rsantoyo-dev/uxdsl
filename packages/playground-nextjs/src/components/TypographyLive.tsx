@@ -59,7 +59,7 @@ export function TypeSample({ role, ...rest }: { role: string } & HTMLAttributes<
 
 /**
  * What a field of a role is at the reader's window, for a sentence: `<TypeNow role="h1" />`
- * reads "space(9), 2.25rem" on a window between lg and xl.
+ * reads "space(9), 3.125rem" on a window between lg and xl.
  */
 export function TypeNow({ role, field = 'fontSize' }: { role: string; field?: string }) {
   const { details, spacing, breakpoints, active } = useTypography()

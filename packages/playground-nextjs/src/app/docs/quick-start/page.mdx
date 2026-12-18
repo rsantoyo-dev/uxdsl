@@ -31,8 +31,8 @@ npx uxdsl init
 - `uxdsl.config.cjs`: what to compile and where, type-checked by your editor.
 - `src/styles.uxdsl`: the file you edit.
 - `src/uxdsl-entry.uxdsl`: the entry, a generated list of every `.uxdsl` file under `src`. Do not edit it: the watch regenerates it when a `.uxdsl` file is added or removed, and so does `npx uxdsl generate-entry`.
-- `src/uxdsl-theme.uxdsl`: one line, `@uxdsl theme;`, which is where the theme's tokens are emitted. The entry loads it first.
-- `uxdsl:build` and `uxdsl:watch`: the two commands of step 3, as scripts.
+- `src/uxdsl-theme.uxdsl`: one statement, `@uxdsl theme;`, which is where the theme's tokens are emitted. The entry loads it first.
+- `uxdsl:build` and `uxdsl:watch`: `uxdsl build` and step 3's `uxdsl build --watch`, as scripts.
 
 It writes no `uxdsl.theme.json`: the base theme is built in. What it prints in a new project:
 
@@ -66,7 +66,7 @@ To change a token, add `uxdsl.theme.json` next to the config with only what you 
 
 ## Your framework
 
-The CLI works with any framework. Next.js, Vite and Webpack can also compile `.uxdsl` themselves, through the same pipeline.
+The CLI works with any framework. Vite and Webpack can also compile `.uxdsl` themselves, through the same pipeline; in Next.js the PostCSS plugin compiles the app's CSS (UXDSL without Sass), next to the CLI or alone.
 
 </div>
 
@@ -95,7 +95,7 @@ The CLI works with any framework. Next.js, Vite and Webpack can also compile `.u
 
 <div className="doc-section">
 
-Next.js with no CLI at all: the PostCSS plugin compiles every stylesheet of the app. A custom `postcss.config.js` replaces Next's default plugins, so it names them, then `uxdsl/postcss`, which takes no option for the theme:
+Next.js with no CLI at all: the PostCSS plugin compiles every stylesheet of the app. A custom `postcss.config.js` replaces Next's default plugins, so it names them, then `uxdsl/postcss`, which needs no option:
 
 ```js
 // postcss.config.js

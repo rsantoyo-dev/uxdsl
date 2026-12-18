@@ -3780,11 +3780,16 @@ button.ctl__control {
   overflow-wrap: anywhere;
 }
 
-.doc-section a {
+/* The version line and the diagnostics tables sit outside a .doc-section and carry links too. */
+.doc-section a,
+.version-line a,
+.cap-table-wrap a {
   color: var(--uxdsl__palette__primary-main);
   text-underline-offset: 2px;
 }
-.doc-section a:focus-visible {
+.doc-section a:focus-visible,
+.version-line a:focus-visible,
+.cap-table-wrap a:focus-visible {
   outline: 2px solid var(--uxdsl__palette__primary-main);
   outline-offset: 2px;
   border-radius: var(--uxdsl__radius__1);
@@ -5149,14 +5154,14 @@ button.ctl__control {
 
 .hf-responsive__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: var(--uxdsl__density__2);
 }
 
 @media (min-width: 768px){
 
 .hf-responsive__grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
 } }
 
 .hf-responsive__cell {

@@ -189,7 +189,7 @@
     },
     {
       "id": "theme-diff",
-      "title": "Only what this project mentions, each leaf labeled project or default",
+      "title": "Only the families this project mentions, one row per leaf labeled project or default",
       "argv": [
         "theme",
         "--diff"
@@ -242,10 +242,10 @@
         "exceptions": 3,
         "exceptionsMatched": 3,
         "exceptionIssues": [],
-        "bytes": 388639,
+        "bytes": 388742,
         "byGroup": {}
       },
-      "excerpt": "[]"
+      "excerpt": "{\n  \"passed\": true,\n  \"failures\": [],\n  \"excepted\": [\n    {\n      \"mode\": \"light\",\n      \"family\": \"surface\",\n      \"component\": \"outlined\",\n      \"tone\": \"surface\",\n      \"state\": \"base\",\n      \"pair\": \"text\",\n      \"background\": \"own-bg-or-ambient\",\n      \"against\": \"ambient\",\n      \"breakpoint\": 0,\n      \"required\": 4.5,\n      \"ratio\": 1,\n      \"reason\": \"1.00:1 < 4.5:1\",\n      \"exception\": \"canvas-identity-tone-surface\"\n    }\n  ]\n}"
     },
     {
       "id": "init",

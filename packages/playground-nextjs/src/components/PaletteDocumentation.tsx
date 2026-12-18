@@ -62,7 +62,8 @@ export function PaletteRolesSection() {
         <li>
           <strong>A tone is a role with <code>main</code>, <code>dark</code> and <code>contrast</code>.</strong> Those are the roles a
           directive takes as its color: <code>@ds-button(contained success)</code>. A family without them, such as{' '}
-          <code>divider</code>, is not one (<Code code="UXD_SURFACE_TONE" />).
+          <code>divider</code>, is not one: <Code code="UXD_SURFACE_TONE" />, <Code code="UXD_BUTTON_TONE" /> or{' '}
+          <Code code="UXD_INPUT_TONE" />, by the directive that names it.
         </li>
         <li>
           <strong><code>surface</code>, <code>light</code> and <code>dark</code> are the page itself.</strong> As a tone, use them
@@ -86,7 +87,7 @@ export function PaletteUse() {
       </p>
       <PalettePairs />
       <p>
-        This is what the compiler writes. The component gets one custom property per role; the theme’s stylesheet sets it, and sets
+        This is what the compiler writes. The component gets one custom property per variant it names; the theme’s stylesheet sets it, and sets
         it again for dark mode:
       </p>
       <WriteGet id="palette" />
@@ -110,7 +111,7 @@ export function PaletteUse() {
         </li>
         <li>
           <strong>When not to use one.</strong> When the color itself is the point (a swatch, a scrim, a chart series) name the
-          color, <code>color(blue.700)</code> (<Link href="/docs/colors">Colors</Link>).
+          color, <code>color(sky.700)</code> (<Link href="/docs/colors">Colors</Link>).
         </li>
       </ul>
       <pre><code className="language-css">{`.cta { background: palette(primary.main); color: palette(primary.contrast); }
@@ -187,7 +188,8 @@ export function PaletteDefinition() {
           itself is <Code code="UXD_REFERENCE_CYCLE" />.
         </li>
         <li>
-          <strong>To recolor, reassign the role.</strong> “Primary actions should be sky” is one edit to <code>palette.primary</code>
+          <strong>To recolor, reassign the role.</strong> “Primary actions should be sky” is one edit to <code>palette.primary</code>, and one to{' '}
+          <code>modes.dark.palette.primary</code> where dark mode names its own color
           ; the components keep saying <code>palette(primary.main)</code>. Editing the shade instead would also move everything
           else that names it.
         </li>
@@ -197,8 +199,8 @@ export function PaletteDefinition() {
       <p>
         A role is a custom property, so it can change on a page that is already open:{' '}
         <code>applyTheme({'{'} palette: {'{'} primary: {'{'} main: &apos;color(sky.700)&apos; {'}'} {'}'} {'}'})</code> recolors
-        every primary element, and a value under <code>modes.dark.palette</code> does the same for dark mode. That call is what the
-        handler at the top of this page makes. One change it refuses: a tone that loses its <code>main</code>, <code>dark</code> or{' '}
+        every primary element, and a value under <code>modes.dark.palette</code> does the same for dark mode. The handler at the top of this page calls the
+        same function. One change it refuses: a tone that loses its <code>main</code>, <code>dark</code> or{' '}
         <code>contrast</code> changes what the directives were compiled to, so it is <Code code="UXD_THEME_STRUCTURE" /> and needs a
         rebuild.
       </p>
@@ -212,7 +214,7 @@ const RULES: [string, ReactNode][] = [
   ['The theme assigns the color.', <>A role points at a shade of the collection, or at another role.</>],
   ['Dark mode is modes.dark.palette.', <>Only the variants that change; the component never knows the mode.</>],
   ['To recolor, reassign the role.', <>Not the shade, and not the component.</>],
-  ['The color itself is the point: Colors.', <><code>color(blue.700)</code>, on purpose.</>],
+  ['The color itself is the point: Colors.', <><code>color(sky.700)</code>, on purpose.</>],
 ]
 
 /** The page in six lines, then where the coding agents' guide is. */

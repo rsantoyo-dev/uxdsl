@@ -110,7 +110,7 @@ contract.
 
 ## Connect & Support
 
-- **Website**: [uxdsl.vercel.app](https://uxdsl.vercel.app)
+- **Website**: [uxdsl.io](https://uxdsl.io)
 - **Twitter**: [@rsantoyo_dev](https://twitter.com/rsantoyo_dev)
 - **LinkedIn**: [Ricardo Santoyo](https://www.linkedin.com/in/ricardo-santoyo)
 - **GitHub**: [rsantoyo-dev/uxdsl](https://github.com/rsantoyo-dev/uxdsl)

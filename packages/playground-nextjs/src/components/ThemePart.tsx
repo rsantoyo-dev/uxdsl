@@ -30,7 +30,7 @@ export const PART_GUIDES: Record<ThemePartId, PartGuideText> = {
   },
   breakpoints: {
     what: <>The widths where layouts switch. Every <code>md(…)</code> value and every <code>@media (--md)</code> block uses them.</>,
-    tryThis: <>Drag md past your window&apos;s width: the example below, and every layout on this page that names md, switches at once.</>,
+    tryThis: <>Narrow your window below lg and drag md past its width: the example below, and every layout on this page that names md, switches at once. A slider stops at the next breakpoint.</>,
   },
   density: {
     what: <>Spacing that steps with the window: a density is one token with a size of the Spacing scale per breakpoint. Components write <code>density(n)</code> for padding and gap, so the whole site breathes together.</>,
@@ -38,11 +38,11 @@ export const PART_GUIDES: Record<ThemePartId, PartGuideText> = {
   },
   spacing: {
     what: <>The scale of sizes: <code>space(n)</code> is one value, the same at every width. Densities, radii, borders and text sizes are built from it, so a size edited here moves each of them.</>,
-    tryThis: <>Pick space(4) and make it 1rem: the list under it names every density, radius and text role that grows with it.</>,
+    tryThis: <>Pick space(4) and make it 1rem: the list under it names every density, radius, border and text role that grows with it.</>,
   },
   typography: {
     what: <>Text roles (h1 to caption) with their size, weight, line height and font, per breakpoint. A component writes <code>@ds-typo(h1)</code> and gets them all.</>,
-    tryThis: <>Choose another font for ui, then make h1 bigger at xl: every heading on the page follows.</>,
+    tryThis: <>Choose another font for ui: all the text follows. Then make h1 bigger at xl: every title set in h1 grows.</>,
   },
   edges: {
     what: <>Edges and corners as tokens: <code>border(n)</code> is a width, a style and a color; <code>radius(n)</code> a corner, per breakpoint.</>,
@@ -50,7 +50,7 @@ export const PART_GUIDES: Record<ThemePartId, PartGuideText> = {
   },
   shadows: {
     what: <>Depth as tokens: <code>shadow(n)</code> is a list of layers, each an offset, a blur, a spread and a color.</>,
-    tryThis: <>Pick shadow 2 and drag the blur of its second layer: every raised card and menu changes depth.</>,
+    tryThis: <>Pick shadow 2 and drag the blur of its second layer: everything that names shadow(2) changes depth.</>,
   },
   surfaces: {
     what: <>Containers composed from the other tokens: padding, corners, background, text, border and shadow in one role. A component writes <code>@ds-surface(outlined)</code>.</>,

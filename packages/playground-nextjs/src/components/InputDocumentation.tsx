@@ -96,8 +96,9 @@ export function InputStates() {
       <ControlStates family="inputs" defaultRole="outlined" />
       <ul>
         <li>
-          <strong>Focus is a color, not a new edge.</strong> <code>focus</code> writes <code>border-color</code> alone, or{' '}
-          <code>underline-color</code> on the underline role: the width and the style stay the Border token’s, so the field
+          <strong>Focus is a color, not a new edge.</strong> <code>focus</code> recolors the edge with <code>border-color</code>, or{' '}
+          <code>underline-color</code> on the underline role, and never rewrites <code>border</code> (the contained role adds a
+          shadow): the width and the style stay the Border token’s, so the field
           does not move when it takes the focus.
         </li>
         <li>
@@ -270,7 +271,7 @@ export function InputsDefinition() {
       <p>
         <code>applyTheme</code> replaces the values, so a new value shows on a page that is already open:{' '}
         <code>applyTheme({'{'} inputs: {'{'} outlined: {'{'} states: {'{'} focus: {'{'} &apos;border-color&apos;: &apos;palette(success.main)&apos; {'}'} {'}'} {'}'} {'}'} {'}'})</code>.
-        That call is what the handler at the top of this page makes. It cannot rewrite the rule. A state the role did not
+        The handler at the top of this page calls the same function. It cannot rewrite the rule. A state the role did not
         draw, a field a state did not have or another Surface changes the rule itself, and it is refused with{' '}
         <Code code="UXD_THEME_STRUCTURE" />: write it in the theme file and rebuild (<Link href="/docs/runtime">Runtime</Link>).
       </p>

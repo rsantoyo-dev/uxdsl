@@ -36,7 +36,7 @@ export function CliRun({ id, collapsed = false, files = true }: { id: string; co
   const body = (<>
     <pre className="cap-terminal"><code><span className="cap-terminal__prompt">$ npx uxdsl {run.argv.join(' ')}</span>{out ? `\n${out}` : ''}{err ? <span className="cap-terminal__err">{`\n${err}`}</span> : null}</code></pre>
     {run.excerpt && (<>
-      <p className="cap-note">stdout is a JSON document{run.facts?.bytes ? ` of ${String(run.facts.bytes)} bytes` : ''}; an excerpt:</p>
+      <p className="cap-note">stdout is a JSON document{run.facts?.bytes ? ` of ${String(run.facts.bytes)} bytes` : ''}; an excerpt, its lists cut short:</p>
       <pre className="cap-terminal"><code>{run.excerpt}</code></pre>
     </>)}
     {files && run.files && Object.entries(run.files).map(([file, text]) => (

@@ -57,7 +57,7 @@ export function SurfaceRolesSection() {
         </li>
         <li>
           <strong>Three roles come with the base theme.</strong> <code>contained</code> is the filled card.{' '}
-          <code>outlined</code> is the same box with no fill and a stronger edge. <code>flat</code> keeps only the padding and
+          <code>outlined</code> is the same box with no fill, no shadow and a stronger edge. <code>flat</code> keeps only the padding and
           the corners.
         </li>
         <li>
@@ -103,7 +103,8 @@ export function SurfaceDirective() {
           <strong>A tone swaps the colors for a Palette family.</strong> On <code>contained</code>, and on a role of your own,
           its <code>main</code> is the background and its <code>contrast</code> the text. On <code>outlined</code> its{' '}
           <code>main</code> is the text and the edge, and the background is transparent. On <code>flat</code> its{' '}
-          <code>main</code> is the text. Every other field stays the role’s.
+          <code>main</code> is the text and the background is transparent too, whatever the role’s <code>bg</code> is. Every other
+          field stays the role’s.
         </li>
         <li>
           <strong>A tone is a family with main, dark and contrast.</strong> <code>text</code> or <code>divider</code> is not
@@ -227,7 +228,7 @@ export function SurfacesDefinition() {
       <p>
         Each field of a role is a custom property (<code>--uxdsl__surface__contained-bg</code>), so it can change on a page
         that is already open: <code>applyTheme({'{'} surfaces: {'{'} contained: {'{'} bg: &apos;palette(surface.light)&apos; {'}'} {'}'} {'}'})</code>{' '}
-        recolors every component that names the role. That call is what the handler at the top of this page makes. A new
+        recolors every component that names the role. The handler at the top of this page calls the same function. A new
         value, a value that steps at breakpoints and a whole new role are changes of values.
       </p>
       <p>

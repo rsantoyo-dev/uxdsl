@@ -51,6 +51,20 @@ them. See `docs/releases/0.5.0-beta.9.md`.
 - Some colors, focus rings and disabled states of the base theme change: read
   the `Visual changes` tables before upgrading.
 
+### Catalog and contrast-exception wording (documentation audit)
+
+No compiled CSS, theme value or contrast result changes. Texts a tool reads:
+
+- `DIAGNOSTIC_CATALOG`: the Surface, Button and Input map entries describe
+  role objects; `UXD_SURFACE_FIELD` names its seven fields, `border-color`
+  included; `UXD_EDGE_ARGUMENT` and `UXD_SHADOW_ARGUMENT` cover no argument as
+  well as more than one; `UXD_THEME_PERSIST` says which failures are a warning
+  and which return `ok: false`; `UXD_EDGE_MAP`, `UXD_DENSITY_KEY`,
+  `UXD_SURFACE_REFERENCE` and `UXD_DIRECTIVE_UNKNOWN` are reworded.
+- `theme/base.contrast-exceptions.json`: the `surface` pattern's reason gives
+  the ratios its `dark` reaches as hover and selected text (3.13:1, 3.21:1).
+  Its id, pattern and the pairs it covers are unchanged.
+
 ### `applyTheme` and per-tone variants
 
 #### Fixed

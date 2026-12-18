@@ -68,7 +68,7 @@ export const BANNERS: Banner[] = [
     layout: 'reverse',
     density: 5,
     show: 'responsive',
-    eyebrow: 'xs() md() lg()',
+    eyebrow: 'xs() md()',
     title: 'Breakpoints belong to the theme',
     text: 'Write xs(column) md(row) and the layout changes at the theme’s md. Move md in the theme and every component moves with it.',
   },

@@ -179,7 +179,7 @@ export default function ThemeConfigJsonEditor() {
         </div>
       </div>
       <UsageExample
-        note={<>From this page to your project in three steps: save the theme (the download bar above writes this file), write the marker once in your global stylesheet, build. Components never change when the theme does.</>}
+        note={<>From this page to your project in three steps: save the theme (the download bar below writes this file), write the marker once in your global stylesheet, build. Components never change when the theme does.</>}
         blocks={[
           { label: '1 · uxdsl.theme.json, next to uxdsl.config.cjs', code: usage.file },
           { label: '2 · Your global stylesheet', code: usage.stylesheet },

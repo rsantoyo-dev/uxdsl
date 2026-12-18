@@ -289,6 +289,7 @@ export function ControlStates({ family, defaultRole = 'contained' }: { family: F
                     : <span className="dlv__note">nothing of its own: the Surface’s fields</span>}
                 </td>
                 <td className="ctl__fields">
+                  {Object.keys(fields).length === 0 && <span className="dlv__note">nothing of its own: the Surface’s variables</span>}
                   {Object.keys(fields).map((field) => (
                     <code key={field} className="ctl__line" data-testid={`${family}-sheet-${state}-${field}`}>
                       {engine.properties[field] === 'placeholder' ? '::placeholder color' : engine.properties[field]}: {inSheet(written[engine.properties[field]], sheet)}

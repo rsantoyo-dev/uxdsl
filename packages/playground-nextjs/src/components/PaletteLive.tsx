@@ -137,7 +137,7 @@ export function PalettePairs() {
         <li key={family} className="pld__pair" data-testid={`palette-pair-${family}`}>
           <PaletteFill role={`${family}.main`} ink={`${family}.contrast`} className="pld__sample">{family}</PaletteFill>
           <span className={ratio !== null && ratio < AA ? 'dlv__warn' : 'dlv__note'}>
-            {ratio === null ? 'not a plain color' : `${ratio.toFixed(1)}:1${ratio < AA ? ', under 4.5' : ''}`}
+            {ratio === null ? 'not a plain color' : `${ratio.toFixed(2)}:1${ratio < AA ? ', under 4.5' : ''}`}
           </span>
         </li>
       ))}

@@ -25,11 +25,16 @@ const theme = (meaning: string, fix: string) => entry('theme', meaning, fix);
 const runtime = (meaning: string, fix: string) => entry('runtime', meaning, fix);
 const core = (meaning: string, fix: string) => entry('core', meaning, fix);
 
-/** The per-family codes the preset engine composes (`<FAMILY>_MAP`, `_VALUE`, …). */
-function presetFamily(owner: DiagnosticOwner, prefix: string, what: string, path: string): Record<string, DiagnosticEntry> {
+/** "A Surface", "An Input": the family's name with its article. */
+const a = (what: string, capital = true) => `${capital ? 'A' : 'a'}${/^[AEIOU]/.test(what) ? 'n' : ''} ${what}`;
+
+/** The per-family codes the preset engine composes (`<FAMILY>_MAP`, `_VALUE`, …). `path` is
+ *  the family's key in the theme; `items` and `shape` say what the family is an object of
+ *  (tokens holding a string, or roles holding an object). */
+function presetFamily(owner: DiagnosticOwner, prefix: string, what: string, path: string, items = `${what} tokens`, shape = '{ "key": "value" }'): Record<string, DiagnosticEntry> {
   return {
-    [`${prefix}_MAP`]: entry(owner, `\`${path}\` is not an object of ${what} tokens.`, `Write \`${path}\` as { "key": "value" }.`),
-    [`${prefix}_VALUE`]: entry(owner, `A ${what} token's value is empty, not a string, has unclosed parentheses or names a breakpoint the theme does not have.`, 'Give the token a nonempty CSS value or responsive expression over the theme\'s breakpoints.'),
+    [`${prefix}_MAP`]: entry(owner, `\`${path}\` is not an object of ${items}.`, `Write \`${path}\` as ${shape}.`),
+    [`${prefix}_VALUE`]: entry(owner, `${a(what)} token's value is empty, not a string, has unclosed parentheses or names a breakpoint the theme does not have.`, 'Give the token a nonempty CSS value or responsive expression over the theme\'s breakpoints.'),
     [`${prefix}_BASE`]: entry(owner, `A responsive ${what} token has no value at the base breakpoint.`, 'Add the base breakpoint\'s group, e.g. xs(…), so every width has a value.'),
     [`${prefix}_NAME_COLLISION`]: entry(owner, `Two different ${what} keys compile to the same CSS custom property name.`, 'Rename one of the two keys.'),
     [`${prefix}_VIEWPORT`]: entry(owner, `inspect*Theme was given a width that is not a non-negative number.`, 'Pass a viewport width in pixels, 0 or more.'),
@@ -55,25 +60,25 @@ export const DIAGNOSTIC_CATALOG: Readonly<Record<string, DiagnosticEntry>> = Obj
   UXD_VALUE: theme('A responsive expression is empty, unclosed, or uses a function that is neither a breakpoint nor a known CSS function.', 'Write `xs(…) md(…)` over the theme\'s breakpoint names around CSS values.'),
   UXD_DENSITY_MAP: theme('`densities` is not an object.', 'Write `densities` as { "key": "xs(space(1)) md(space(2))" }.'),
   UXD_DENSITY_VALUE: theme('A Density token\'s value is empty, not a string or contains `;`/`{`/`}`.', 'Give the token a nonempty responsive expression over Spacing.'),
-  UXD_DENSITY_KEY: theme('A Density key is not a plain identifier.', 'Use letters, digits, hyphens and underscores.'),
+  UXD_DENSITY_KEY: theme('A Density key is not a plain identifier.', 'Use lowercase letters, digits and hyphens.'),
   UXD_DENSITY_BASE: theme('A Density token has no value at the base breakpoint.', 'Add the base group, e.g. xs(space(1)).'),
   UXD_TYPO_DETAILS: theme('`typography_details` is not an object of roles.', 'Write `typography_details` as { "role": { "fontSize": "…" } }.'),
   UXD_TYPO_ROLE: theme('A typography role name is not lowercase-with-hyphens or its value is not an object.', 'Name the role ^[a-z][a-z0-9-]*$ and give it an object of fields.'),
   UXD_TYPO_FIELD: theme('A typography field is not one of fontFamily, fontSize, lineHeight, fontWeight, letterSpacing, textTransform, textDecoration, fontStyle, marginBlockStart, marginBlockEnd, or its value is empty.', 'Use one of the ten fields with a nonempty string value.'),
   UXD_TYPO_BASE: theme('A responsive typography field has no value at the base breakpoint.', 'Add the base group, e.g. xs(space(7)).'),
   UXD_SURFACE_ROLE: theme('A Surface role name is not lowercase-with-hyphens or its value is not an object.', 'Name the role ^[a-z][a-z0-9-]*$ and give it an object of fields.'),
-  UXD_SURFACE_FIELD: theme('A Surface field is not one of padding, radius, bg, color, border, shadow.', 'Use one of the six fields.'),
+  UXD_SURFACE_FIELD: theme('A Surface field is not one of padding, radius, bg, color, border, border-color, shadow.', 'Use one of the seven fields.'),
   UXD_SURFACE_SIZE: theme('A directive\'s numeric size names a key that Density or Radius does not define.', 'Use a size both `densities` and `radii` define, or omit it.'),
   UXD_SURFACE_TONE: theme('The tone named by @ds-surface is not a Palette family with main, dark and contrast.', 'Name a tone family (the message lists them), or omit the tone.'),
   UXD_SURFACE_ARGUMENT: compiler('@ds-surface is not written as @ds-surface(role [tone] [size] [radius(k)] [shadow(k)]).', 'Put the parentheses directly after the name, separate arguments with spaces, the role first, each override once.'),
-  UXD_SURFACE_REFERENCE: theme('@ds-surface or a Surface value names a role, radius, border or shadow that does not exist.', 'Use a defined role or token; the message lists what exists.'),
-  ...presetFamily('theme', 'UXD_SURFACE', 'Surface', 'surfaces'),
-  ...presetFamily('theme', 'UXD_EDGE', 'Border/Radius', 'borders / radii'),
+  UXD_SURFACE_REFERENCE: theme('@ds-surface or a Surface value names a role, radius, border or shadow that does not exist.', 'Use a defined role or token; for a role the message lists what exists.'),
+  ...presetFamily('theme', 'UXD_SURFACE', 'Surface', 'surfaces', 'Surface roles', '{ "role": { "field": "value" } }'),
+  ...presetFamily('theme', 'UXD_EDGE', 'Border/Radius', 'borders` or `radii'),
   UXD_EDGE_REFERENCE: compiler('radius(k) or border(k) names a token the theme does not define.', 'Use a defined key or the keywords pill/circle; the message lists them.'),
-  UXD_EDGE_ARGUMENT: compiler('radius() or border() was given more than one argument.', 'Write radius(k) / border(k); set border-color or border-style as declarations after border: border(k).'),
+  UXD_EDGE_ARGUMENT: compiler('radius() or border() was given no argument or more than one.', 'Write radius(k) / border(k); set border-color or border-style as declarations after border: border(k).'),
   ...presetFamily('theme', 'UXD_SHADOW', 'Shadow', 'shadows'),
   UXD_SHADOW_REFERENCE: compiler('shadow(k) names a token the theme does not define.', 'Use a defined shadow key; the message lists them.'),
-  UXD_SHADOW_ARGUMENT: compiler('shadow() was given more than one argument.', 'Write shadow(k).'),
+  UXD_SHADOW_ARGUMENT: compiler('shadow() was given no argument or more than one.', 'Write shadow(k).'),
   ...controlFamily('UXD_BUTTON', 'Button', 'buttons', '@ds-button'),
   ...controlFamily('UXD_INPUT', 'Input', 'inputs', '@ds-input'),
   UXD_TONE_CONTEXT: theme('tone() appears outside a Button or Input theme value.', 'Use tone(main|dark|contrast) only in `buttons`/`inputs` values; in a stylesheet name the tone through @ds-button(role tone).'),
@@ -94,7 +99,7 @@ export const DIAGNOSTIC_CATALOG: Readonly<Record<string, DiagnosticEntry>> = Obj
   UXD_FUNCTION_UNKNOWN: compiler('A function, in a declaration or a theme value, that is neither a CSS function the compiler knows nor a UXDSL one but is spelled close to one: a near-miss of a token function, tone() or a breakpoint (palete(), densty(), colr()), or a spelling people write for one (spacing(), colour(), pallete(), radii(), borders(), shadows()).', 'Write the function the message suggests; a real CSS function the compiler does not know is left untouched, and a vendor-prefixed one (-webkit-…) always is.'),
   UXD_THEME_BLOCK_REMOVED: compiler('A `@theme { … }` block: in-stylesheet token packs were removed.', 'Define the tokens in the theme JSON under densities, radii, borders, shadows, surfaces, buttons or inputs.'),
   UXD_OPTION_REMOVED: compiler('An option that no longer exists was passed to the PostCSS plugin, compile(), the Vite plugin or the webpack loader (a warning; the option is ignored).', 'Remove the option: breakpoints live in the theme, variable names are the --uxdsl__ contract, and the theme is emitted where `@uxdsl theme;` is written.'),
-  UXD_DIRECTIVE_UNKNOWN: compiler('An at-rule in the reserved ds/ds-* namespace is not one of the four directives.', 'Use @ds-surface, @ds-button, @ds-input or @ds-typo; the message suggests the closest.'),
+  UXD_DIRECTIVE_UNKNOWN: compiler('An at-rule in the reserved ds/ds-* namespace is not one of the four directives.', 'Use @ds-surface, @ds-button, @ds-input or @ds-typo; the message suggests the closest when the name is a near miss.'),
   UXD_DIRECTIVE_CONTEXT: compiler('A directive is not a direct child of the rule it styles: at the root of a file, directly inside a top-level @media/@supports, or, with uxdsl/postcss alone, where CSS nesting cannot move a block out of its rule, under @media/@supports inside its rule.', 'Move the directive into the rule; to apply it from a breakpoint up, put the rule inside @media (--<breakpoint>); to change one property, use a responsive value.'),
   UXD_DIRECTIVE_DUPLICATE: compiler('A second @ds-button or @ds-input in the same rule would emit competing states.', 'Keep one control directive per rule, or split the selectors.'),
   UXD_TYPO_ARGUMENT: compiler('@ds-typo is not written as @ds-typo(role).', 'Write exactly one bare role inside parentheses directly after the name.'),
@@ -116,7 +121,7 @@ export const DIAGNOSTIC_CATALOG: Readonly<Record<string, DiagnosticEntry>> = Obj
   UXD_THEME_STYLE_ID: runtime('A second styleId was given after the runtime was initialized with another.', 'Keep one styleId per document.'),
   UXD_THEME_STYLE_ELEMENT: runtime('The element with the requested id is not a <style>.', 'Use an id that is free or belongs to a <style> element.'),
   UXD_THEME_STRUCTURE: runtime('The patch changes what the compiler would emit (a field, state, surface or breakpoint), which custom properties cannot express.', 'Change the theme file and rebuild; apply values, not structure, at run time.'),
-  UXD_THEME_PERSIST: runtime('Browser storage could not be read, written or cleared.', 'Check storage availability; the theme was still applied.'),
+  UXD_THEME_PERSIST: runtime('Browser storage could not be read, written or cleared, or the stored value is missing, not JSON or not a theme object.', 'Check storage availability and the stored value. A failed save or clear, or nothing stored under the key, is a warning and the theme stays applied; a stored value that cannot be read or is malformed returns ok: false and applies nothing.'),
   // --- compile()'s Sass stage, before the plugin (protect and Dart Sass) ---
   UXD_SASS: core('Dart Sass could not compile the stylesheet: a syntax error, an @error, an undefined variable or mixin, a stylesheet it cannot find or that is ambiguous, a loop of @use or @import, or text that is not valid UTF-8; the message is Sass\'s own, at the author\'s file, line and column.', 'Read Sass\'s message and the code frame below the location, and fix the source there.'),
   UXD_SASS_WARNING: core('Dart Sass warned or printed: a deprecation, with its id in brackets, an @warn, an @debug (its text after DEBUG:, once per evaluation, at the @debug rule), or Sass\'s notice about an id in the sass option\'s silenceDeprecations (an unknown, obsolete or user-authored one); Sass reports five warnings per deprecation type and then a summary, and the summary and the notices carry no location.', 'Follow Sass\'s suggestion, or silence that deprecation type with the sass option\'s silenceDeprecations (quietDeps for dependencies); an @debug warning goes when its @debug is removed.'),
@@ -127,14 +132,14 @@ export const DIAGNOSTIC_CATALOG: Readonly<Record<string, DiagnosticEntry>> = Obj
 /** The Button/Input codes the control engine composes from one template. */
 function controlFamily(prefix: string, what: string, path: string, directive: string): Record<string, DiagnosticEntry> {
   return {
-    ...presetFamily('theme', prefix, what, path),
-    [`${prefix}_ROLE`]: theme(`A ${what} role is not lowercase-with-hyphens, is not an object, or ${directive} names a role the theme does not define.`, `Name the role ^[a-z][a-z0-9-]*$ in \`${path}\`, and use a defined role in ${directive}.`),
-    [`${prefix}_FIELD`]: theme(`A ${what} field is not one of the supported fields, or a role key is not surface, base or states.`, 'Use the documented fields and the three role keys.'),
-    [`${prefix}_FIELDS`]: theme(`A ${what} base or state is not an object of fields.`, 'Write base and each state as { "field": "value" }.'),
-    [`${prefix}_SURFACE`]: theme(`A ${what} role names a Surface that does not exist.`, 'Name a defined Surface role in `surface`.'),
-    [`${prefix}_STATES`]: theme(`A ${what} role's states is not an object.`, 'Write states as { "hover": { … } }.'),
-    [`${prefix}_STATE`]: theme(`A ${what} state is not one of the supported states.`, 'Use the documented state names (e.g. hover, focusvisible, disabled).'),
-    [`${prefix}_TONE`]: theme(`The tone named by ${directive}, or a tone() variant in a ${what} value, is not valid.`, 'Name a Palette family with main, dark and contrast, and write tone(main|dark|contrast).'),
+    ...presetFamily('theme', prefix, what, path, `${what} roles`, '{ "role": { "surface": "…", "base": { … }, "states": { … } } }'),
+    [`${prefix}_ROLE`]: theme(`${a(what)} role is not lowercase-with-hyphens, is not an object, or ${directive} names a role the theme does not define.`, `Name the role ^[a-z][a-z0-9-]*$ in \`${path}\`, and use a defined role in ${directive}.`),
+    [`${prefix}_FIELD`]: theme(`${a(what)} field is not one of the supported fields, or a role key is not surface, base or states.`, 'Use the documented fields and the three role keys.'),
+    [`${prefix}_FIELDS`]: theme(`${a(what)} base or state is not an object of fields.`, 'Write base and each state as { "field": "value" }.'),
+    [`${prefix}_SURFACE`]: theme(`${a(what)} role names a Surface that does not exist.`, 'Name a defined Surface role in `surface`.'),
+    [`${prefix}_STATES`]: theme(`${a(what)} role's states is not an object.`, 'Write states as { "hover": { … } }.'),
+    [`${prefix}_STATE`]: theme(`${a(what)} state is not one of the supported states.`, 'Use the documented state names (e.g. hover, focusvisible, disabled).'),
+    [`${prefix}_TONE`]: theme(`The tone named by ${directive}, or a tone() variant in ${a(what, false)} value, is not valid.`, 'Name a Palette family with main, dark and contrast, and write tone(main|dark|contrast).'),
     [`${prefix}_ARGUMENT`]: compiler(`${directive} is not written as ${directive}(role [tone] [size] [radius(k)] [shadow(k)]).`, 'Put the parentheses directly after the name, separate arguments with spaces, the role first, each override once.'),
   };
 }

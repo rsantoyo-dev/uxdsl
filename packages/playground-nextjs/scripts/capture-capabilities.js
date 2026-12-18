@@ -110,7 +110,7 @@ function captureCli() {
     const theme = JSON.parse(r.stdout);
     return { stdout: undefined, facts: { families: Object.keys(theme), bytes: Buffer.byteLength(r.stdout), primary: theme.palette.primary }, excerpt: JSON.stringify({ palette: { primary: theme.palette.primary } }, null, 2) };
   });
-  add('theme-diff', 'Only what this project mentions, each leaf labeled project or default', dir, ['theme', '--diff'], (r) => {
+  add('theme-diff', 'Only the families this project mentions, one row per leaf labeled project or default', dir, ['theme', '--diff'], (r) => {
     const rows = JSON.parse(r.stdout);
     return { stdout: undefined, facts: { rows: rows.length, project: rows.filter((x) => x.source === 'project').length, default: rows.filter((x) => x.source === 'default').length }, excerpt: JSON.stringify(rows.filter((x) => x.path.startsWith('palette.primary.')), null, 2) };
   });
@@ -120,7 +120,7 @@ function captureCli() {
     const report = JSON.parse(r.stdout);
     const byGroup = {};
     for (const f of report.failures) { const k = `${f.mode} ${f.family} ${f.pair}`; byGroup[k] = (byGroup[k] || 0) + 1; }
-    return { stdout: undefined, facts: { passed: report.passed, checked: report.checked.length, failures: report.failures.length, exceptions: report.exceptions.length, exceptionsMatched: report.exceptions.filter((e) => e.matched).length, exceptionIssues: report.exceptionIssues, bytes: Buffer.byteLength(r.stdout), byGroup }, excerpt: JSON.stringify(report.failures.slice(0, 2), null, 2) };
+    return { stdout: undefined, facts: { passed: report.passed, checked: report.checked.length, failures: report.failures.length, exceptions: report.exceptions.length, exceptionsMatched: report.exceptions.filter((e) => e.matched).length, exceptionIssues: report.exceptionIssues, bytes: Buffer.byteLength(r.stdout), byGroup }, excerpt: JSON.stringify({ passed: report.passed, failures: report.failures.slice(0, 2), excepted: report.excepted.slice(0, 1) }, null, 2) };
   });
 
   // `init` in a project that has just installed uxdsl, and in one that also has a
