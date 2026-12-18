@@ -5,14 +5,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
+const { temporaryDirectory } = require('../helpers/temporary-directory');
 const path = require('node:path');
 
 const core = require('../../dist/entries/index.js');
 
 /** Writes `files` ({ relativePath: text }) into a fresh directory and returns its path. */
 function project(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-pipeline-'));
+  const dir = temporaryDirectory('uxdsl-sass-pipeline-');
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), text);
@@ -21,7 +21,7 @@ function project(files) {
 }
 
 const flat = (css) => css.replace(/\s+/g, ' ').trim();
-const build = (dir, file = 'entry.uxdsl', config = {}) => core.compile({ entry: path.join(dir, file) }, { includeTheme: false, ...config });
+const build = (dir, file = 'entry.uxdsl', config = {}) => core.compile({ entry: path.join(dir, file) }, { ...config });
 
 async function failure(promise) {
   try {
@@ -170,7 +170,7 @@ test('MIG-B9-10: dependencies lists the entry first and every loaded file', asyn
 
 test('MIG-B9-10: compile({ source, from }) resolves relative loads from a from that does not exist on disk', async () => {
   const dir = project({ '_part.uxdsl': '.p { color: red; }\n' });
-  const result = await core.compile({ source: '@use "part";\n', from: path.join(dir, 'virtual.uxdsl') }, { includeTheme: false });
+  const result = await core.compile({ source: '@use "part";\n', from: path.join(dir, 'virtual.uxdsl') });
   assert.match(flat(result.css), /\.p \{ color: red; \}/);
 });
 

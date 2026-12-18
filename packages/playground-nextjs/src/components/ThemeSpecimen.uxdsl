@@ -1,0 +1,125 @@
+/* The drawings of the parts of the theme (ThemeSpecimen.tsx). Each is made of the tokens its
+   part edits, so it changes with the theme. Every value is a UXDSL token, role or directive;
+   the literals left are layout (flex). */
+
+.tsp {
+  display: flex;
+  align-items: center;
+  gap: density(1);
+  min-height: space(7);
+}
+
+.tsp__dot {
+  width: space(5);
+  height: space(5);
+  border-radius: radius(circle);
+}
+
+@each $tone in primary, secondary, success, warning {
+  .tsp__dot--#{$tone} {
+    background: palette(#{$tone}.main);
+  }
+}
+
+/* The Colors: four shades of one family, side by side. */
+.tsp__ramp {
+  display: flex;
+  overflow: hidden;
+  border-radius: radius(1);
+}
+
+.tsp__shade {
+  width: space(5);
+  height: space(5);
+}
+
+@each $shade in 200, 400, 600, 800 {
+  .tsp__shade--#{$shade} {
+    background: color(gray.#{$shade});
+  }
+}
+
+/* The breakpoint the window is at, read from the theme. */
+.tsp__bp {
+  @ds-surface(contained dark 1 radius(pill));
+  @ds-typo(caption);
+
+  padding-inline: density(3);
+  font-weight: 700;
+
+  &::after {
+    content: xs("xs") sm("sm") md("md") lg("lg") xl("xl");
+  }
+}
+
+/* The Density: the band around the square is density(2), so it widens with the window. */
+.tsp__pad {
+  display: flex;
+  padding: density(2);
+  border-radius: radius(1);
+  background: palette(primary.main, 0.25);
+}
+
+.tsp__pad-content {
+  width: space(3);
+  height: space(3);
+  border-radius: radius(1);
+  background: palette(primary.main);
+}
+
+.tsp__box {
+  border-radius: radius(1);
+  background: palette(primary.main);
+}
+
+@each $n in 3, 5, 7 {
+  .tsp__box--#{$n} {
+    width: space(#{$n});
+    height: space(#{$n});
+  }
+}
+
+.tsp__type {
+  @ds-typo(h4);
+
+  color: palette(primary.main);
+}
+
+.tsp__edge {
+  width: space(8);
+  height: space(6);
+  border: border(2);
+  border-color: palette(primary.main);
+  border-radius: radius(3);
+}
+
+.tsp__shadow {
+  width: space(8);
+  height: space(6);
+  border: border(1);
+  border-radius: radius(2);
+  background: palette(surface.main);
+  box-shadow: shadow(4);
+}
+
+.tsp__surface {
+  @ds-surface(contained primary 1);
+
+  width: space(8);
+  height: space(6);
+}
+
+.tsp__button {
+  @ds-button(contained primary 1 radius(pill));
+  @ds-typo(caption);
+
+  padding-inline: density(3);
+  font-weight: 700;
+}
+
+.tsp__json {
+  @ds-typo(h5);
+
+  color: palette(primary.main);
+  font-family: var(--uxdsl__font__code), monospace;
+}

@@ -8,9 +8,8 @@ import { getInputTokens, inputDeclarations, inspectInputTheme } from '../inputs'
 import { deepMergeTheme } from './theme-validate';
 
 /**
- * MIG-B6-29 (FEAT-008), phase 2/4 — the accessibility contrast gate
- * (`checkThemeContrast`), step 7 of the story's own "Implementación".
- * MIG-B6-16 uses this for `uxdsl theme --contrast`.
+ * The accessibility contrast gate (`checkThemeContrast`), also behind
+ * `uxdsl theme --contrast`.
  *
  * Deliberately does not implement its own color/theme resolution: every
  * pair checked here comes from calling the *same* functions the real
@@ -18,9 +17,9 @@ import { deepMergeTheme } from './theme-validate';
  * `inputDeclarations`, `inspectSurfaceTheme`/`inspectButtonTheme`/
  * `inspectInputTheme`, `generateFoundationCss`) — never a hand-written
  * list of pairs, and never a second parser that could drift from what
- * PostCSS/the runtime actually emit. "No inventar CSS que el motor no
- * emite" (the story's own words) is the reason every accessor below
- * reaches into an existing engine module instead of re-deriving anything.
+ * PostCSS/the runtime actually emit: checking CSS the engine does not emit
+ * would prove nothing, so every accessor below reaches into an existing
+ * engine module instead of re-deriving anything.
  *
  * What this checks, precisely (see `ContrastReport` below for what it
  * does not): for every Surface/Button/Input role, for every tone
@@ -30,9 +29,8 @@ import { deepMergeTheme } from './theme-validate';
  * every configured breakpoint:
  *   - text color vs. its effective background (4.5:1, WCAG 1.4.3);
  *   - input placeholder color vs. its effective background (4.5:1 — WCAG
- *     itself is more permissive about placeholder text specifically; this
- *     story asks for the same normal-text threshold, so that is what this
- *     checks, not a relaxed one);
+ *     itself is more permissive about placeholder text specifically; the
+ *     gate holds it to the normal-text threshold, not a relaxed one);
  *   - border/underline color vs. the theme's ambient page background,
  *     `palette.surface.main` (3:1, WCAG 1.4.11 non-text contrast).
  *
@@ -42,8 +40,8 @@ import { deepMergeTheme } from './theme-validate';
  * underneath. Border/underline are checked only against that same ambient
  * background (the outer, page-facing side of the component boundary) —
  * not also against the component's own inner background — a deliberate
- * simplification of "cada rol sobre surface.main", disclosed here and in
- * the story's own evidence rather than silently assumed.
+ * simplification ("every role on surface.main"), stated here rather than
+ * silently assumed.
  */
 
 // ---------------------------------------------------------------------
@@ -51,7 +49,7 @@ import { deepMergeTheme } from './theme-validate';
 // Pure, theme-independent; the only place actual color math happens.
 // ---------------------------------------------------------------------
 
-export interface RGBA { r: number; g: number; b: number; a: number }
+interface RGBA { r: number; g: number; b: number; a: number }
 
 function clamp01(n: number): number { return Math.min(1, Math.max(0, n)); }
 
@@ -170,7 +168,7 @@ export function compositeOver(fg: RGBA, bg: { r: number; g: number; b: number })
 // theme's real generators emit at one (mode, viewport) pair.
 // ---------------------------------------------------------------------
 
-export type ResolvedColor = { ok: true; color: RGBA } | { ok: false; reason: string };
+type ResolvedColor = { ok: true; color: RGBA } | { ok: false; reason: string };
 
 const MAX_VAR_CHASE = 25; // generous; a real cycle is the only way to hit this.
 
@@ -181,18 +179,17 @@ const MAX_VAR_CHASE = 25; // generous; a real cycle is the only way to hit this.
  * (`solid`/`dashed`/`none`) keywords never do. `"none"` alone (no color
  * at all) resolves as fully transparent, matching how a browser paints
  * no visible border. */
-function extractBorderColorToken(shorthand: string): string {
-  const trimmed = shorthand.trim();
-  if (/^none$/i.test(trimmed)) return 'transparent';
-  // A var()/color-mix() call may itself contain spaces/commas; split only
-  // on whitespace *outside* balanced parentheses.
+/** A value's whitespace-separated parts. A var()/color-mix() call may itself
+ * contain spaces/commas; split only on whitespace *outside* balanced
+ * parentheses. */
+function topLevelTokens(value: string): string[] {
   const tokens: string[] = [];
   let depth = 0;
   let current = '';
-  for (const ch of trimmed) {
+  for (const ch of value.trim()) {
     if (ch === '(') depth++;
     if (ch === ')') depth--;
-    if (ch === ' ' && depth === 0) {
+    if (/\s/.test(ch) && depth === 0) {
       if (current) tokens.push(current);
       current = '';
     } else {
@@ -200,6 +197,13 @@ function extractBorderColorToken(shorthand: string): string {
     }
   }
   if (current) tokens.push(current);
+  return tokens;
+}
+
+function extractBorderColorToken(shorthand: string): string {
+  const trimmed = shorthand.trim();
+  if (/^none$/i.test(trimmed)) return 'transparent';
+  const tokens = topLevelTokens(trimmed);
   for (let i = tokens.length - 1; i >= 0; i--) {
     const token = tokens[i];
     if (/^(var|color-mix)\(/i.test(token) || /^#[0-9a-f]+$/i.test(token) || /^(rgba?|hsla?)\(/i.test(token) || /^transparent$/i.test(token)) {
@@ -207,6 +211,75 @@ function extractBorderColorToken(shorthand: string): string {
     }
   }
   return trimmed; // best-effort fallback; resolveExpression will report it unresolved if it truly isn't a color.
+}
+
+/** An edge as the cascade leaves it: the shorthand that draws it and, when a
+ * color longhand follows that shorthand, the color it is painted in. */
+interface Edge { shorthand: string; color?: string }
+/** `all` is the border on every side; `bottom` an Input's underline. */
+interface Edges { all?: Edge; bottom?: Edge }
+
+/** Applies one rule's declarations, in the order they are emitted, to the
+ * edges the rules before it left — what a browser does with `border`,
+ * `border-color`, `border-bottom` and `border-bottom-color`: a shorthand
+ * replaces the edge and resets its color, a color longhand recolors the edge
+ * that is there, and `border` takes the bottom edge back from an underline. */
+function cascadeEdges(edges: Edges, declarations: Record<string, string>): Edges {
+  let { all, bottom } = edges;
+  for (const property of Object.keys(declarations)) {
+    const value = declarations[property];
+    if (property === 'border') {
+      all = { shorthand: value };
+      bottom = undefined;
+    } else if (property === 'border-color') {
+      if (all) all = { shorthand: all.shorthand, color: value };
+      if (bottom) bottom = { shorthand: bottom.shorthand, color: value };
+    } else if (property === 'border-bottom') {
+      bottom = { shorthand: value };
+    } else if (property === 'border-bottom-color') {
+      if (bottom) bottom = { shorthand: bottom.shorthand, color: value };
+      else if (all) bottom = { shorthand: all.shorthand, color: value };
+    }
+  }
+  return { all, bottom };
+}
+
+/** The text a `var()` chain ends in (`var(--uxdsl__surface__flat-border)` →
+ * `var(--uxdsl__border__0)` → `none`), or the expression itself. */
+function chaseVar(expr: string, varMap: Record<string, string>): string {
+  let value = expr.trim();
+  for (let depth = 0; depth < MAX_VAR_CHASE; depth++) {
+    const match = value.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]*))?\)$/);
+    if (!match) return value;
+    if (Object.prototype.hasOwnProperty.call(varMap, match[1])) value = varMap[match[1]].trim();
+    else if (match[2] !== undefined) value = match[2].trim();
+    else return value;
+  }
+  return value;
+}
+
+/** The expression an edge's color is read from: the color longhand that
+ * follows its shorthand, else the shorthand itself. A shorthand whose style
+ * is `none` draws nothing, whatever a longhand says: it stays the answer,
+ * and resolves as transparent. */
+function edgeColorExpression(edge: Edge | undefined, varMap: Record<string, string>): string | undefined {
+  if (!edge) return undefined;
+  if (edge.color === undefined) return edge.shorthand;
+  return /(^|\s)(none|hidden)(\s|$)/i.test(chaseVar(edge.shorthand, varMap)) ? 'none' : edge.color;
+}
+
+/** Every expression an edge's color is read from: one, unless its color
+ * longhand names its sides apart (`border-color: #fff #000`, two to four
+ * values as CSS reads them). Each side that is drawn is checked: read as one
+ * value, such a list would be measured by its last color alone and the other
+ * sides would pass unseen. For the bottom edge, the list's bottom value. */
+function edgeColorExpressions(edge: Edge | undefined, varMap: Record<string, string>, side: 'all' | 'bottom' = 'all'): Array<string | undefined> {
+  const expr = edgeColorExpression(edge, varMap);
+  if (expr === undefined || edge?.color === undefined || expr !== edge.color) return [expr];
+  const sides = topLevelTokens(chaseVar(expr, varMap));
+  if (sides.length < 2 || sides.length > 4) return [expr];
+  if (side === 'bottom') return [sides.length < 3 ? sides[0] : sides[2]];
+  return sides.filter((color, index) => sides.indexOf(color) === index);
 }
 
 function resolveVarCall(expr: string, varMap: Record<string, string>, depth: number): ResolvedColor {
@@ -236,8 +309,7 @@ function resolveColorMix(expr: string, varMap: Record<string, string>, depth: nu
  * (exactly what `presetValueToCss` emits for `palette(x, alpha)`), a
  * border/underline shorthand, or a literal color — down to a concrete
  * RGBA, or a disclosed `unresolved` reason. Never throws: an
- * unresolvable color is exactly the case the story requires to fail the
- * gate loudly, not silently. */
+ * unresolvable color fails the gate loudly, not silently. */
 export function resolveExpression(expr: string, varMap: Record<string, string>, depth = 0): ResolvedColor {
   const value = expr.trim();
   if (!value) return { ok: false, reason: 'empty value' };
@@ -291,17 +363,17 @@ function viewportsOf(theme: Record<string, any>): number[] {
 }
 
 // ---------------------------------------------------------------------
-// Report shape, shared with MIG-B6-16 (`uxdsl theme --contrast`).
+// Report shape, shared with `uxdsl theme --contrast`.
 // ---------------------------------------------------------------------
 
-export type ContrastMode = 'light' | 'dark';
-export type ContrastPairKind = 'text' | 'placeholder' | 'border';
-export type ContrastFamily = 'surface' | 'button' | 'input';
+type ContrastMode = 'light' | 'dark';
+type ContrastPairKind = 'text' | 'placeholder' | 'border';
+type ContrastFamily = 'surface' | 'button' | 'input';
 /** What a pair's foreground was measured against: the role's `own`
  * background (opaque, or a translucent tint composited over the page), or the
  * `ambient` page background, `palette.surface.main` — every border/underline
  * pair, and the text of a role whose own background is transparent. */
-export type ContrastAgainst = 'own' | 'ambient';
+type ContrastAgainst = 'own' | 'ambient';
 
 export interface ContrastFailure {
   mode: ContrastMode;
@@ -334,7 +406,7 @@ export interface ContrastExceptionRecord {
   reason: string;
 }
 
-/** A pattern exception (stability phase 5, audit DE-7): a *structural class*
+/** A pattern exception: a *structural class*
  * of pairs rather than one pair — every failing pair of one tone family,
  * optionally narrowed. It exists for a finding that is a property of the role
  * and not of a color: a canvas-identity family (`surface`, `light`, `dark`)
@@ -404,11 +476,10 @@ export interface ContrastReport {
   excepted: ContrastExceptedPair[];
   /** Problems with the exceptions list itself, not with the theme's
    * colors: a duplicate `id`, a malformed record, or an exception that
-   * matched nothing (the override/theme moved on and the recorded resolved
-   * colors no longer occur; a pattern that covers no failing pair) — each
-   * fails the gate per the story's own "una excepción obsoleta o duplicada
-   * falla en CI", so a stale exception can never silently keep "covering" a
-   * color that has since changed. */
+   * matched nothing (the recorded resolved colors do not occur in the
+   * theme; a pattern that covers no failing pair) — each fails the gate, so
+   * a stale exception can never silently keep "covering" a color that has
+   * since changed. */
   exceptionIssues: string[];
   checked: ContrastCheckedPair[];
 }
@@ -544,8 +615,8 @@ export function checkThemeContrast(
   const excepted: ContrastExceptedPair[] = [];
   const exceptionIssues: string[] = [];
   const prepared = prepareExceptions(options.exceptions, exceptionIssues);
-  // Enumerating every tone × breakpoint is how "todos sus estados... y cada
-  // intervalo responsive" (the story's own requirement) gets covered without
+  // Enumerating every tone × breakpoint is how every state and every
+  // responsive interval gets covered without
   // hand-picking which combinations matter — but most fields (e.g. a
   // 'contained'/'flat' surface's `border`, which surfaceDeclarations never
   // varies by tone; a color with no responsive expression at all) resolve
@@ -673,7 +744,9 @@ export function checkThemeContrast(
           const decl = surfaceDeclarations(theme, role, tone || '');
           const bg = effectiveBackground(decl.background, surfaceMap);
           record({ family: 'surface', component: role, tone, state: 'base', pair: 'text', fgExpr: decl.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: surfaceMap });
-          record({ family: 'surface', component: role, tone, state: 'base', pair: 'border', fgExpr: decl.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: surfaceMap });
+          for (const fgExpr of edgeColorExpressions(cascadeEdges({}, decl).all, surfaceMap)) {
+            record({ family: 'surface', component: role, tone, state: 'base', pair: 'border', fgExpr, bg: onAmbient, backgroundLabel: 'ambient', varMap: surfaceMap });
+          }
         }
       }
 
@@ -683,11 +756,15 @@ export function checkThemeContrast(
           const { base, states } = buttonDeclarations(theme, role, tone || '');
           const byState: Record<string, Record<string, string>> = { base, ...states };
           let running: Record<string, string> = {};
+          let edges: Edges = {};
           for (const [state, fields] of Object.entries(byState)) {
             running = { ...running, ...fields }; // CSS cascade: a state only overrides what it sets.
+            edges = cascadeEdges(edges, fields);
             const bg = effectiveBackground(running.background, buttonMap);
             record({ family: 'button', component: role, tone, state, pair: 'text', fgExpr: running.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: buttonMap, exempt: state === 'disabled' });
-            record({ family: 'button', component: role, tone, state, pair: 'border', fgExpr: running.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: buttonMap, exempt: state === 'disabled' });
+            for (const fgExpr of edgeColorExpressions(edges.all, buttonMap)) {
+              record({ family: 'button', component: role, tone, state, pair: 'border', fgExpr, bg: onAmbient, backgroundLabel: 'ambient', varMap: buttonMap, exempt: state === 'disabled' });
+            }
           }
         }
       }
@@ -698,15 +775,20 @@ export function checkThemeContrast(
           const { base, states } = inputDeclarations(theme, role, tone || '');
           const byState: Record<string, Record<string, string>> = { base, ...states };
           let running: Record<string, string> = {};
+          let edges: Edges = {};
           for (const [state, fields] of Object.entries(byState)) {
             running = { ...running, ...fields };
+            edges = cascadeEdges(edges, fields);
             const bg = effectiveBackground(running.background, inputMap);
             const exempt = state === 'disabled';
             record({ family: 'input', component: role, tone, state, pair: 'text', fgExpr: running.color, bg, backgroundLabel: 'own-bg-or-ambient', varMap: inputMap, exempt });
             record({ family: 'input', component: role, tone, state, pair: 'placeholder', fgExpr: running.placeholder, bg, backgroundLabel: 'own-bg-or-ambient', varMap: inputMap, exempt });
-            record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: running.border, bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
-            if (running.underline) {
-              record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: running.underline, bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
+            for (const fgExpr of edgeColorExpressions(edges.all, inputMap)) {
+              record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr, bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
+            }
+            // The underline is the bottom edge, declared as `border-bottom`.
+            if (edges.bottom) {
+              record({ family: 'input', component: role, tone, state, pair: 'border', fgExpr: edgeColorExpressions(edges.bottom, inputMap, 'bottom')[0], bg: onAmbient, backgroundLabel: 'ambient', varMap: inputMap, exempt });
             }
           }
         }

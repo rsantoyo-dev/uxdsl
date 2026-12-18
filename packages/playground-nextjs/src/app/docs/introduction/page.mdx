@@ -5,14 +5,14 @@ export const metadata = { title: 'Introduction' }
 
 <PageTitle
   title="Introduction"
-  subtitle="Breakpoints belong to the theme, not to your components."
+  subtitle="Define responsive tokens in your theme and use them in CSS."
 />
 
 <div className="doc-section">
 
 ## The idea in one paragraph
 
-Design decisions — spacing, type, color, borders, shadows, and how each of them changes at a breakpoint — live once, in a theme JSON. Components name them (`density(4)`, `palette(primary.main)`, `@ds-button(contained)`) and never write a breakpoint. The compiler turns that into ordinary CSS, refuses to emit anything it cannot resolve, and the same JSON is applied in the browser at run time and audited from the command line.
+Design decisions — spacing, type, color, borders, shadows, and how density, type, borders and shadows change at a breakpoint — live once, in a theme JSON. Components select shared tokens and roles such as `density(4)`, `palette(primary.main)` and `@ds-button(contained)`. A local layout can also use named breakpoints. The compiler turns that into ordinary CSS, refuses to emit anything it cannot resolve, and the same JSON is applied in the browser at run time and audited from the command line.
 
 </div>
 
@@ -20,7 +20,7 @@ Design decisions — spacing, type, color, borders, shadows, and how each of the
 
 <div className="doc-section">
 
-`density(4)` is written once. The theme says it is `space(4)` on a phone, `space(5)` from `md` and `space(6)` from `xl`; the compiler writes that ladder once, as custom properties in `:root` and `min-width` media queries, and the card reads `var(--uxdsl__density__4)`. Change the theme line and every component that names `density(4)` follows, with no component edited. The `gap` shows the other half: a component can still say what changes at a breakpoint, by naming the theme's breakpoints instead of writing pixel widths.
+In this theme, `density(4)` uses `space(4)` below `md`, `space(5)` from `md` and `space(6)` from `xl`. The compiler updates a shared CSS variable at each step. The card reads `var(--uxdsl__density__4)` for its padding. Its gap follows a separate preset, `density(3)`. For a layout change specific to one component, use a responsive value such as `flex-direction: xs(column) md(row)`.
 
 ## What UXDSL is
 
@@ -32,7 +32,7 @@ Design decisions — spacing, type, color, borders, shadows, and how each of the
 ## What UXDSL is not
 
 - **Not a Sass of its own.** Dart Sass itself compiles the SCSS; UXDSL resolves its tokens and directives in Dart Sass's output.
-- **Not free of media queries.** The output is media queries; you stop writing them in components. They are viewport `min-width` queries: there are no container queries — use native `@container` next to UXDSL.
+- **Not free of media queries.** The output is media queries; you stop writing their thresholds in components: a block from a breakpoint up is `@media (--md)`, the theme's query. They are viewport `min-width` queries: there are no container queries — use native `@container` next to UXDSL.
 - **Not typed.** The theme has a JSON Schema and every reference is checked at build time; the CSS itself is not type-checked.
 - **Not fluid.** Values step at breakpoints. The base theme has no `clamp()` scales (a `clamp()` is still a valid literal value).
 - **Not a runtime styling library.** Nothing needs JavaScript at run time. The optional runtime changes token *values* without a rebuild; a *structural* change — a new typography field, a new state, a moved threshold — is refused with `UXD_THEME_STRUCTURE` instead of half-applied.
@@ -50,7 +50,7 @@ Design decisions — spacing, type, color, borders, shadows, and how each of the
 <tr><td>Tailwind CSS v4</td><td>On every element: <code>p-3 md:p-4 xl:p-6</code></td><td>Container queries, arbitrary variants, a large ecosystem</td><td>The progression is defined once, on the token, and every component that names it follows</td></tr>
 <tr><td>Open Props</td><td>In the token, as fluid <code>clamp()</code> scales; no build step</td><td>Fluid scales, zero tooling</td><td>Roles (surfaces, buttons, inputs), build-time validation, the theme as JSON</td></tr>
 <tr><td>Panda CSS / vanilla-extract</td><td>In typed recipes and conditions; Panda can also express responsive tokens</td><td>Full typing, recipes, container-query conditions</td><td>Authoring in CSS with no code generation; an optional runtime; diagnostics with file and line</td></tr>
-<tr><td>Sass</td><td>Wherever you write the mixin</td><td>Nothing in the language, apart from three edge cases the <code>compile()</code> guide documents: a <code>.uxdsl</code> file is compiled by Dart Sass</td><td>Theme tokens and roles, with references checked against a schema</td></tr>
+<tr><td>Sass</td><td>Wherever you write the mixin</td><td>Nothing in the language, apart from the few recorded differences the <code>compile()</code> guide documents: a <code>.uxdsl</code> file is compiled by Dart Sass</td><td>Theme tokens and roles, with references checked against a schema</td></tr>
 <tr><td>Style Dictionary / DTCG</td><td>In the token pipeline, exported to many platforms</td><td>The DTCG format, export to iOS, Android and design tools</td><td>The consumption side in CSS; its JSON is its own format, not DTCG</td></tr>
 </tbody>
 </table>

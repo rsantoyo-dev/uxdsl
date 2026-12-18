@@ -292,7 +292,8 @@
       "radius": "radius(2)",
       "bg": "palette(surface.main)",
       "color": "palette(surface.contrast)",
-      "border": "1px solid palette(surface.dark)",
+      "border": "border(1)",
+      "border-color": "palette(surface.dark)",
       "shadow": "shadow(1)"
     },
     "outlined": {
@@ -300,7 +301,8 @@
       "radius": "radius(2)",
       "bg": "transparent",
       "color": "palette(surface.contrast)",
-      "border": "1px solid palette(neutral.main)",
+      "border": "border(1)",
+      "border-color": "palette(neutral.main)",
       "shadow": "none"
     },
     "flat": {
@@ -308,7 +310,7 @@
       "radius": "radius(2)",
       "bg": "transparent",
       "color": "palette(surface.contrast)",
-      "border": "none",
+      "border": "border(0)",
       "shadow": "none"
     }
   },
@@ -341,7 +343,7 @@
       "states": {
         "hover": {
           "color": "tone(dark)",
-          "border": "1px solid tone(dark)"
+          "border-color": "tone(dark)"
         },
         "focusvisible": {
           "outline": "2px solid tone(main)",
@@ -350,7 +352,7 @@
         "selected": {
           "bg": "tone(main)",
           "color": "tone(contrast)",
-          "border": "1px solid tone(main)"
+          "border-color": "tone(main)"
         },
         "disabled": {
           "opacity": "0.6",
@@ -388,11 +390,11 @@
       },
       "states": {
         "focus": {
-          "border": "1px solid tone(main)",
+          "border-color": "tone(main)",
           "shadow": "shadow(2)"
         },
         "invalid": {
-          "border": "1px solid palette(error.main)"
+          "border-color": "palette(error.main)"
         },
         "disabled": {
           "color": "palette(neutral.dark)",
@@ -409,10 +411,10 @@
       },
       "states": {
         "focus": {
-          "border": "1px solid tone(main)"
+          "border-color": "tone(main)"
         },
         "invalid": {
-          "border": "1px solid palette(error.main)"
+          "border-color": "palette(error.main)"
         },
         "disabled": {
           "opacity": "0.6",
@@ -423,18 +425,19 @@
     "underline": {
       "surface": "flat",
       "base": {
-        "border": "none",
+        "border": "border(0)",
         "shadow": "none",
-        "underline": "1px solid palette(neutral.dark)",
+        "underline": "border(1)",
+        "underline-color": "palette(neutral.dark)",
         "caret": "tone(main)",
         "placeholder": "palette(neutral.dark)"
       },
       "states": {
         "focus": {
-          "underline": "1px solid tone(main)"
+          "underline-color": "tone(main)"
         },
         "invalid": {
-          "underline": "1px solid palette(error.main)"
+          "underline-color": "palette(error.main)"
         },
         "disabled": {
           "opacity": "0.6",

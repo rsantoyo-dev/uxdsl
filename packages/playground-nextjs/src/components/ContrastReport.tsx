@@ -12,11 +12,15 @@ import { useMemo, useState } from 'react'
 import { checkThemeContrast, resolveTheme } from 'uxdsl/theme'
 import exceptions from 'uxdsl/theme/base.contrast-exceptions.json'
 import { useTheme } from './ThemeContext'
+import { Marked } from './Marked'
 
 type Filter = 'all' | 'light' | 'dark'
 
 export default function ContrastReport() {
-  const { activeThemeData, currentTheme } = useTheme()
+  const { activeThemeData, currentTheme, customThemeName, customThemeOrigin } = useTheme()
+  // The site has two themes: the library's default, and the visitor's own (which a ready-made
+  // theme of the site's configuration can be the start of: its `origin`).
+  const themeLabel = currentTheme === 'custom' ? `own: ${customThemeName}` : 'default'
   const [filter, setFilter] = useState<Filter>('all')
   const report = useMemo(() => checkThemeContrast(resolveTheme(activeThemeData), { exceptions: exceptions as never }), [activeThemeData])
 
@@ -28,7 +32,7 @@ export default function ContrastReport() {
 
   const shown = report.failures.filter((f) => filter === 'all' || f.mode === filter)
   const shownExcepted = report.excepted.filter((f) => filter === 'all' || f.mode === filter)
-  const summary = { theme: currentTheme, passed: report.passed, checked: report.checked.length, failures: report.failures.length, excepted: report.excepted.length, exceptions: report.exceptions.length, exceptionIssues: report.exceptionIssues.length }
+  const summary = { theme: currentTheme, origin: customThemeOrigin, passed: report.passed, checked: report.checked.length, failures: report.failures.length, excepted: report.excepted.length, exceptions: report.exceptions.length, exceptionIssues: report.exceptionIssues.length }
   const signatureOf = (f: { mode: string; family: string; component: string; tone: string | null; state: string; pair: string; background: string; breakpoint: number }) =>
     `${f.mode}.${f.family}.${f.component}.${f.tone ?? '-'}.${f.state}.${f.pair}.${f.background}.${f.breakpoint}`
   const signatures = report.failures.map(signatureOf).sort()
@@ -38,7 +42,7 @@ export default function ContrastReport() {
   return (
     <div className="cap-contrast" data-testid="contrast-report" data-contrast-summary={JSON.stringify(summary)} data-contrast-signatures={JSON.stringify(signatures)} data-contrast-excepted={JSON.stringify(exceptedSignatures)}>
       <div className="cap-stats">
-        <div className="cap-stat"><span className="cap-stat__label">Theme</span><span className="cap-stat__value">{currentTheme}</span></div>
+        <div className="cap-stat"><span className="cap-stat__label">Theme</span><span className="cap-stat__value">{themeLabel}</span></div>
         <div className="cap-stat"><span className="cap-stat__label">Verdict</span><span className={`cap-stat__value ${report.passed ? 'cap-result' : 'cap-result cap-result--error'}`}>{report.passed ? 'passed' : 'fails'}</span></div>
         <div className="cap-stat"><span className="cap-stat__label">Pairs checked</span><span className="cap-stat__value">{report.checked.length}</span></div>
         <div className="cap-stat"><span className="cap-stat__label">Failing pairs</span><span className="cap-stat__value">{report.failures.length}</span></div>
@@ -55,7 +59,7 @@ export default function ContrastReport() {
           <tbody>
             {report.exceptions.map((e) => (
               <tr key={e.id}>
-                <td><code>{e.id}</code></td><td>{e.kind}</td><td>{e.matched ? `${e.covered} pair(s)` : 'nothing (stale)'}</td><td>{e.record.reason}</td>
+                <td><code>{e.id}</code></td><td>{e.kind}</td><td>{e.matched ? `${e.covered} pair(s)` : 'nothing (stale)'}</td><td><Marked text={e.record.reason} /></td>
               </tr>
             ))}
           </tbody>

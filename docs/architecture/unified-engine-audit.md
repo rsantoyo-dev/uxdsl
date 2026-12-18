@@ -56,11 +56,26 @@ fails as `UXD_SASS_CONTEXT`. In the plugin, and in the runtime:
 
 - `sass/protect.ts`, `sass/compile-sass.ts`: SCSS — Sass's resolution, modules,
   nesting, mixins, functions and control rules — and its diagnostics
-  (`UXD_SASS`, `UXD_SASS_WARNING`, `UXD_FUNCTION_SHADOWED`); no UXDSL engine
+  (`UXD_SASS`, `UXD_SASS_WARNING`, `UXD_FUNCTION_SHADOWED`,
+  `UXD_MODULE_ISOLATION`); no UXDSL engine
   reimplements any of it. `compile.ts` maps every position in Dart Sass's
   output that the plugin reports back to the author's file through the Sass
   stage's source map; a parse error in CSS the plugin parses itself (the
   generated theme, `references.css`) keeps PostCSS's position in that CSS.
+  Every error `compile()` rejects with carries `warnings`, the warnings
+  produced before it in the order a result lists them (Dart Sass's, then
+  `UXD_FUNCTION_SHADOWED`, then `UXD_MODULE_ISOLATION`, then the plugin's);
+  the CLI, `uxdsl/vite` and
+  `uxdsl/webpack` print them before the error.
+- Theme discovery (`config.ts`, called from `compile.ts`): once per
+  compilation. Without `theme`, `compile()` finds the theme file in
+  `configRoot` (default the working directory) unless `discoverTheme` is
+  `false`, hands that one theme to the reserved-name check and to the plugin,
+  and lists the file and the local modules it requires in `dependencies`.
+  `uxdsl/vite` and `uxdsl/webpack` pass their root through and discover
+  nothing themselves; the CLI reads the theme file next to its build config
+  and passes `discoverTheme: false`. The plugin discovers, synchronously,
+  only when it is used alone without `theme`.
 - `language.ts`: breakpoints, responsive resolution, Density map and compilation.
 - `preset-engine.ts`: common value validation and token normalization.
 - `foundations.ts`: JSON Colors, Palette, Spacing and Palette modes.
@@ -68,6 +83,13 @@ fails as `UXD_SASS_CONTEXT`. In the plugin, and in the runtime:
 - `control-engine.ts`: shared role inheritance, state fields, tones and emission.
 - `buttons.ts`, `inputs.ts`: family-specific fields, states, defaults, public API.
 - PostCSS: legacy syntax and stylesheet AST adapter, on Dart Sass's output inside `compile()`; runtime: theme/style adapter.
+- Theme emission (`plugin.ts`): the theme is emitted only where `@uxdsl theme;`
+  is written, as the exact string `generateThemeCss` returns; no option turns
+  it on or off. `compile()` reports `themeEmitted` for each compilation, and
+  the build hosts (the CLI, `uxdsl/vite`, `uxdsl/webpack`) count it over a
+  build and warn `UXD_THEME_MARKER` through one shared helper in `compile.ts`
+  when no stylesheet emits it while the CSS references tokens, or more than
+  one does. The PostCSS plugin alone has no end of build and does not count.
 - Generated artifacts: default packs and editor inventory; never edit independently.
 
 ## Testing scenarios

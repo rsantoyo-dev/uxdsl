@@ -5,11 +5,18 @@
 //               build, compile() or an adapter, where Dart Sass runs first.
 //               Behind compile(), the same check catches a $variable Dart
 //               Sass kept as written (a custom property, a plain-CSS
-//               at-rule's prelude), whose fix is #{$variable}.
+//               at-rule's prelude), whose fix is #{$variable}. In a PostCSS
+//               chain, a construct UXDSL's own steps leave alone is held
+//               until OnceExit and fails only if it is still there, so a
+//               plugin that resolves it (a nesting plugin's `&_title`, a
+//               variables plugin's `$gap`) may be listed before or after
+//               this one.
 //   Values      the token functions space(), density(), color(), palette(),
 //               radius(), border(), shadow(); responsive functions named after
 //               the theme's breakpoints (xs() md() …), `!important` preserved
 //               at every breakpoint.
+//   Media       `(--<bp>)` in an @media prelude is the query <bp>() emits:
+//               `@media (--lg) { … }` applies from the theme's lg up.
 //   Directives  @ds-surface, @ds-button, @ds-input, @ds-typo — each expanding
 //               to the declarations its role defines, states and
 //               pseudo-elements included. A directive is a direct child of the
@@ -17,10 +24,9 @@
 //               than passing through untouched.
 //   Theme       The effective theme comes from the `theme` option or, when it
 //               is omitted, from conventional theme-file discovery
-//               (`discoverTheme`/`configRoot`). `includeTheme: false` compiles
-//               an entry that only consumes tokens another entry defines;
-//               `@uxdsl theme;` emits the theme where it is written, and only
-//               there, whatever `includeTheme` says.
+//               (`discoverTheme`/`configRoot`). `@uxdsl theme;` emits the
+//               theme where it is written, and only there: a stylesheet
+//               without it only consumes tokens another stylesheet defines.
 //   Integrity   Every emitted var() is checked against a real definition
 //               (`references`), failing the build by default rather than
 //               shipping a dangling token.
@@ -30,16 +36,24 @@
 //               actually wrote.
 //
 // One compilation is one `Compilation` object, built by `validateOptions` and
-// handed through `rejectSassSyntax`, `emitTheme`, `expandDirectives`,
-// `expandResponsive`, `rejectLeftoverDirectives` and `checkReferences`, in that
-// order. Nothing is stored on the PostCSS root or on the plugin instance.
+// handed through the Sass check (`holdSassSyntax`), `rewriteBreakpointMedia`,
+// `emitTheme`, `expandDirectives`, `expandResponsive`,
+// `rejectLeftoverDirectives`, `checkReferences` and `reportThemeEmission`, in
+// that order, all in the plugin's `Once`. A Sass construct none of the steps
+// read or changed, or an unknown `(--name)` in an @media prelude, is held,
+// with what the steps report, in a map `prepare()` creates for each PostCSS
+// run, and checked again in `OnceExit` (`releaseSassSyntax`). The theme's
+// engines run once per compilation, inside `validateTheme`: the Compilation
+// keeps their outputs and serializes the theme stylesheet from them when a
+// step first needs it. Nothing is stored on the PostCSS root or on the plugin
+// instance.
 
 import type { AtRule, ChildNode, Declaration, Node as PostcssNode, Result, Root, Rule } from 'postcss';
 import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 import { enforceReferences, ReferenceOptions } from './reference-integrity';
-import { renderThemeCss } from './ds-runtime/theme-generator';
-import { validateTheme, themeValidationError } from './ds-runtime/theme-validate';
+import { renderThemeCssFromOutputs, THEME_ENGINE_OUTPUTS, ThemeEngineOutputs } from './ds-runtime/theme-generator';
+import { validateTheme, themeValidationError, ValidateThemeOptions } from './ds-runtime/theme-validate';
 import { inputComponentCss, parseInputArguments } from './inputs';
 import { buttonComponentCss, parseButtonArguments } from './buttons';
 import { surfaceDeclarations, parseSurfaceArguments } from './surfaces';
@@ -49,28 +63,16 @@ import { directiveInner, parseTypoArguments } from './directives';
 import { buildVarName } from './naming';
 import { resolveTheme } from './default-theme';
 import { diagnostic, locateError, missingKeyMessage, closestKey, suggestKeys, didYouMean, formatKeyList, editDistance, DIAGNOSTIC_CATALOG as CATALOG } from './diagnostics';
-import { discoverThemeSync } from './config';
+import { absentThemeCandidatePaths, discoverThemeSync, removedOptionWarnings } from './config';
 import {
   resolveResponsiveValue, analyzeResponsiveValue, getDensityTokens, removedSyntaxMessage, unknownFunctionMessage, parseTokenReference, tokenReferenceToCss,
-  TOKEN_FUNCTIONS, REMOVED_RADIUS_FULL, LANGUAGE_COMPLETIONS, KNOWN_CSS_FUNCTIONS,
+  TOKEN_FUNCTIONS, REMOVED_RADIUS_FULL, LANGUAGE_COMPLETIONS, KNOWN_CSS_FUNCTIONS, DEFAULT_BREAKPOINTS,
 } from './language';
 import type { TokenReference, TokenContext } from './language';
 import { TYPOGRAPHY_PROPERTIES, resolveTypographyRole } from './typography';
-import { DEFAULT_BREAKPOINTS } from './ds-runtime/breakpoints';
 import type { UxdslOptions } from './types';
 
 const PLUGIN = 'uxdsl';
-
-// The plugin options `breakpoints`, `themeVar`, `spaceVar` and `colorVar` are
-// gone: thresholds are the theme's own `breakpoints` family and the emitted
-// names are the `--uxdsl__<family>__<key>` contract. A caller that still
-// passes one is told so and the option is ignored, never thrown on.
-const REMOVED_OPTIONS: Record<string, string> = {
-  breakpoints: 'breakpoints are configured in the theme (`theme.breakpoints`)',
-  themeVar: 'palette() always compiles to var(--uxdsl__palette__<key>)',
-  spaceVar: 'space() always compiles to var(--uxdsl__space__<key>)',
-  colorVar: 'color() always compiles to var(--uxdsl__color__<key>)',
-};
 
 const KNOWN_FUNCTION_NAMES = new Set((KNOWN_CSS_FUNCTIONS as readonly string[]).map((name) => name.toLowerCase()));
 const DIRECTIVE_NAMES: string[] = LANGUAGE_COMPLETIONS.directives.filter((name) => name.startsWith('ds-'));
@@ -80,13 +82,15 @@ const UNSPLITTABLE_AT_RULES = ['keyframes', 'font-face', 'page', 'counter-style'
 interface Compilation {
   root: Root;
   result: Result;
-  includeTheme: boolean;
   /** `@uxdsl theme;` in this stylesheet, when written: the theme goes there. */
   themeMarker: AtRule | null;
-  /** Whether this compilation emitted the theme (the marker, or includeTheme). */
+  /** Whether this compilation emitted the theme: it carried the marker. */
   themeEmitted: boolean;
   /** The effective theme: DEFAULT_THEME with the override deep-merged on top, validated. */
   theme: Record<string, any>;
+  /** The theme stylesheet, the bytes `renderThemeCss` returns for `theme`,
+   * serialized on the first call from the outputs of the validator's engines. */
+  themeCss: () => string;
   references: ReferenceOptions;
   bps: Record<string, number>;
   ordered: Array<{ name: string; px: number }>;
@@ -106,6 +110,25 @@ interface Compilation {
   dslSources: Set<Declaration['source']>;
   /** Custom properties the host guarantees or another entry declares, read lazily. */
   externalNames?: Set<string>;
+  /** While a Sass construct or an unknown `(--name)` is held for OnceExit, what the steps report (`report`), in order; null reports at once. */
+  held: Array<() => void> | null;
+  /** The Sass constructs `holdSassSyntax` holds for OnceExit (none when the stylesheet has no Sass). */
+  constructs: SassConstruct[];
+  /** The `@media` and `@custom-media` at-rules whose prelude holds `--`, in document order: all `rewriteBreakpointMedia` reads. */
+  breakpointAtRules: AtRule[];
+  /** The `@media` at-rules whose prelude `rewriteBreakpointMedia` rewrote, with the prelude the author wrote. */
+  rewrittenMedia: WeakSet<AtRule>;
+  originalPrelude: WeakMap<AtRule, string>;
+  /** Each `(--name)` in an `@media` prelude that is neither a breakpoint of the theme nor a top-level `@custom-media`, judged at OnceExit. */
+  unknownMedia: UnknownMedia[];
+}
+
+/** A `(--name)` left for OnceExit: its at-rule, the token as written, the name with its dashes, and the "did you mean" computed when it was found. */
+interface UnknownMedia {
+  node: AtRule;
+  token: string;
+  name: string;
+  suggestion: string;
 }
 
 // --- validateOptions ---------------------------------------------------------
@@ -125,6 +148,12 @@ function validateOptions(root: Root, result: Result, opts: UxdslOptions): Compil
         result.messages.push({ type: 'dependency', plugin: PLUGIN, file, parent: result.opts.from });
       }
     }
+    // Each name the theme file can have and no file has yet, as the message
+    // postcss-loader (and Next.js's own) registers a missing dependency from:
+    // a theme file created while a dev server runs recompiles the stylesheet.
+    for (const file of absentThemeCandidatePaths(configRoot)) {
+      result.messages.push({ type: 'missing-dependency', plugin: PLUGIN, file, parent: result.opts.from });
+    }
   }
   // The effective theme — DEFAULT_THEME with whatever the caller provided (or,
   // absent that, whatever discovery found) deep-merged on top — is the only
@@ -133,35 +162,49 @@ function validateOptions(root: Root, result: Result, opts: UxdslOptions): Compil
   const theme = resolveTheme(opts.theme ?? discovered?.theme);
   // The one validator, on the effective theme, before any engine reads it —
   // the same call `generateThemeCss` and `applyTheme` make. References are
-  // checked once, at the end, on the stylesheet actually emitted.
-  const validated = validateTheme(theme, { references: false });
+  // checked once, at the end, on the stylesheet actually emitted. The
+  // validator's engine run is the compilation's only one: it hands over each
+  // engine's output, and the theme stylesheet is serialized from them.
+  let outputs: ThemeEngineOutputs | undefined;
+  const options = { references: false, [THEME_ENGINE_OUTPUTS]: (kept: ThemeEngineOutputs) => { outputs = kept; } };
+  const validated = validateTheme(theme, options as ValidateThemeOptions);
   if (!validated.ok) throw themeValidationError(validated.errors);
+  let rendered: string | undefined;
+  const themeCss = () => {
+    if (rendered === undefined) rendered = renderThemeCssFromOutputs(theme, outputs!);
+    return rendered;
+  };
   for (const warning of validated.warnings) result.warn(warning.message, { plugin: PLUGIN });
-  for (const [name, instead] of Object.entries(REMOVED_OPTIONS)) {
-    if ((opts as Record<string, unknown>)[name] !== undefined) {
-      result.warn(`UXD_OPTION_REMOVED: the "${name}" plugin option was removed and is ignored; ${instead}.`, { plugin: PLUGIN });
-    }
-  }
+  // A removed option is reported and ignored, never thrown on.
+  for (const text of removedOptionWarnings(opts)) result.warn(text, { plugin: PLUGIN });
   // The one breakpoint map of this compilation: the effective theme's.
   const bps: Record<string, number> = { ...DEFAULT_BREAKPOINTS, ...theme.breakpoints };
   const ordered = Object.entries(bps).map(([name, px]) => ({ name, px })).sort((a, b) => a.px - b.px);
   const originalSources = new Set<Declaration['source']>();
   const dslSources = new Set<Declaration['source']>();
-  root.walkDecls((node) => {
-    originalSources.add(node.source);
-    if (/\b(space|density|radius|border|shadow|palette|color)\(/.test(node.value)) dslSources.add(node.source);
+  const breakpointAtRules: AtRule[] = [];
+  // One traversal of the author's stylesheet: the declarations it wrote, and
+  // the at-rules whose prelude may name a breakpoint (`--` in an @media or a
+  // @custom-media prelude), the only ones `rewriteBreakpointMedia` reads.
+  root.walk((node) => {
+    if (node.type === 'decl') {
+      originalSources.add(node.source);
+      if (/\b(space|density|radius|border|shadow|palette|color)\(/.test(node.value)) dslSources.add(node.source);
+    } else if (node.type === 'atrule' && node.params.includes('--')) {
+      const name = node.name.toLowerCase();
+      if (name === 'media' || name === 'custom-media') breakpointAtRules.push(node);
+    }
   });
   const colors = { ...theme.colors, gray: { ...DEFAULT_BORDER_COLORS.gray, ...theme.colors?.gray } };
   const palette = theme.palette || {};
   return {
-    root, result, theme, bps, ordered, originalSources, dslSources,
-    includeTheme: opts.includeTheme !== false,
+    root, result, theme, themeCss, bps, ordered, originalSources, dslSources,
     themeMarker: findThemeMarker(root),
     themeEmitted: false,
-    references: (opts.references ?? discovered?.references ?? {}) as ReferenceOptions,
+    references: (opts.references ?? {}) as ReferenceOptions,
     bpNames: new Set(Object.keys(bps)),
     // Token maps are always computed so references keep validating against
-    // the effective theme; only the `:root` definitions are gated by includeTheme.
+    // the effective theme; only the `:root` definitions depend on the marker.
     densities: getDensityTokens(theme),
     edges: getEdgeTokens(theme),
     shadows: getShadowTokens(theme),
@@ -169,7 +212,19 @@ function validateOptions(root: Root, result: Result, opts: UxdslOptions): Compil
     palette, colors,
     tokenContext: { palette, colors, breakpoints: bps },
     generated: new WeakSet<ChildNode>(),
+    held: null,
+    constructs: [],
+    breakpointAtRules,
+    rewrittenMedia: new WeakSet<AtRule>(),
+    originalPrelude: new WeakMap<AtRule, string>(),
+    unknownMedia: [],
   };
+}
+
+/** Reports now, or, while a Sass construct is held, when OnceExit finds it gone: a compilation that fails reports nothing its steps found. */
+function report(c: Compilation, emit: () => void) {
+  if (c.held) c.held.push(emit);
+  else emit();
 }
 
 // --- rejectSassSyntax --------------------------------------------------------
@@ -467,19 +522,287 @@ function rejectSassInSelector(rule: Rule) {
   if (nested) throw locateError(diagnostic(sassContext(`the nested property ${nested}:`), nested), rule);
 }
 
+/** Throws UXD_SASS_CONTEXT for the first Sass construct `node` itself holds (its descendants aside). */
+function rejectSassIn(node: ChildNode) {
+  if (node.type === 'decl') rejectSassInDeclaration(node);
+  else if (node.type === 'atrule') rejectSassInAtRule(node);
+  else if (node.type === 'rule' && /[&%#/:]/.test(node.selector)) rejectSassInSelector(node);
+}
+
 /**
  * Sass that reaches this plugin is never CSS a browser can use: compile() runs
  * Dart Sass first, so here it is either a stylesheet the plugin compiles alone
  * or text Dart Sass kept as written. The first construct found fails as
  * UXD_SASS_CONTEXT at its own line and column. Runs before the theme is
- * emitted, so every node is the author's.
+ * emitted, so every node is the author's. A root of a PostCSS Document is
+ * checked this way, before its steps run, so a construct in an earlier root
+ * fails before a later root's steps run or warn.
  */
 function rejectSassSyntax(c: Compilation) {
+  c.root.walk(rejectSassIn);
+}
+
+/** A Sass construct the check found: its node, the node's own text then, and the error the check built for it. */
+interface SassConstruct {
+  node: ChildNode;
+  text: string;
+  error: unknown;
+}
+
+/** What another plugin rewrites when it resolves a construct in a node: a declaration's property and value, a rule's selector, an at-rule's name and prelude. */
+function ownText(node: ChildNode): string {
+  if (node.type === 'decl') return `${node.prop}:${node.value}${node.important ? '!important' : ''}`;
+  if (node.type === 'rule') return node.selector;
+  if (node.type === 'atrule') return `@${node.name} ${node.params}`;
+  return '';
+}
+
+const isSassContext = (error: unknown) => /^UXD_SASS_CONTEXT:/.test(String((error as any)?.reason ?? (error as any)?.message ?? ''));
+
+/**
+ * The Sass check as a list: every node `rejectSassIn` rejects, in the order
+ * `rejectSassSyntax` walks them, each with the error it throws, built now, so
+ * the first one is the plugin alone's error whatever runs afterwards.
+ * `skipGenerated` leaves out the theme's nodes, which hold no author text.
+ */
+function findSassConstructs(c: Compilation, skipGenerated: boolean): SassConstruct[] {
+  const found: SassConstruct[] = [];
   c.root.walk((node) => {
-    if (node.type === 'decl') rejectSassInDeclaration(node);
-    else if (node.type === 'atrule') rejectSassInAtRule(node);
-    else if (node.type === 'rule' && /[&%#/:]/.test(node.selector)) rejectSassInSelector(node);
+    if (skipGenerated && c.generated.has(node)) return;
+    try {
+      rejectSassIn(node);
+    } catch (error) {
+      if (!isSassContext(error)) throw found.length ? found[0].error : error;
+      found.push({ node, text: ownText(node), error });
+    }
   });
+  return found;
+}
+
+/** A held construct is still there: its node is in `root`, with the text it was found with. */
+const stillThere = (construct: SassConstruct, root: Root) => construct.node.root() === root && ownText(construct.node) === construct.text;
+
+// --- rewriteBreakpointMedia --------------------------------------------------
+
+/** The media query `<bp>()` emits and `(--<bp>)` compiles to: the one form the reference pass reads as a min-width condition. */
+const minWidthQuery = (px: number) => `(min-width: ${px}px)`;
+
+/**
+ * A custom media feature in a media query, `(--name)`, with spaces allowed
+ * inside the parentheses; `(--lg: 1)` is not one, and neither are a
+ * function's parentheses, `var(--lg)` or `env(--lg)`, which a name precedes.
+ */
+const BREAKPOINT_FEATURE = /(?<![\w-])\(\s*--([A-Za-z0-9_-]+)\s*\)/g;
+/** A dashed name outside parentheses: not a media feature. */
+const BARE_DASHED_NAME = /(?<![\w-])--([\w-]+)(?![\w-])/g;
+
+/** `text` with every balanced parenthesized group blanked out, offsets kept. */
+function outsideParentheses(text: string): string {
+  let depth = 0;
+  let out = '';
+  for (const char of text) {
+    if (char === '(') depth++;
+    out += depth > 0 ? ' ' : char;
+    if (char === ')' && depth > 0) depth--;
+  }
+  return out;
+}
+
+/** The nearest ancestor of `node` that cannot hold a media query (@keyframes and the like, vendor prefix stripped), or undefined. */
+function unsplittableAncestor(node: PostcssNode): AtRule | undefined {
+  for (let ancestor: any = node.parent; ancestor; ancestor = ancestor.parent) {
+    if (ancestor.type === 'atrule' && UNSPLITTABLE_AT_RULES.includes(String(ancestor.name).toLowerCase().replace(/^-\w+-/, ''))) return ancestor;
+  }
+  return undefined;
+}
+
+/** A `@custom-media` definition's prelude: the name, with its dashes, and the query. */
+const CUSTOM_MEDIA_DEFINITION = /^\s*(--[A-Za-z0-9_-]+)\s+([\s\S]*\S)\s*$/;
+
+/** Whether `query` is one parenthesized group: `(min-width: 900px)`, `((a) or (b))`. */
+function isParenGroup(query: string): boolean {
+  if (!query.startsWith('(')) return false;
+  let depth = 0;
+  for (let index = 0; index < query.length; index++) {
+    if (query[index] === '(') depth++;
+    else if (query[index] === ')' && --depth === 0) return index === query.length - 1;
+  }
+  return false;
+}
+
+/** Whether `query` is a media condition (no media type, keyword or list), which can stand in parentheses inside another query. */
+function isMediaCondition(query: string): boolean {
+  if (!/^(?:\(|not\s*\()/i.test(query)) return false;
+  return !outsideParentheses(query).includes(',');
+}
+
+/** Whether the token at `offset` is a whole item of the media query list `text`. */
+function standsAlone(text: string, offset: number, length: number): boolean {
+  const before = text.slice(0, offset);
+  let depth = 0;
+  for (const char of before) {
+    if (char === '(') depth++;
+    else if (char === ')') depth--;
+  }
+  return depth === 0 && /(?:^|,)\s*$/.test(before) && /^\s*(?:,|$)/.test(text.slice(offset + length));
+}
+
+/**
+ * `(--<bp>)` in an `@media` prelude names a breakpoint of the effective theme
+ * and compiles to the query `<bp>()` emits, wherever the at-rule sits and
+ * whatever else its prelude says: only that token changes, and the rest of
+ * the prelude, its comments and the at-rule's raws stay as written. Names
+ * compare case-insensitively, as the functions do.
+ *
+ * What is written by hand wins: a top-level `@custom-media --<bp> <query>;`,
+ * wherever it is in the stylesheet, replaces the theme's `<bp>` in every
+ * `(--<bp>)` of this compilation, with one UXD_BREAKPOINT_SHADOWED warning per
+ * definition, and stays in the output; the last definition of a name wins.
+ * Its query replaces a token that is a whole item of the prelude's list as
+ * written, and one inside a compound item when it is a condition. A
+ * `@custom-media` for any other name is the author's, and is left, with its
+ * uses, as written.
+ *
+ * The base breakpoint has no query, a breakpoint under an at-rule that cannot
+ * hold a media query has nowhere to go, a breakpoint name outside parentheses
+ * is not a media feature, a definition inside a rule does not define a custom
+ * media query, and a query with a media type cannot be combined inside
+ * another: each is UXD_BREAKPOINT_CONTEXT. Every other at-rule's prelude is
+ * left as written. Only the at-rules `validateOptions` collected are read, so
+ * a stylesheet whose preludes hold no `--` costs nothing here. A held Sass
+ * construct in a rewritten prelude is judged on the prelude as rewritten.
+ */
+function rewriteBreakpointMedia(c: Compilation) {
+  if (!c.breakpointAtRules.length) return;
+  const base = c.ordered[0].name;
+  const breakpointOf = (name: string) => {
+    const lower = name.toLowerCase();
+    return c.bpNames.has(lower) ? lower : undefined;
+  };
+  // The project's definitions, collected before any prelude is read: custom
+  // media are global, so one written after its use, or in a partial Sass
+  // emitted into this stylesheet, counts.
+  const defined = new Map<string, string>();
+  const shadowing = new Map<string, { name: string; query: string }>();
+  const nested = new Map<string, AtRule>();
+  const definitions: Array<{ at: AtRule; name: string; query: string; bp: string }> = [];
+  for (const at of c.breakpointAtRules) {
+    if (at.name.toLowerCase() !== 'custom-media') continue;
+    const definition = CUSTOM_MEDIA_DEFINITION.exec(at.params);
+    if (!definition) continue;
+    const [, name, query] = definition;
+    const bp = breakpointOf(name.slice(2));
+    if (at.parent !== c.root) {
+      if (bp && !nested.has(bp)) nested.set(bp, at);
+      continue;
+    }
+    defined.set(name, query);
+    if (!bp) continue;
+    shadowing.set(bp, { name, query });
+    definitions.push({ at, name, query, bp });
+  }
+  // `true` and `false` compile to `all` and `not all`.
+  const keyword = (query: string) => (/^true$/i.test(query) ? 'all' : /^false$/i.test(query) ? 'not all' : query);
+  // One warning per definition, naming what (--<bp>) compiles to: the last definition's query.
+  const warnings = definitions.map(({ at, name, query, bp }) => {
+    const theirs = bp === base ? 'no media query (the base breakpoint)' : minWidthQuery(c.bps[bp]);
+    const text = diagnostic(`UXD_BREAKPOINT_SHADOWED: @custom-media ${name} ${query} replaces the theme's ${bp}, ${theirs}, in this stylesheet: (--${bp}) compiles to ${keyword(shadowing.get(bp)!.query)} here, while ${bp}() and stylesheets compiled apart keep the theme's. Remove it to use the theme's ${bp}, or change breakpoints.${bp} in the theme to move it everywhere.`).message;
+    return () => c.result.warn(text, { node: at, word: name, plugin: PLUGIN });
+  });
+  const usable = c.ordered.filter(({ name }) => name !== base).map(({ name }) => name);
+  for (const at of c.breakpointAtRules) {
+    if (at.name.toLowerCase() !== 'media') continue;
+    const params = at.params;
+    // `@media --lg` (what Sass prints for an unquoted `$q: (--lg)`) is not a media feature.
+    for (const bare of outsideParentheses(params).matchAll(BARE_DASHED_NAME)) {
+      const bp = breakpointOf(bare[1]);
+      if (!bp) continue;
+      throw locateError(diagnostic(`UXD_BREAKPOINT_CONTEXT: ${bare[0]} in @media ${params} is not in parentheses, so it is not a media feature and the block never applies; write (${bare[0]}). In Sass, quote a query held in a variable: $query: "(${bare[0]})".`, bare[0]), at);
+    }
+    const resolve = (token: string, name: string, offset: number): string => {
+      const bp = breakpointOf(name);
+      if (!bp) {
+        // Neither a breakpoint nor a definition: judged at OnceExit, so a plugin that resolves custom media may still do it.
+        if (!defined.has(`--${name}`)) {
+          const suggestion = closestKey(name, [...usable, ...Array.from(defined.keys(), (key) => key.slice(2))]);
+          c.unknownMedia.push({ node: at, token, name: `--${name}`, suggestion: didYouMean(suggestion ? [`(--${suggestion})`] : []) });
+        }
+        return token;
+      }
+      const outer = unsplittableAncestor(at);
+      if (outer) {
+        throw diagnostic(`UXD_BREAKPOINT_CONTEXT: @media ${params} cannot live inside @${outer.name}: a media query cannot be nested there; write @media ${params} around the @${outer.name} instead.`, token);
+      }
+      const project = shadowing.get(bp);
+      if (project) {
+        const { query } = project;
+        if (standsAlone(params, offset, token.length)) return keyword(query);
+        if (isParenGroup(query)) return query;
+        if (isMediaCondition(query)) return `(${query})`;
+        throw diagnostic(`UXD_BREAKPOINT_CONTEXT: (--${name}) stands for ${query} in this stylesheet (@custom-media ${project.name}), a query with a media type, a list or a keyword, which cannot be combined inside @media ${params}; write the definition as a condition such as (min-width: 900px), or use (--${name}) on its own.`, token);
+      }
+      const definition = nested.get(bp);
+      if (definition) {
+        const parent = definition.parent as AtRule | Rule;
+        throw locateError(diagnostic(`UXD_BREAKPOINT_CONTEXT: @custom-media ${CUSTOM_MEDIA_DEFINITION.exec(definition.params)![1]} is not at the top level of the stylesheet, where a custom media query is defined; move it out of the ${parent.type === 'rule' ? 'rule' : `@${parent.name}`} to replace the theme's ${bp}.`, '@custom-media'), definition);
+      }
+      if (bp === base) {
+        throw diagnostic(`UXD_BREAKPOINT_CONTEXT: (--${name}) is the base breakpoint: it has no media query, because its values apply at every width; write these rules outside @media, or remove (--${name}) from the condition.`, token);
+      }
+      return minWidthQuery(c.bps[bp]);
+    };
+    // Each token's replacement, in order; the raw text with comments gets the same ones.
+    const replacements: string[] = [];
+    let next: string;
+    try {
+      next = params.replace(BREAKPOINT_FEATURE, (token: string, name: string, offset: number) => {
+        const replacement = resolve(token, name, offset);
+        replacements.push(replacement);
+        return replacement;
+      });
+    } catch (error) {
+      throw locateError(error, at);
+    }
+    if (next === params) continue;
+    c.originalPrelude.set(at, params);
+    c.rewrittenMedia.add(at);
+    // A comment inside the prelude keeps the author's raw text, given the same rewrite.
+    const raw = (at.raws as any).params;
+    at.params = next;
+    if (raw && typeof raw.raw === 'string' && raw.value === params) {
+      let index = 0;
+      const rawNext = raw.raw.replace(BREAKPOINT_FEATURE, (token: string) => replacements[index++] ?? token);
+      if (index === replacements.length && commentsOf(rawNext) === commentsOf(raw.raw) && withoutComments(rawNext) === withoutComments(next)) (at.raws as any).params = { value: next, raw: rawNext };
+      else delete (at.raws as any).params;
+    }
+    for (const construct of c.constructs) if (construct.node === at) construct.text = ownText(at);
+  }
+  // While an unknown name waits for OnceExit, what the steps report waits with it.
+  if (c.unknownMedia.length > 0 && c.held === null) c.held = [];
+  for (const warning of warnings) report(c, warning);
+}
+
+/** The error of a `(--name)` no breakpoint and no definition accounts for, at its token. */
+function unknownMediaError(c: Compilation, record: UnknownMedia): unknown {
+  const base = c.ordered[0].name;
+  const usable = c.ordered.filter(({ name }) => name !== base).map(({ name }) => `(--${name})`).join(', ') || 'none';
+  return locateError(diagnostic(`UXD_BREAKPOINT_UNKNOWN: (${record.name}) is not a breakpoint of the theme or a @custom-media of this stylesheet; breakpoints usable in @media: ${usable}.${record.suggestion}`, record.token), record.node);
+}
+
+/**
+ * At OnceExit, each `(--name)` that was neither a breakpoint nor a definition
+ * in Once fails if it is still there: its at-rule still in the stylesheet,
+ * its prelude still holding the name, and no top-level `@custom-media` of
+ * that name now. Another plugin in the run that resolved it, or added its
+ * definition, has been heard.
+ */
+function rejectUnknownMedia(c: Compilation, root: Root) {
+  for (const record of c.unknownMedia) {
+    if (record.node.root() !== root) continue;
+    if (!new RegExp(`(?<![\\w-])\\(\\s*${record.name}\\s*\\)`).test(record.node.params)) continue;
+    const definedNow = root.nodes.some((node) => node.type === 'atrule' && node.name.toLowerCase() === 'custom-media' && CUSTOM_MEDIA_DEFINITION.exec(node.params)?.[1] === record.name);
+    if (!definedNow) throw unknownMediaError(c, record);
+  }
 }
 
 // --- emitTheme ---------------------------------------------------------------
@@ -509,8 +832,6 @@ function findThemeMarker(root: Root): AtRule | null {
 
 const atRuleName = (node: ChildNode) => (node.type === 'atrule' ? node.name.toLowerCase() : '');
 const isCharsetOrComment = (node: ChildNode) => node.type === 'comment' || atRuleName(node) === 'charset';
-const isPrelude = (node: ChildNode) =>
-  isCharsetOrComment(node) || atRuleName(node) === 'import' || (atRuleName(node) === 'layer' && !(node as AtRule).nodes);
 
 /** Inserts `nodes`, in order, after the leading run of nodes satisfying `keep`. */
 function insertAfterLeading(root: Root, keep: (node: ChildNode) => boolean, nodes: ChildNode[]) {
@@ -532,46 +853,43 @@ function inheritSource<T extends { source?: unknown; nodes?: any[] }>(node: T, s
 }
 
 /**
- * Inserts the whole theme — `renderThemeCss`, the exact bytes `generateThemeCss`
- * returns — at one place: its `@import`s right after the author's `@charset`
- * and leading comments, every other block after the author's whole prelude
- * (`@charset`, body-less `@layer`, `@import`s, comments) and before the
- * author's rules. CSS honors an `@import` only before every other rule and
- * `@charset` only first, and an author's own `:root { --uxdsl__… }` then
- * follows the theme's declaration and wins the cascade. Nothing the author
- * wrote is reordered.
+ * Inserts the whole theme — the bytes `renderThemeCss` and `generateThemeCss`
+ * return — where `@uxdsl theme;` is written, and nowhere when it is not: its
+ * `@import`s right after the author's `@charset` and leading comments, since
+ * CSS honors an `@import` only before every other rule and `@charset` only
+ * first, and every other block in the marker's place. An author's own
+ * `:root { --uxdsl__… }` written after the marker follows the theme's
+ * declaration and wins the cascade. Nothing the author wrote is reordered.
  */
 function emitTheme(c: Compilation) {
-  if (!c.includeTheme && !c.themeMarker) return;
+  const marker = c.themeMarker;
+  if (!marker) return;
   c.themeEmitted = true;
-  const parsed = inheritSource(postcss.parse(renderThemeCss(c.theme, c.bps)), undefined);
+  const parsed = inheritSource(postcss.parse(c.themeCss()), undefined);
   for (const node of parsed.nodes) { c.generated.add(node); (node as any).walk?.((child: ChildNode) => { c.generated.add(child); }); }
   const nodes = [...parsed.nodes];
   const imports = nodes.filter((node) => node.type === 'atrule' && node.name === 'import');
   const blocks = nodes.filter((node) => !imports.includes(node));
-  // A parsed string's first node has no leading raw; after an author's prelude
-  // it gets a newline so it never glues onto the previous node. Every other
-  // node keeps the raw it was parsed with: PostCSS's `Root.normalize` would
-  // otherwise rewrite the `before` of a node inserted after a sibling to that
-  // sibling's own and break byte-identity with `generateThemeCss`.
-  const inserted = (keep: (node: ChildNode) => boolean, group: ChildNode[]) => {
-    if (!group.length) return;
-    const parsedBefore = new Map(group.map((node) => [node, node.raws.before]));
-    if (c.root.nodes.some(keep) && !group[0].raws.before) parsedBefore.set(group[0], '\n');
-    insertAfterLeading(c.root, keep, group);
-    for (const node of group) node.raws.before = parsedBefore.get(node);
-  };
-  inserted(isCharsetOrComment, imports);
-  const marker = c.themeMarker;
-  if (!marker) {
-    inserted(isPrelude, blocks);
-    return;
+  // A parsed string's first node has no leading raw; after the author's
+  // `@charset` and leading comments it gets a newline so it never glues onto
+  // the previous node. Every other node keeps the raw it was parsed with:
+  // PostCSS's `Root.normalize` would otherwise rewrite the `before` of a node
+  // inserted after a sibling to that sibling's own and break byte-identity
+  // with `generateThemeCss`.
+  if (imports.length) {
+    const parsedBefore = new Map(imports.map((node) => [node, node.raws.before]));
+    if (c.root.nodes.some(isCharsetOrComment) && !imports[0].raws.before) parsedBefore.set(imports[0], '\n');
+    insertAfterLeading(c.root, isCharsetOrComment, imports);
+    for (const node of imports) node.raws.before = parsedBefore.get(node);
   }
   // `@uxdsl theme;`: the blocks take the marker's place. The @imports stay
-  // first (above), since CSS honors one only before every other rule.
+  // first (above), since CSS honors one only before every other rule. The
+  // first block keeps the marker's leading raw, or a newline when the marker
+  // had none and a node now precedes it (the imports above, or a rule written
+  // right before it), so it never glues onto that node.
   if (blocks.length) {
     const parsedBefore = new Map(blocks.map((node) => [node, node.raws.before]));
-    parsedBefore.set(blocks[0], marker.raws.before);
+    parsedBefore.set(blocks[0], marker.raws.before || (marker.prev() ? '\n' : marker.raws.before));
     marker.parent!.insertBefore(marker, blocks);
     for (const node of blocks) node.raws.before = parsedBefore.get(node);
   }
@@ -814,12 +1132,39 @@ function assignValue(decl: Declaration, next: string, rewriteRaw?: (raw: string)
   }
 }
 
+/** A value with no `(` holds no function: no token, breakpoint group or
+ * near-miss for the responsive pass to read, so neither of its walks parses it
+ * and its bytes stay as written. */
+const holdsNoFunction = (value: string) => !value.includes('(');
+
+/**
+ * A responsive value directly in an `@media (--bp)` block nested in a rule:
+ * with uxdsl/postcss alone, CSS nesting keeps the block inside the rule, and
+ * the media block each breakpoint would get could not carry the rule's
+ * selector. It is UXD_BREAKPOINT_CONTEXT, naming the prelude as written.
+ * Through compile(), Dart Sass has already moved such a block out of its rule.
+ */
+function rejectValueInRewrittenBlock(c: Compilation, decl: Declaration) {
+  let block: AtRule | undefined;
+  for (let ancestor: any = decl.parent; ancestor && ancestor.type !== 'root'; ancestor = ancestor.parent) {
+    if (ancestor.type === 'rule') {
+      if (!block) return;
+      const prelude = c.originalPrelude.get(block)!;
+      const names = Array.from(prelude.matchAll(BREAKPOINT_FEATURE), (match) => match[1].toLowerCase()).filter((name) => c.bpNames.has(name));
+      const bp = names[0] ?? c.ordered[c.ordered.length - 1].name;
+      throw diagnostic(`UXD_BREAKPOINT_CONTEXT: a responsive value cannot sit in @media ${prelude} nested in a rule with uxdsl/postcss alone: CSS nesting cannot move the block out of the rule. Write the value on the rule (${decl.prop}: ${c.ordered[0].name}(…) ${bp}(…)), put the rule inside a top-level @media ${prelude}, or compile the file with compile() (a .uxdsl file).`);
+    }
+    if (!block && ancestor.type === 'atrule' && c.rewrittenMedia.has(ancestor)) block = ancestor;
+  }
+}
+
 /**
  * Rewrites the token functions of every author declaration and splits a
  * responsive value into its base value plus one `@media (min-width)` clone of
  * the rule per breakpoint whose value differs from the previous one. A clone
  * keeps the author's `!important` and formatting (`raws`). A rule the split
- * emptied is removed: an empty `.a {}` is not what the author wrote.
+ * emptied is removed: an empty `.a {}` is not what the author wrote. A value
+ * with no `(` is left as it is (`holdsNoFunction`).
  */
 function expandResponsive(c: Compilation) {
   const { root, bps, ordered, bpNames } = c;
@@ -828,7 +1173,7 @@ function expandResponsive(c: Compilation) {
   const emptied = new Set<Rule>();
   root.walkDecls((decl) => {
     try {
-      if (typeof decl.value !== 'string' || c.generated.has(decl)) return;
+      if (typeof decl.value !== 'string' || c.generated.has(decl) || holdsNoFunction(decl.value)) return;
       checkResponsiveStructure(c, decl);
       const rewritten = rewriteTokens(c, decl.value);
       const parsed = valueParser(rewritten);
@@ -859,12 +1204,13 @@ function expandResponsive(c: Compilation) {
       const parent = decl.parent;
       const clone = (text: string) => ({ prop: decl.prop, value: text, important: decl.important, source: decl.source, raws: { ...decl.raws } });
       if (!parent || parent.type !== 'rule') {
+        rejectValueInRewrittenBlock(c, decl);
         // A declaration directly under an at-rule (or the root): each
         // breakpoint gets a media block holding a clone of the parent.
         const container: any = parent;
         const target = typeof container?.root === 'function' ? container.root() : root;
         for (const { bp, text } of others) {
-          const at = postcss.atRule({ name: 'media', params: `(min-width: ${bps[bp]}px)` });
+          const at = postcss.atRule({ name: 'media', params: minWidthQuery(bps[bp]) });
           const cloned = container?.clone ? container.clone({ nodes: [] }) : postcss.rule();
           cloned.append(clone(text));
           at.append(cloned);
@@ -880,7 +1226,7 @@ function expandResponsive(c: Compilation) {
       for (const { bp, text } of others) {
         let target = bucket.get(bp);
         if (!target) {
-          const at = postcss.atRule({ name: 'media', params: `(min-width: ${bps[bp]}px)` });
+          const at = postcss.atRule({ name: 'media', params: minWidthQuery(bps[bp]) });
           target = rule.clone({ nodes: [] });
           at.append(target);
           const previous = lastMediaByRule.get(rule);
@@ -904,7 +1250,7 @@ function expandResponsive(c: Compilation) {
   // its clones; the generated theme is already resolved.
   root.walkDecls((decl) => {
     try {
-      if (typeof decl.value === 'string' && !c.generated.has(decl)) assignValue(decl, rewriteTokens(c, decl.value), (raw) => rewriteTokens(c, raw));
+      if (typeof decl.value === 'string' && !c.generated.has(decl) && !holdsNoFunction(decl.value)) assignValue(decl, rewriteTokens(c, decl.value), (raw) => rewriteTokens(c, raw));
     } catch (error) {
       throw locateError(error, decl);
     }
@@ -917,8 +1263,9 @@ function expandResponsive(c: Compilation) {
  * Every reserved-namespace at-rule (`ds` or `ds-*`) still in the tree is
  * either misspelled (UXD_DIRECTIVE_UNKNOWN) or a real directive used where it
  * cannot apply — the document root, or under @media/@supports
- * (UXD_DIRECTIVE_CONTEXT: directives style a whole rule and are not
- * responsive). A browser would otherwise silently discard it.
+ * (UXD_DIRECTIVE_CONTEXT: a directive styles a whole rule, so a role from a
+ * breakpoint up is the rule inside `@media (--bp)`). A browser would
+ * otherwise silently discard it.
  */
 function rejectLeftoverDirectives(c: Compilation) {
   c.root.walkAtRules((at) => {
@@ -926,7 +1273,7 @@ function rejectLeftoverDirectives(c: Compilation) {
     if (name !== 'ds' && !name.startsWith('ds-')) return;
     if (DIRECTIVE_NAMES.includes(name)) {
       throw locateError(diagnostic(
-        'UXD_DIRECTIVE_CONTEXT: Directives apply to a whole rule and are not responsive; use responsive values on the properties instead, e.g. padding: xs(…) md(…).'
+        `UXD_DIRECTIVE_CONTEXT: @${at.name} must be a direct child of the rule it styles. To apply a role from a breakpoint up, put the rule inside the block, @media (--md) { .card { @${at.name}(…); } }, which works on both paths (in a .uxdsl file compiled by compile() the block may also be nested in the rule); to change one property, use a responsive value, padding: xs(…) md(…).`
       ), at);
     }
     const suggestion = closestKey(name, DIRECTIVE_NAMES);
@@ -939,8 +1286,12 @@ function rejectLeftoverDirectives(c: Compilation) {
 /**
  * The reference-integrity pass over the stylesheet actually emitted: every
  * declaration the theme generated, and every author declaration that used a
- * token function. A component entry (`includeTheme: false`) validates against
- * the rendered theme without emitting it; dependency CSS stays validation-only.
+ * token function. A compilation without the marker validates against the
+ * rendered theme without emitting it; dependency CSS stays validation-only.
+ * With no such declaration, no `references.css` entry and no
+ * `references.externalTokens` entry, the check could report nothing, and no
+ * declaration is inspected; the rendered theme is still parsed, so a theme
+ * value PostCSS cannot parse fails here either way.
  */
 function checkReferences(c: Compilation) {
   const consumers: Declaration[] = [];
@@ -948,26 +1299,126 @@ function checkReferences(c: Compilation) {
     if (!c.originalSources.has(node.source) || c.dslSources.has(node.source)) consumers.push(node);
   });
   const css = [...(c.references.css || [])];
-  if (!c.themeEmitted && c.references.mode !== 'off') css.push(renderThemeCss(c.theme, c.bps));
+  const nothingToCheck = c.references.mode !== 'off' && !consumers.length && !css.length;
+  if (!c.themeEmitted && c.references.mode !== 'off') css.push(c.themeCss());
+  if (nothingToCheck) {
+    // The rendered theme is parsed before `externalTokens` is read, as the
+    // inspection reads them.
+    for (const text of css) postcss.parse(text);
+    if (!new Set(c.references.externalTokens || []).size) return;
+  }
   enforceReferences(c.root, consumers, {
     ...c.references, css,
-    onWarning: (issue) => { c.result.warn(issue.message, { node: (issue as any).node, plugin: PLUGIN }); c.references.onWarning?.(issue); },
+    onWarning: (issue) => report(c, () => { c.result.warn(issue.message, { node: (issue as any).node, plugin: PLUGIN }); c.references.onWarning?.(issue); }),
   });
+}
+
+// --- reportThemeEmission -----------------------------------------------------
+
+/**
+ * One result message per compilation, `{ type: 'uxdsl-theme', emitted }`,
+ * saying whether it emitted the theme: compile() returns it as
+ * `themeEmitted`, and a build host counts its stylesheets from it.
+ */
+function reportThemeEmission(c: Compilation) {
+  report(c, () => c.result.messages.push({ type: 'uxdsl-theme', plugin: PLUGIN, emitted: c.themeEmitted }));
 }
 
 // --- the plugin --------------------------------------------------------------
 
+/**
+ * The Sass check in `Once`, over the author's stylesheet: the constructs to
+ * hold for `OnceExit`, none when the stylesheet has no Sass. A root of a
+ * PostCSS Document throws for its first construct here, before its steps run,
+ * so a construct in an earlier root fails before a later root's steps run or
+ * warn. Holding a construct also holds what the steps report (`report`).
+ */
+function holdSassSyntax(c: Compilation): SassConstruct[] {
+  if (c.root.parent?.type === 'document') {
+    rejectSassSyntax(c);
+    return [];
+  }
+  const constructs = findSassConstructs(c, false);
+  c.constructs = constructs;
+  if (constructs.length > 0) c.held = [];
+  return constructs;
+}
+
+/**
+ * UXDSL's own steps, in order. While Sass constructs are held, a step that
+ * throws, or one that changes or removes a node holding a construct (a token's
+ * `$variable` argument, a `$variable` holding a token or a responsive value),
+ * gives the first construct's error instead, as the plugin alone gives it.
+ */
+function runSteps(c: Compilation, constructs: SassConstruct[]) {
+  try {
+    rewriteBreakpointMedia(c);
+    emitTheme(c);
+    expandDirectives(c);
+    expandResponsive(c);
+    rejectLeftoverDirectives(c);
+    checkReferences(c);
+    reportThemeEmission(c);
+  } catch (error) {
+    throw constructs.length > 0 ? constructs[0].error : error;
+  }
+  if (!constructs.every((construct) => stillThere(construct, c.root))) throw constructs[0].error;
+}
+
+/**
+ * The held constructs in `OnceExit`, which PostCSS runs after every plugin's
+ * `Once` and visitors: the first construct still there fails, then any Sass
+ * construct now in the stylesheet that the theme did not generate, then any
+ * unknown `(--name)` still there (`rejectUnknownMedia`); when none is left,
+ * the held reports are given. A root another plugin replaced cannot be
+ * looked in, so its first construct fails, as the plugin alone fails, or,
+ * with none, its first unknown `(--name)`.
+ */
+function releaseSassSyntax(root: Root, pending: Map<Root, { compilation: Compilation; constructs: SassConstruct[] }>) {
+  const entry = pending.get(root);
+  if (!entry) {
+    const [replaced] = pending.values();
+    pending.clear();
+    if (replaced) throw replaced.constructs.length > 0 ? replaced.constructs[0].error : unknownMediaError(replaced.compilation, replaced.compilation.unknownMedia[0]);
+    return;
+  }
+  pending.delete(root);
+  const left = entry.constructs.find((construct) => stillThere(construct, root));
+  if (left) throw left.error;
+  if (entry.constructs.length > 0) {
+    const added = findSassConstructs(entry.compilation, true);
+    if (added.length > 0) throw added[0].error;
+  }
+  rejectUnknownMedia(entry.compilation, root);
+  const reports = entry.compilation.held ?? [];
+  entry.compilation.held = null;
+  for (const emit of reports) emit();
+}
+
+/**
+ * The Sass check runs over the author's stylesheet in `Once`, before the
+ * steps. A construct the steps leave alone, or an unknown `(--name)` in an
+ * `@media` prelude, waits, in a map this PostCSS run's `prepare()` creates,
+ * for `OnceExit`, so a plugin that resolves it in a visitor or in its own
+ * `Once` may be listed before or after this one; the plugin alone fails on
+ * its first construct, with none of the steps' reports.
+ */
 function uxdslPlugin(opts: UxdslOptions = {}) {
   return {
     postcssPlugin: PLUGIN,
-    Once(root: Root, { result }: { result: Result }) {
-      const compilation = validateOptions(root, result, opts);
-      rejectSassSyntax(compilation);
-      emitTheme(compilation);
-      expandDirectives(compilation);
-      expandResponsive(compilation);
-      rejectLeftoverDirectives(compilation);
-      checkReferences(compilation);
+    prepare() {
+      const pending = new Map<Root, { compilation: Compilation; constructs: SassConstruct[] }>();
+      return {
+        Once(root: Root, { result }: { result: Result }) {
+          const compilation = validateOptions(root, result, opts);
+          const constructs = holdSassSyntax(compilation);
+          runSteps(compilation, constructs);
+          if (constructs.length > 0 || compilation.unknownMedia.length > 0) pending.set(root, { compilation, constructs });
+        },
+        OnceExit(root: Root) {
+          releaseSassSyntax(root, pending);
+        },
+      };
     },
   };
 }

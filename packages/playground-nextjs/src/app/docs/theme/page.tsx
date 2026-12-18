@@ -2,12 +2,20 @@ import Link from 'next/link'
 import schema from 'uxdsl/schema/theme.schema.json'
 import base from 'uxdsl/theme/base.json'
 import { deepMergeTheme, validateTheme, googleFontsImportUrls } from 'uxdsl/theme'
-import { PageTitle } from '@/components/PageTitle'
-import ThemeConfigJsonEditor from '@/components/ThemeConfigJsonEditor'
+import LiveThemeHandler from '@/components/LiveThemeHandler'
+import ThemeTakeHome from '@/components/ThemeTakeHome'
 import { ThemeResolution, FontsImport, ValueGrammar } from '@/components/RuntimeEngines'
 import { describeFamilies } from '@/lib/theme-reference'
+import generated from '@/generated/examples.json'
 
-export const metadata = { title: 'Theme' }
+export const metadata = {
+  title: 'Live theme handler',
+  description: 'Restyle this whole site while you look at it, then download the theme as one uxdsl.theme.json for your project.',
+}
+
+// The take-home example's stylesheet is a file of this site (src/components/plan-card.uxdsl),
+// read and compiled by scripts/capture-examples.js; the card it styles is on the page.
+const takeHome = generated.examples['take-home']
 
 type SchemaNode = { type?: string; properties?: Record<string, SchemaNode>; additionalProperties?: SchemaNode | false }
 
@@ -55,9 +63,33 @@ const fontImports = googleFontsImportUrls((base as { fonts: { google: string[] }
 export default function DocsThemePage() {
   return (
     <>
-      <PageTitle title="Theme" subtitle="One JSON holds every design decision; the build, the runtime and the audits read the same file." />
-      <div className="doc-section">
-        <h2 id="families">The families</h2>
+      {/* The head is small on purpose: the handler, and its parts, start in the first screen. */}
+      <header className="thp__head">
+        <h1 className="thp__title">Live theme handler</h1>
+        <p className="thp__subtitle">Restyle this whole site while you look at it, then take the theme home as one JSON file.</p>
+        <nav className="thp__nav" aria-label="On this page">
+          <ol className="thp__steps">
+            <li><a className="thp__step" href="#looks"><span className="thp__num" aria-hidden="true">1</span>Change it</a></li>
+            <li><a className="thp__step" href="#showcase"><span className="thp__num" aria-hidden="true">2</span>Watch a page follow</a></li>
+            <li><a className="thp__step" href="#take-home"><span className="thp__num" aria-hidden="true">3</span>Take it home</a></li>
+          </ol>
+          <a className="thp__more" href="#reference">The theme file</a>
+        </nav>
+      </header>
+
+      <section id="editor" className="thp__editor" aria-label="Live theme handler">
+        <LiveThemeHandler />
+      </section>
+
+      <ThemeTakeHome source={takeHome.source} />
+
+      <div className="doc-section thp__reference">
+        <h2 id="reference">The theme file</h2>
+        <p>
+          One JSON holds every design decision; the build, the runtime and the audits read the same file. It is what the handler
+          above edits and what its download saves.
+        </p>
+        <h3 id="families">The families</h3>
         <p>
           A theme is a partial override of the base theme that ships in the package (<code>uxdsl/theme/base.json</code>): write only what
           you change. These are every family the schema knows, with the keys the base theme defines.
@@ -79,7 +111,7 @@ export default function DocsThemePage() {
           </table>
         </div>
 
-        <h2 id="file">Where the theme comes from</h2>
+        <h3 id="file">Where the theme comes from</h3>
         <p>
           <code>uxdsl.theme.json</code> next to <code>uxdsl.config.cjs</code> (or in the working directory) — or <code>uxdsl.theme.js</code> /
           <code> .cjs</code> exporting the theme object when it is computed. The CLI, the PostCSS plugin, the Vite plugin and the Webpack
@@ -92,16 +124,16 @@ export default function DocsThemePage() {
   "palette": { "primary": { "main": "color(green.700)" } }
 }`}</code></pre>
 
-        <h2 id="merge">How an override merges</h2>
+        <h3 id="merge">How an override merges</h3>
         <p>
           Objects merge key by key; a string — a responsive expression included — replaces the whole value. This override and the
           result <code>deepMergeTheme</code> gave when this page was built:
         </p>
         <pre><code className="language-json">{JSON.stringify(override, null, 2)}</code></pre>
         <pre><code>{`palette.primary → ${JSON.stringify(merged.palette.primary)}\nspacing["4"]   → ${JSON.stringify(merged.spacing['4'])}   spacing["5"] → ${JSON.stringify(merged.spacing['5'])}`}</code></pre>
-        <p><code>uxdsl theme</code> prints the effective theme and <code>uxdsl theme --diff</code> labels every leaf <code>project</code> or <code>default</code> (<Link href="/docs/tooling#theme">Tooling</Link>).</p>
+        <p><code>uxdsl theme</code> prints the effective theme and <code>uxdsl theme --diff</code> prints the families the theme file mentions, each leaf labeled <code>project</code> or <code>default</code> (<Link href="/docs/tooling#theme">Tooling</Link>).</p>
 
-        <h2 id="values">Values</h2>
+        <h3 id="values">Values</h3>
         <p>Every leaf is a nonempty string (a breakpoint width is a number), written in one grammar on every path:</p>
         <ul>
           <li>a literal CSS value: <code>&quot;0.75rem&quot;</code>, <code>&quot;0 1px 2px rgba(0, 0, 0, 0.1)&quot;</code>;</li>
@@ -111,20 +143,20 @@ export default function DocsThemePage() {
         </ul>
         <p>
           <code>validateTheme</code> (<code>uxdsl/theme</code>) is the one validator: the plugin, the CLI, <code>generateThemeCss</code> and
-          <code> applyTheme</code> all call it, and nothing is coerced. A number where a string belongs, as this page’s build found:
+          <code> applyTheme</code> all call it, and nothing is coerced. A string where a number belongs and a number where a string belongs, as this page’s build found:
         </p>
-        <pre><code>{invalid.errors.map((error: { path?: string; code?: string; message?: string }) => `${error.code ?? ''} ${error.path ?? ''}: ${error.message ?? ''}`).join('\n')}</code></pre>
+        <pre><code>{invalid.errors.map((error: { message?: string }) => error.message ?? '').join('\n')}</code></pre>
 
-        <h2 id="dark-mode">Dark mode</h2>
+        <h3 id="dark-mode">Dark mode</h3>
         <p>
           <code>modes.dark.palette</code> redefines palette values for dark mode, and nothing else has a dark variant. The compiled CSS
           applies them under <code>prefers-color-scheme: dark</code> unless <code>&lt;html data-theme=&quot;light&quot;&gt;</code>, and always under
           <code> data-theme=&quot;dark&quot;</code>. Components keep naming <code>palette(…)</code>; a switch only sets the attribute:
         </p>
         <pre><code className="language-ts">{`document.documentElement.setAttribute('data-theme', 'dark')   // or 'light'; remove it to follow the OS`}</code></pre>
-        <p>The compiled ladder is on <Link href="/docs/colors">Colors &amp; palette</Link>; a dark key you omit keeps its light value.</p>
+        <p>The compiled ladder is on <Link href="/docs/palette#palette-dark">Palette</Link>; a variant uses its light definition only if neither your theme nor the base theme supplies a dark override.</p>
 
-        <h2 id="fonts">Fonts</h2>
+        <h3 id="fonts">Fonts</h3>
         <p>
           <code>fonts.google</code> lists Google Fonts families; the compiled stylesheet and <code>generateThemeCss</code> lead with their
           <code> @import</code>, before every other rule. The base theme’s, encoded by <code>googleFontsImportUrls</code>:
@@ -138,12 +170,6 @@ export default function DocsThemePage() {
         <ValueGrammar />
         <FontsImport />
       </div>
-
-      <div className="doc-section">
-        <h2 id="editor">The active theme, as JSON</h2>
-        <p>The theme this site is showing. Edit it and the page follows through <code>applyTheme</code>; a change of structure is refused. Nothing is saved to a file.</p>
-      </div>
-      <ThemeConfigJsonEditor />
     </>
   )
 }

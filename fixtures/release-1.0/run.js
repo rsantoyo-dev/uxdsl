@@ -25,9 +25,16 @@
 //        re-pin the known contrast pairs (a deliberate, reviewed act: the
 //        diff of contrast-baseline.json is the review)
 //
+// Its temporary directories (the install, B7-15a's registry install, and those
+// of the fixtures it runs) are removed when it exits 0 and kept, their paths
+// printed, otherwise; `npm run verify:1.0` runs it through
+// scripts/tmpdir-guard.js, which fails a passing run that leaves anything in
+// its temporary directory.
+//
 // It does not publish, change dist-tags, or ask for secrets.
 
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync, spawn } = require('node:child_process');
@@ -35,6 +42,7 @@ const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 const { packAndInstall, REPO_ROOT, PACKAGE_DIR } = require('../lib/tarball-consumer');
 const { cascadedVariables } = require('../mig07-consumer/lib/css-cascade-compare');
+const { temporaryDirectory } = require('../../packages/uxdsl/test/helpers/temporary-directory');
 
 const args = new Set(process.argv.slice(2));
 const BASELINE = path.join(__dirname, 'contrast-baseline.json');
@@ -63,7 +71,7 @@ async function check(id, label, fn) {
 /** Not executed here — owner and mechanism named, never counted as a pass. */
 const DELEGATED = [
   ['B7-12', 'manual', 'Colors and completion in a real VS Code with the VSIX installed — owner; the VSIX itself is packaged by `npm run verify:vscode-extension`.'],
-  ['—', 'external', 'Validation in the owner\'s consuming project (story-radar) against this tarball: `npm i -D uxdsl`, `uxdsl build --watch` instead of `uxdsl watch`, the uxdsl.theme.config.* → uxdsl.theme.* rename.'],
+  ['—', 'external', 'Press Craftor (the owner\'s story-radar) moved to this version\'s tarball by the release record\'s migration steps: docs/features/FEAT-010/evidence/MIG-B9-91-press-craftor.md. Its database routes (`/` and the story pages) need DATABASE_URL and a sign-in and are not run.'],
   ['—', 'postpublish', 'dist-tags of `uxdsl`, and the five deprecated names resolving to their shims — verified only after the owner publishes.'],
 ];
 
@@ -73,7 +81,122 @@ const DROPPED = [
   ['B3 marker (beta.3), B4 marker (beta.4)', 'no entry carries the removed #uxdsl-bp-meta / @uxdsl-bp breakpoint marker', 'the marker was removed in stability phase 2; nothing can emit it (test/removed-language-surface.test.js and friends pin the removal in the package suite).'],
   ['UX-21 "all five declare files" (beta.6)', 'five tarballs', 'one tarball; I-4 checks its files.'],
   ['beta6 (beta.7)', 'the nested beta.6 gate', 'its checks run here directly, under their own ids.'],
+  ['B3-e (beta.8)', '`--no-include-theme` overrides every `builds[]` entry', 'the flag and the `includeTheme` key were removed: the theme is emitted only where `@uxdsl theme;` is written. B3-e now checks that the removed flag fails naming the marker; B3-a, B4-a and B2-b check the marker.'],
+  ['UX-12 (beta.8)', '`--no-include-theme` really suppresses :root', 'the same removal: UX-12 now checks that `@uxdsl theme;` alone emits :root, and that without it a build emits none and warns once.'],
 ];
+
+/** Rounds of UX-10: the two sizes compiled in alternating order, after a warm-up. */
+const UX10_ROUNDS = 5;
+
+/**
+ * UX-10's input sizes, in blocks of four declarations each. The theme adds
+ * about 700 declarations that do not grow with the blocks, so a small input
+ * hides superlinear work: at 400 and 800 blocks the declarations grow by
+ * 1.70, and work quadratic in them by at most 2.89, under the threshold of 3.
+ * At 1600 and 3200 they grow by 1.90, and the same work by 3.62.
+ */
+const UX10_SIZES = [1600, 3200];
+
+/**
+ * UX-10's verdict on `{ 1600: [ms…], 3200: [ms…] }` (UX10_SIZES), one time per
+ * round for each size: the ratio of the fastest compile of the larger input to
+ * the fastest of the smaller, which a load spike in some rounds cannot raise. Above 3 a doubling of
+ * the input costs more than near-linear work, and the check fails. `load`, the
+ * 1, 5 and 15 minute load averages, is printed with the result.
+ */
+function assertNearLinear(timings, load) {
+  const [smallSize, largeSize] = UX10_SIZES;
+  const small = timings[smallSize] || [];
+  const large = timings[largeSize] || [];
+  if (!small.length || small.length !== large.length) throw new Error(`timings for ${small.length} and ${large.length} rounds; expected the same number of each, at least one`);
+  const fastestSmall = Math.min(...small);
+  const fastestLarge = Math.min(...large);
+  const growth = fastestLarge / fastestSmall;
+  const detail = `fastest of ${small.length} rounds: ${smallSize} blocks ${fastestSmall.toFixed(0)} ms, ${largeSize} blocks ${fastestLarge.toFixed(0)} ms${load ? `; load ${load.map((n) => n.toFixed(2)).join(' ')}` : ''}`;
+  if (!(growth <= 3)) throw new Error(`doubling cost x${growth.toFixed(2)} (${detail})`);
+  return `x${growth.toFixed(2)} per doubling (${detail})`;
+}
+
+/**
+ * I-7's verdict: `uxdsl` (its manifest) declares `engines.node`, and every
+ * other installed package (`packages`, their manifests) that declares one
+ * accepts every Node version uxdsl's range accepts, so npm never installs
+ * uxdsl where one of its dependencies refuses to run. `semver` is the
+ * instrument that compares the ranges.
+ */
+function assertEnginesCovered(uxdsl, packages, semver) {
+  const range = uxdsl.engines && uxdsl.engines.node;
+  if (!range) throw new Error('uxdsl declares no engines.node');
+  if (!semver.validRange(range)) throw new Error(`uxdsl's engines.node "${range}" is not a semver range`);
+  const declaring = packages.filter((pkg) => pkg.engines && typeof pkg.engines.node === 'string');
+  const refusing = declaring.filter((pkg) => !semver.validRange(pkg.engines.node) || !semver.subset(range, pkg.engines.node));
+  if (refusing.length) throw new Error(`uxdsl's engines.node "${range}" admits Node versions that ${refusing.map((pkg) => `${pkg.name}@${pkg.version} ("${pkg.engines.node}")`).join(', ')} refuse`);
+  return `uxdsl requires node ${range}; ${declaring.length} of ${packages.length} installed packages declare engines.node, each satisfied within it`;
+}
+
+/**
+ * The manifest of every package installed under `root`'s node_modules, scoped
+ * and nested ones included, read from the directories themselves (npm's own
+ * listings can print a path with a segment replaced by `***`). A directory
+ * without a package.json (`.bin`) is skipped.
+ */
+function installedManifests(root) {
+  const manifests = [];
+  const visit = (modules) => {
+    if (!fs.existsSync(modules)) return;
+    for (const entry of fs.readdirSync(modules, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const dirs = entry.name.startsWith('@')
+        ? fs.readdirSync(path.join(modules, entry.name), { withFileTypes: true }).filter((child) => child.isDirectory()).map((child) => path.join(modules, entry.name, child.name))
+        : [path.join(modules, entry.name)];
+      for (const location of dirs) {
+        const manifest = path.join(location, 'package.json');
+        if (!fs.existsSync(manifest)) continue;
+        manifests.push({ ...JSON.parse(fs.readFileSync(manifest, 'utf8')), location });
+        visit(path.join(location, 'node_modules'));
+      }
+    }
+  };
+  visit(path.join(root, 'node_modules'));
+  return manifests;
+}
+
+/** The fields of packages/uxdsl/package.json that the playground lockfile's `../uxdsl` entry must record as they are. */
+const LOCK_FIELDS = ['version', 'dependencies', 'devDependencies', 'peerDependencies', 'peerDependenciesMeta', 'optionalDependencies', 'engines'];
+
+/** A field's value for comparison: objects at every depth with their keys sorted, an empty or missing one as null. */
+function lockComparable(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) return value;
+  const keys = Object.keys(value).sort();
+  return keys.length ? Object.fromEntries(keys.map((key) => [key, lockComparable(value[key])])) : null;
+}
+
+/**
+ * LOCK-pg's verdict: packages/playground-nextjs/package-lock.json's
+ * `packages["../uxdsl"]`, the linked package `npm ci` installs there, records
+ * the manifest's version, dependencies of every kind and engines, so the
+ * playground's install follows what packages/uxdsl declares.
+ */
+function assertLockEntryMatches(manifest, entry) {
+  if (!entry) throw new Error('the playground lockfile has no packages["../uxdsl"] entry');
+  const differing = LOCK_FIELDS.filter((field) => JSON.stringify(lockComparable(manifest[field])) !== JSON.stringify(lockComparable(entry[field])));
+  if (differing.length) throw new Error(`the playground lockfile's packages["../uxdsl"] differs from packages/uxdsl/package.json in ${differing.join(', ')}; run npm install --package-lock-only in packages/playground-nextjs`);
+  return `the playground lockfile records uxdsl@${manifest.version} with packages/uxdsl/package.json's ${LOCK_FIELDS.slice(1).join(', ').replace(/, (?=[^,]*$)/, ' and ')}`;
+}
+
+/** A TCP port the OS reports free, for a server the caller starts right after (the playground walk's `next start`). */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.once('error', reject);
+    server.listen(0, () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
 
 const contrastSignature = (f) => [f.mode, f.family, f.component, f.tone, f.state, f.pair, f.background, f.breakpoint].join('|');
 const exceptedSignature = (e) => `${contrastSignature(e)}|${e.exception}`;
@@ -191,6 +314,129 @@ function assertLocatedWarning(built, { silenced }) {
   return 'the [import] deprecation at src/a.uxdsl:1:9';
 }
 
+/** The line S-7 expects first on stderr for a dotted near-miss at src/a.uxdsl:2:3. */
+const S7_NEAR_MISS_HEAD = '[uxdsl] Error: uxdsl: src/a.uxdsl:2:3: UXD_FUNCTION_UNKNOWN: palete() is not a function CSS or UXDSL knows; did you mean palette()?';
+
+/**
+ * S-7's verdict on `uxdsl build` of src/a.uxdsl, `.a {\n  color: palete(primary.main);\n}\n`:
+ * exit 1, and the head line is the plugin's UXD_FUNCTION_UNKNOWN at the
+ * declaration's start with its suggestion, followed by the plugin's frame of
+ * the author's line, never Dart Sass's `UXD_SASS: expected "(".`.
+ */
+function assertNearMissSuggested(built) {
+  const stderr = built.stderr || '';
+  if (built.status !== 1) throw new Error(`exited ${built.status}: ${stderr.trim().split('\n')[0] || '(no stderr)'}`);
+  const [head, ...frame] = stderr.replace(/\n+$/, '').split('\n');
+  if (/UXD_SASS/.test(head)) throw new Error(`Dart Sass's error, not the plugin's: ${head}`);
+  if (head !== S7_NEAR_MISS_HEAD) throw new Error(`head line: ${head}`);
+  if (!frame.some((line) => line.includes('palete(primary.main)'))) throw new Error('no frame line shows the author\'s palete(primary.main)');
+  return 'src/a.uxdsl:2:3 UXD_FUNCTION_UNKNOWN, did you mean palette()';
+}
+
+/**
+ * S-7's verdict on `uxdsl build` of src/a.uxdsl, `$gap: 4px;\n@debug "gap is #{$gap}";\n.a {\n  padding: 1px;\n}\n`:
+ * exit 0, the output written, and the @debug printed once, at its rule, as
+ * `[uxdsl] Warning: src/a.uxdsl:2:1: UXD_SASS_WARNING: DEBUG: gap is 4px`.
+ */
+function assertDebugWarned(built) {
+  const stderr = built.stderr || '';
+  if (built.status !== 0) throw new Error(`exited ${built.status}: ${stderr.trim().split('\n')[0] || '(no stderr)'}`);
+  if (!/^\[uxdsl\] (built|unchanged) out\/a\.css/m.test(built.stdout || '')) throw new Error(`stdout: ${(built.stdout || '').trim().split('\n')[0] || '(empty)'}`);
+  const debugs = stderr.split('\n').filter((line) => line.includes('DEBUG:'));
+  if (debugs.length !== 1) throw new Error(`${debugs.length} DEBUG warnings, expected 1`);
+  if (debugs[0] !== '[uxdsl] Warning: src/a.uxdsl:2:1: UXD_SASS_WARNING: DEBUG: gap is 4px') throw new Error(`the @debug is not located at src/a.uxdsl:2:1: ${debugs[0]}`);
+  return 'the @debug at src/a.uxdsl:2:1';
+}
+
+/** The one line S-7 expects on stderr for another file's @function called under a @use entry. */
+const S7_ISOLATION_LINE = '[uxdsl] Warning: src/widget.uxdsl:1:6: UXD_MODULE_ISOLATION: @function double (src/_helpers.uxdsl:1) is not visible here, so Dart Sass leaves double() in the CSS as written; @use that file as * here, or call it through its namespace (helpers.double())';
+
+/**
+ * S-7's verdict on `uxdsl build` of src/a.uxdsl, `@use './helpers';\n@use './widget';\n`,
+ * where src/_helpers.uxdsl defines `@function double` and src/widget.uxdsl
+ * writes `.w { width: double(4px); }`: exit 0, the output written, and one
+ * UXD_MODULE_ISOLATION warning at the call's declaration, naming the
+ * function's file and its namespace.
+ */
+function assertIsolationWarned(built) {
+  const stderr = built.stderr || '';
+  if (built.status !== 0) throw new Error(`exited ${built.status}: ${stderr.trim().split('\n')[0] || '(no stderr)'}`);
+  if (!/^\[uxdsl\] (built|unchanged) out\/a\.css/m.test(built.stdout || '')) throw new Error(`stdout: ${(built.stdout || '').trim().split('\n')[0] || '(empty)'}`);
+  const isolations = stderr.split('\n').filter((line) => line.includes('UXD_MODULE_ISOLATION'));
+  if (isolations.length !== 1) throw new Error(`${isolations.length} UXD_MODULE_ISOLATION warnings, expected 1`);
+  if (isolations[0] !== S7_ISOLATION_LINE) throw new Error(`the isolation warning is not located at src/widget.uxdsl:1:6: ${isolations[0]}`);
+  return 'double() at src/widget.uxdsl:1:6';
+}
+
+/** S-8's three sources of src/a.uxdsl, built by the installed CLI. */
+const S8_BLOCK_SOURCE = '@uxdsl theme;\n.nav {\n  color: red;\n  @media (--lg) {\n    display: flex;\n    @ds-surface(flat);\n  }\n}\n';
+const S8_SHADOWED_SOURCE = '@custom-media --lg (min-width: 900px);\n@media (--lg) {\n  .a { color: red; }\n}\n';
+const S8_UNKNOWN_SOURCE = '.a {\n  color: red;\n}\n@media (--lgg) {\n  .a { color: blue; }\n}\n';
+
+/** The rules S-8 expects after the theme for S8_BLOCK_SOURCE: Dart Sass moved the block out, (--lg) is the theme's query, the flat role expanded. */
+const S8_BLOCK_RULES = [
+  '.nav {', '  color: red;', '}', '@media (min-width: 1024px) {', '  .nav {', '    display: flex;',
+  ...['padding', 'border-radius', 'background', 'color', 'border', 'box-shadow'].map((prop) => `    ${prop}: var(--uxdsl__surface__flat-${{ 'border-radius': 'radius', background: 'bg', 'box-shadow': 'shadow' }[prop] || prop});`),
+  '  }', '}',
+].join('\n');
+
+const builtOutput = (built) => {
+  const stderr = built.stderr || '';
+  if (built.status !== 0) throw new Error(`exited ${built.status}: ${stderr.trim().split('\n')[0] || '(no stderr)'}`);
+  if (!/^\[uxdsl\] (built|unchanged) out\/a\.css/m.test(built.stdout || '')) throw new Error(`stdout: ${(built.stdout || '').trim().split('\n')[0] || '(empty)'}`);
+  return stderr;
+};
+
+/**
+ * S-8's verdict on `uxdsl build` of S8_BLOCK_SOURCE, with `css` the out/a.css it
+ * wrote: exit 0, nothing on stderr, and the rules S8_BLOCK_RULES with no `(--`
+ * left in any @media prelude of the CSS.
+ */
+function assertBreakpointBlock(built) {
+  const stderr = builtOutput(built);
+  if (stderr.trim()) throw new Error(`stderr: ${stderr.trim().split('\n')[0]}`);
+  const css = built.css || '';
+  if (!css.includes(S8_BLOCK_RULES)) throw new Error('the CSS does not hold .nav { color: red } then @media (min-width: 1024px) { .nav { display: flex; <the flat role> } }');
+  if (/@media[^{;]*\(\s*--/.test(css)) throw new Error('an @media prelude of the CSS still holds (--');
+  return '@media (--lg) compiled to @media (min-width: 1024px) with the flat role';
+}
+
+/** The one warning S-8 expects for S8_SHADOWED_SOURCE. */
+const S8_SHADOWED_LINE = "[uxdsl] Warning: src/a.uxdsl:1:1: UXD_BREAKPOINT_SHADOWED: @custom-media --lg (min-width: 900px) replaces the theme's lg, (min-width: 1024px), in this stylesheet: (--lg) compiles to (min-width: 900px) here, while lg() and stylesheets compiled apart keep the theme's. Remove it to use the theme's lg, or change breakpoints.lg in the theme to move it everywhere.";
+
+/**
+ * S-8's verdict on `uxdsl build` of S8_SHADOWED_SOURCE: exit 0, exactly one
+ * UXD_BREAKPOINT_SHADOWED warning, at the @custom-media (src/a.uxdsl:1:1), and
+ * the CSS keeps the definition and compiles (--lg) to the project's query.
+ */
+function assertBreakpointShadowed(built) {
+  const stderr = builtOutput(built);
+  const warnings = stderr.split('\n').filter((line) => line.includes('UXD_BREAKPOINT_SHADOWED'));
+  if (warnings.length !== 1) throw new Error(`${warnings.length} UXD_BREAKPOINT_SHADOWED warnings, expected 1`);
+  if (warnings[0] !== S8_SHADOWED_LINE) throw new Error(`the warning is not located at src/a.uxdsl:1:1: ${warnings[0]}`);
+  const css = built.css || '';
+  if (!css.includes('@custom-media --lg (min-width: 900px);')) throw new Error('the CSS does not keep @custom-media --lg (min-width: 900px);');
+  if (!css.includes('@media (min-width: 900px) {') || /@media[^{;]*\(\s*--/.test(css)) throw new Error('the CSS does not hold @media (min-width: 900px) in place of (--lg)');
+  return 'UXD_BREAKPOINT_SHADOWED at src/a.uxdsl:1:1, (--lg) compiled to (min-width: 900px)';
+}
+
+/** The line S-8 expects first on stderr for S8_UNKNOWN_SOURCE. */
+const S8_UNKNOWN_HEAD = '[uxdsl] Error: uxdsl: src/a.uxdsl:4:1: UXD_BREAKPOINT_UNKNOWN: (--lgg) is not a breakpoint of the theme or a @custom-media of this stylesheet; breakpoints usable in @media: (--sm), (--md), (--lg), (--xl). Did you mean "(--lg)"?';
+
+/**
+ * S-8's verdict on `uxdsl build` of S8_UNKNOWN_SOURCE: exit 1, the head line is
+ * UXD_BREAKPOINT_UNKNOWN at the @media rule (src/a.uxdsl:4:1) with the usable
+ * breakpoints and the suggestion, followed by a frame of the author's line.
+ */
+function assertBreakpointUnknown(built) {
+  const stderr = built.stderr || '';
+  if (built.status !== 1) throw new Error(`exited ${built.status}: ${stderr.trim().split('\n')[0] || '(no stderr)'}`);
+  const [head, ...frame] = stderr.replace(/\n+$/, '').split('\n');
+  if (head !== S8_UNKNOWN_HEAD) throw new Error(`head line: ${head}`);
+  if (!frame.some((line) => line.includes('@media (--lgg)'))) throw new Error('no frame line shows the author\'s @media (--lgg)');
+  return 'src/a.uxdsl:4:1 UXD_BREAKPOINT_UNKNOWN, did you mean "(--lg)"';
+}
+
 /**
  * The project S-5 and S-6 build: styles/panel.uxdsl @uses styles/_partial.uxdsl,
  * which @imports styles/_legacy.uxdsl, so Dart Sass loads the three files and
@@ -204,6 +450,17 @@ const ADAPTER_PROJECT = {
 };
 const ADAPTER_FILES = ['styles/_legacy.uxdsl', 'styles/_partial.uxdsl', 'styles/panel.uxdsl'];
 const ADAPTER_DEPRECATION = 'styles/_partial.uxdsl:1:9: UXD_SASS_WARNING: [import] Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.';
+// The panel reads palette tokens and no module writes `@uxdsl theme;`: each
+// adapter says so once, at the end of the build.
+const ADAPTER_THEME_WARNING = 'UXD_THEME_MARKER: no module reaches `@uxdsl theme;`, so nothing this build writes defines the --uxdsl__ tokens its CSS references. Write `@uxdsl theme;` once, at the top level of the global stylesheet that defines them.';
+
+/** What is wrong with an adapter's warnings, or null: the deprecation then the theme warning, and with the deprecation silenced the theme warning alone. */
+function adapterWarningsMismatch(record) {
+  if (JSON.stringify(record.warnings) !== JSON.stringify([ADAPTER_DEPRECATION, ADAPTER_THEME_WARNING])) return `warnings: ${JSON.stringify(record.warnings)}, expected one at styles/_partial.uxdsl:1:9 and one UXD_THEME_MARKER at the end of the build`;
+  if (record.silencedWarnings.some((warning) => warning !== ADAPTER_THEME_WARNING)) return `sass.silenceDeprecations did not remove the deprecation: ${JSON.stringify(record.silencedWarnings)}`;
+  if (JSON.stringify(record.silencedWarnings) !== JSON.stringify([ADAPTER_THEME_WARNING])) return `the silenced build's theme warning: ${JSON.stringify(record.silencedWarnings)}, expected exactly one UXD_THEME_MARKER`;
+  return null;
+}
 
 function writeAdapterProject(root) {
   for (const [file, text] of Object.entries(ADAPTER_PROJECT)) {
@@ -235,7 +492,7 @@ async function webpackAdapterRecord(tools, loader, root) {
       context: root,
       entry: './main.js',
       output: { path: outDir, filename: 'bundle.js' },
-      module: { rules: [{ test: /\.uxdsl$/, use: [MiniCssExtractPlugin.loader, cssLoader, { loader, options: { includeTheme: false, ...(sass ? { sass } : {}) } }] }] },
+      module: { rules: [{ test: /\.uxdsl$/, use: [MiniCssExtractPlugin.loader, cssLoader, { loader, options: { ...(sass ? { sass } : {}) } }] }] },
       plugins: [new MiniCssExtractPlugin({ filename: 'main.css' })],
       optimization: { minimize: false },
     }, (error, stats) => (error ? reject(error) : resolve({ stats, outDir })));
@@ -265,20 +522,21 @@ async function webpackAdapterRecord(tools, loader, root) {
 /**
  * S-5's verdict on `webpackAdapterRecord`: the deprecation in the @use'd
  * partial is one warning, at styles/_partial.uxdsl:1:9, which
- * sass.silenceDeprecations removes; an unknown sass key fails the module with
- * compile()'s message; the three files are file dependencies; and the CSS map
- * webpack emits names each at its path from the project's directory, the
- * partial's declaration mapping back to the partial's line 2.
+ * sass.silenceDeprecations removes; the build's one UXD_THEME_MARKER warning
+ * follows it in both; an unknown sass key fails the module with compile()'s
+ * message; the three files are file dependencies; and the CSS map webpack
+ * emits names each at its path from the project's directory, the partial's
+ * declaration mapping back to the partial's line 2.
  */
 function assertWebpackAdapter(record) {
-  if (JSON.stringify(record.warnings) !== JSON.stringify([ADAPTER_DEPRECATION])) throw new Error(`warnings: ${JSON.stringify(record.warnings)}, expected one, at styles/_partial.uxdsl:1:9`);
-  if (record.silencedWarnings.length) throw new Error(`sass.silenceDeprecations did not remove the deprecation: ${JSON.stringify(record.silencedWarnings)}`);
+  const mismatch = adapterWarningsMismatch(record);
+  if (mismatch) throw new Error(mismatch);
   if (!/unknown sass option "bogus"/.test(record.unknownKeyError || '')) throw new Error(record.unknownKeyError ? `the unknown sass key failed with another message: ${record.unknownKeyError.split('\n').slice(0, 2).join(' ')}` : 'an unknown sass key did not fail the module');
   const missing = ADAPTER_FILES.filter((file) => !record.dependencies.includes(file));
   if (missing.length) throw new Error(`not a file dependency: ${missing.join(', ')} (${JSON.stringify(record.dependencies)})`);
   if (JSON.stringify(record.mapSources) !== JSON.stringify(ADAPTER_FILES)) throw new Error(`the CSS map's .uxdsl sources are ${JSON.stringify(record.mapSources)}, expected ${JSON.stringify(ADAPTER_FILES)}`);
   if (record.lookup !== 'styles/_partial.uxdsl:2') throw new Error(`the partial's declaration maps back to ${record.lookup}, expected styles/_partial.uxdsl:2`);
-  return 'the [import] deprecation at styles/_partial.uxdsl:1:9, removed by sass.silenceDeprecations; an unknown sass key fails the module; the three files are dependencies; the CSS map names each at its path';
+  return 'the [import] deprecation at styles/_partial.uxdsl:1:9, removed by sass.silenceDeprecations, then one UXD_THEME_MARKER; an unknown sass key fails the module; the three files are dependencies; the CSS map names each at its path';
 }
 
 /**
@@ -297,7 +555,7 @@ async function viteAdapterRecord(vite, plugin, root) {
         root,
         configFile: false,
         logLevel: 'silent',
-        plugins: [plugin({ includeTheme: false, ...(sass ? { sass } : {}) })],
+        plugins: [plugin({ ...(sass ? { sass } : {}) })],
         build: {
           outDir: `dist-vite-${name}`,
           emptyOutDir: true,
@@ -324,7 +582,7 @@ async function viteAdapterRecord(vite, plugin, root) {
     if (plain.error) throw new Error(`vite build failed: ${plain.error.split('\n')[0]}`);
     const silenced = await build('silenced', { silenceDeprecations: ['import'] });
     const unknownKey = await build('unknown-key', { bogus: 1 });
-    const server = await vite.createServer({ root, configFile: false, logLevel: 'silent', appType: 'custom', server: { middlewareMode: true, hmr: false }, plugins: [plugin({ includeTheme: false })] });
+    const server = await vite.createServer({ root, configFile: false, logLevel: 'silent', appType: 'custom', server: { middlewareMode: true, hmr: false }, plugins: [plugin()] });
     let watched = [];
     try {
       await server.transformRequest('/main.js');
@@ -349,17 +607,18 @@ async function viteAdapterRecord(vite, plugin, root) {
 /**
  * S-6's verdict on `viteAdapterRecord`: the deprecation in the @use'd partial
  * is one warning, at styles/_partial.uxdsl:1:9, which sass.silenceDeprecations
- * removes; an unknown sass key fails the build with compile()'s message; and
- * the dev server's module graph lists the three files under the CSS module,
- * so an edit to any of them updates it.
+ * removes; the build's one UXD_THEME_MARKER warning follows it in both; an
+ * unknown sass key fails the build with compile()'s message; and the dev
+ * server's module graph lists the three files under the CSS module, so an
+ * edit to any of them updates it.
  */
 function assertViteAdapter(record) {
-  if (JSON.stringify(record.warnings) !== JSON.stringify([ADAPTER_DEPRECATION])) throw new Error(`warnings: ${JSON.stringify(record.warnings)}, expected one, at styles/_partial.uxdsl:1:9`);
-  if (record.silencedWarnings.length) throw new Error(`sass.silenceDeprecations did not remove the deprecation: ${JSON.stringify(record.silencedWarnings)}`);
+  const mismatch = adapterWarningsMismatch(record);
+  if (mismatch) throw new Error(mismatch);
   if (!/unknown sass option "bogus"/.test(record.unknownKeyError || '')) throw new Error(record.unknownKeyError ? `the unknown sass key failed with another message: ${record.unknownKeyError.split('\n')[0]}` : 'an unknown sass key did not fail the build');
   const missing = ADAPTER_FILES.filter((file) => !record.watched.includes(file));
   if (missing.length) throw new Error(`not in the dev server's module graph under the CSS module: ${missing.join(', ')} (${JSON.stringify(record.watched)})`);
-  return 'the [import] deprecation at styles/_partial.uxdsl:1:9, removed by sass.silenceDeprecations; an unknown sass key fails the build; the three files are in the dev server\'s module graph';
+  return 'the [import] deprecation at styles/_partial.uxdsl:1:9, removed by sass.silenceDeprecations, then one UXD_THEME_MARKER; an unknown sass key fails the build; the three files are in the dev server\'s module graph';
 }
 
 /** N-02's verdict on compile() of a file whose first line @imports a missing partial. */
@@ -559,6 +818,12 @@ async function main() {
     if (!inputs.some((input) => input.includes('node_modules/uxdsl/'))) throw new Error('control: the bundle did not come from the installed package');
     return `${result.outputFiles[0].contents.length} bytes minified, ${inputs.length} modules`;
   });
+  await check('I-7', 'the installed uxdsl declares engines.node, and every installed package\'s engines.node accepts each Node version it admits', () => {
+    const installedPackages = installedManifests(dir);
+    const self = installedPackages.find((pkg) => pkg.location === pkgDir);
+    if (!self) throw new Error(`uxdsl is not installed at ${pkgDir}`);
+    return assertEnginesCovered(self, installedPackages.filter((pkg) => pkg !== self), instrument('semver'));
+  });
 
   // --- beta.2: CLI, PostCSS and runtime agree in an installed project ------
   console.log('\nCLI, PostCSS and the runtime agree (from verify:beta2):');
@@ -581,18 +846,18 @@ async function main() {
       p.write('uxdsl.config.cjs', `module.exports = ${JSON.stringify({ entry: './src/uxdsl-entry.uxdsl', outFile: './src/uxdsl.css', ...(referencesValue ? { references: referencesValue } : {}) })};\n`);
     };
     let partial = '';
-    await check('B2-b', 'a partial theme with externals: CLI, generateThemeCss and the plugin emit the same :root; a component entry none', async () => {
-      p.write('src/uxdsl-entry.uxdsl', source);
+    await check('B2-b', 'a partial theme with externals: the CLI, generateThemeCss and the plugin, each through `@uxdsl theme;`, emit the same :root; a source without the marker none', async () => {
+      p.write('src/uxdsl-entry.uxdsl', `@uxdsl theme;\n${source}`);
       configure(theme, references);
       p.uxdsl('build');
       partial = p.read('src/uxdsl.css');
       if (!/--uxdsl__font__ui:\s*var\(--font-geist-sans\)/.test(partial)) throw new Error('the external font token is not in the output');
       if (JSON.stringify(vars(partial)) !== JSON.stringify(vars(themeApi.generateThemeCss(theme, references)))) throw new Error('CLI vs generateThemeCss');
-      const direct = await postcss([plugin({ theme, references })]).process(source, { from: undefined });
+      const direct = await postcss([plugin({ theme, references })]).process(`@uxdsl theme;\n${source}`, { from: undefined });
       if (JSON.stringify(vars(partial)) !== JSON.stringify(vars(direct.css))) throw new Error('CLI vs the plugin');
-      const component = await postcss([plugin({ theme, references, includeTheme: false })]).process(source, { from: undefined });
-      if (/:root/.test(component.css)) throw new Error('includeTheme: false emitted :root');
-      return 'three paths agree';
+      const component = await postcss([plugin({ theme, references })]).process(source, { from: undefined });
+      if (/:root/.test(component.css)) throw new Error('a source without the marker emitted :root');
+      return 'three paths agree; none without the marker';
     });
     await check('B2-c', 'without its externals the build fails with UXD_REFERENCE_MISSING and keeps the previous output', () => {
       configure(theme);
@@ -625,28 +890,32 @@ async function main() {
     p.write('uxdsl.config.cjs', `module.exports = {
   builds: [
     { entry: './src/theme.uxdsl', outFile: './src/theme.css' },
-    { entry: './src/panel-a.uxdsl', outFile: './src/panel-a.module.css', includeTheme: false },
-    { entry: './src/panel-b.uxdsl', outFile: './src/panel-b.module.css', includeTheme: false },
-    { entry: './src/panel-c.uxdsl', outFile: './src/panel-c.module.css', includeTheme: false },
-    { entry: './src/panel-d.uxdsl', outFile: './src/panel-d.module.css', includeTheme: false },
+    { entry: './src/panel-a.uxdsl', outFile: './src/panel-a.module.css' },
+    { entry: './src/panel-b.uxdsl', outFile: './src/panel-b.module.css' },
+    { entry: './src/panel-c.uxdsl', outFile: './src/panel-c.module.css' },
+    { entry: './src/panel-d.uxdsl', outFile: './src/panel-d.module.css' },
   ],
   references: { externalTokens: ['--font-geist-sans'] },
   watch: ['src/**/*.uxdsl'],
 };\n`);
     p.write('uxdsl.theme.cjs', "module.exports = { palette: { primary: { main: '#123456' } }, fonts: { families: { ui: 'var(--font-geist-sans)' } }, breakpoints: { xl: 1440 } };\n");
-    p.write('src/theme.uxdsl', '/* theme-only entry */');
+    p.write('src/theme.uxdsl', '/* theme-only entry */\n@uxdsl theme;');
     p.write('src/panel-a.uxdsl', '.card { @ds-surface(contained); width: xs(100%) xl(50%); }');
     p.write('src/panel-b.uxdsl', '.button { @ds-button(contained primary 2); }');
     p.write('src/panel-c.uxdsl', '.input { @ds-input(outlined primary 2); }');
     p.write('src/panel-d.uxdsl', '.title { @ds-typo(h1); }');
     const outputs = {};
     const readAll = () => Object.fromEntries(['theme.css', 'panel-a.module.css', 'panel-b.module.css', 'panel-c.module.css', 'panel-d.module.css'].map((f) => [f, p.read(`src/${f}`)]));
-    await check('B3-a', 'exactly one of five CLI-built entries defines :root', () => {
-      p.uxdsl('build');
+    // The UXD_THEME_MARKER lines a build printed on stderr.
+    const themeWarnings = (spawned) => (spawned.stderr || '').split('\n').filter((line) => /UXD_THEME_MARKER/.test(line));
+    await check('B3-a', 'exactly one of five CLI-built entries reaches `@uxdsl theme;` and defines :root; the build prints no theme warning', () => {
+      const built = p.spawn('build');
+      if (built.status !== 0) throw new Error(`exited ${built.status}: ${built.stderr.trim().split('\n')[0]}`);
+      if (themeWarnings(built).length) throw new Error(`warned: ${themeWarnings(built).join(' | ')}`);
       Object.assign(outputs, readAll());
       const withRoot = Object.entries(outputs).filter(([, css]) => /:root/.test(css)).map(([file]) => file);
       if (withRoot.join() !== 'theme.css') throw new Error(`:root in ${withRoot.join(', ')}`);
-      return 'theme.css only';
+      return 'theme.css only; no warning';
     });
     await check('B3-b', 'a breakpoint declared only in the theme file reaches a component entry', () => {
       if (!/@media \(min-width: 1440px\)/.test(outputs['panel-a.module.css'])) throw new Error('no 1440px query in panel-a');
@@ -663,11 +932,22 @@ async function main() {
       for (const file of ['theme.css', 'panel-a.module.css']) if (after[file] !== outputs[file]) throw new Error(`${file} changed`);
       return 'untouched';
     });
-    await check('B3-e', '--no-include-theme overrides every builds[] entry, the theme entry included', () => {
+    await check('B3-e', 'the removed --no-include-theme fails naming the marker and writes nothing; without the marker no entry defines :root and the build warns UXD_THEME_MARKER once', () => {
       p.write('src/panel-b.uxdsl', '.button { @ds-button(contained primary 2); }');
-      p.uxdsl('build', '--no-include-theme');
-      if (/:root/.test(p.read('src/theme.css'))) throw new Error('theme.css still has :root');
-      return 'no :root anywhere';
+      for (const flag of ['--no-include-theme', '--include-theme']) {
+        const refused = p.spawn('build', flag);
+        if (refused.status !== 1) throw new Error(`${flag} exited ${refused.status}`);
+        if (!new RegExp(`${flag} was removed: the theme is emitted only where \`@uxdsl theme;\` is written`).test(refused.stderr)) throw new Error(`${flag}: ${refused.stderr.trim().split('\n')[0]}`);
+        if (/\[uxdsl\] (built|unchanged) /.test(refused.stdout)) throw new Error(`${flag} wrote output`);
+      }
+      p.write('src/theme.uxdsl', '/* theme-only entry */');
+      const unmarked = p.spawn('build');
+      if (unmarked.status !== 0) throw new Error(`exited ${unmarked.status}: ${unmarked.stderr.trim().split('\n')[0]}`);
+      const withRoot = Object.entries(readAll()).filter(([, css]) => /:root/.test(css)).map(([file]) => file);
+      if (withRoot.length) throw new Error(`:root in ${withRoot.join(', ')}`);
+      const warned = themeWarnings(unmarked);
+      if (warned.length !== 1 || !/UXD_THEME_MARKER: no entry reaches `@uxdsl theme;`/.test(warned[0])) throw new Error(`theme warnings: ${JSON.stringify(warned)}`);
+      return 'both flags refused, nothing written; no :root anywhere and one warning';
     });
   }
 
@@ -676,19 +956,23 @@ async function main() {
   {
     const p = project('multi');
     let initialTheme = '';
-    await check('B4-a', '`init --multi` scaffolds a builds project that compiles: :root in the theme entry only', () => {
+    await check('B4-a', '`init --multi` scaffolds a builds project that compiles: `@uxdsl theme;` in src/theme.uxdsl, :root in the theme entry only, no theme warning', () => {
       p.uxdsl('init', '--multi');
       if (!/builds:\s*\[/.test(p.read('uxdsl.config.cjs'))) throw new Error('no builds array');
-      p.uxdsl('build');
+      if (/includeTheme/.test(p.read('uxdsl.config.cjs'))) throw new Error('the config carries a theme switch');
+      if (!/^@uxdsl theme;$/m.test(p.read('src/theme.uxdsl'))) throw new Error('src/theme.uxdsl does not write the marker');
+      const built = p.spawn('build');
+      if (built.status !== 0) throw new Error(`exited ${built.status}: ${built.stderr.trim().split('\n')[0]}`);
+      if (/UXD_THEME_MARKER/.test(built.stderr)) throw new Error(`warned: ${built.stderr.trim()}`);
       initialTheme = p.read('src/theme.css');
       if (!/:root/.test(initialTheme) || /:root/.test(p.read('src/panel-a.css'))) throw new Error(':root misplaced');
-      return 'theme.css + panel-a.css';
+      return 'theme.css + panel-a.css; no warning';
     });
     const DEFAULT_THEME = themeApi.DEFAULT_THEME;
     await check('B4-b', '--strict-theme=palette fails on a partial palette reached through a nested require(), writing nothing', () => {
       p.write('theme-data.json', JSON.stringify({ palette: { primary: { main: '#123456' } } }));
       p.write('uxdsl.theme.cjs', "module.exports = require('./theme-data.json');\n");
-      p.write('uxdsl.config.cjs', "module.exports = { builds: [{ entry: './src/theme.uxdsl', outFile: './src/theme.css' }, { entry: './src/panel-a.uxdsl', outFile: './src/panel-a.css', includeTheme: false }], watch: ['src/**/*.uxdsl'] };\n");
+      p.write('uxdsl.config.cjs', "module.exports = { builds: [{ entry: './src/theme.uxdsl', outFile: './src/theme.css' }, { entry: './src/panel-a.uxdsl', outFile: './src/panel-a.css' }], watch: ['src/**/*.uxdsl'] };\n");
       failsWith(() => p.uxdsl('build', '--strict-theme=palette'), /--strict-theme \(scoped to: palette\):.*palette/, 'partial palette');
       if (p.read('src/theme.css') !== initialTheme) throw new Error('the failed build wrote output');
       return 'refused before writing';
@@ -753,14 +1037,14 @@ async function main() {
     const p = project('audit');
     p.write('src/url-case.uxdsl', '.a { background: url(https://example.com/a.png); }\n/* see https://example.com/docs */\n.b { color: red; }\n');
     await check('UX-02', 'url(https://…) and URL comments survive compile()', async () => {
-      const out = await core.compile({ entry: path.join(p.root, 'src/url-case.uxdsl') }, { theme: {}, includeTheme: false });
+      const out = await core.compile({ entry: path.join(p.root, 'src/url-case.uxdsl') }, { theme: {} });
       if (!out.css.includes('url(https://example.com/a.png)') || !out.css.includes('https://example.com/docs')) throw new Error('truncated');
       return 'intact';
     });
     p.write('src/missing-partial.uxdsl', '@import "./nope.uxdsl";\n.a { color: red; }\n');
     await check('N-02', 'a missing @import fails as Dart Sass\'s UXD_SASS at the @import instead of reaching the browser', async () => {
       let error;
-      try { await core.compile({ entry: path.join(p.root, 'src/missing-partial.uxdsl') }, { theme: {}, includeTheme: false }); } catch (caught) { error = caught; }
+      try { await core.compile({ entry: path.join(p.root, 'src/missing-partial.uxdsl') }, { theme: {} }); } catch (caught) { error = caught; }
       return assertMissingImport(error);
     });
     await check('UX-03', 'errors carry file, line and column', async () => {
@@ -779,12 +1063,19 @@ async function main() {
       failsWith(() => p.uxdsl('theme', '--strict-theme=,'), /strict/i, 'stray comma');
       return 'all three rejected';
     });
-    await check('UX-12', '--no-include-theme really suppresses :root', () => {
-      p.uxdsl('build', '--no-include-theme');
-      if (/:root/.test(p.read('src/out.css'))) throw new Error(':root emitted');
-      p.uxdsl('build');
-      if (!/:root/.test(p.read('src/out.css'))) throw new Error('the default stopped emitting :root');
-      return 'suppressed, and emitted by default';
+    await check('UX-12', 'the marker alone emits :root: without it none and one UXD_THEME_MARKER warning; with it :root and no warning', () => {
+      const markerWarnings = (spawned) => (spawned.stderr || '').split('\n').filter((line) => /UXD_THEME_MARKER/.test(line));
+      const unmarked = p.spawn('build');
+      if (unmarked.status !== 0) throw new Error(`exited ${unmarked.status}`);
+      if (/:root/.test(p.read('src/out.css'))) throw new Error(':root emitted without the marker');
+      if (markerWarnings(unmarked).length !== 1) throw new Error(`theme warnings without the marker: ${JSON.stringify(markerWarnings(unmarked))}`);
+      p.write('src/entry.uxdsl', '@uxdsl theme;\n.a { color: palette(primary.main); }\n');
+      const marked = p.spawn('build');
+      if (marked.status !== 0) throw new Error(`exited ${marked.status}`);
+      if (!/:root/.test(p.read('src/out.css'))) throw new Error('the marker did not emit :root');
+      if (markerWarnings(marked).length) throw new Error(`theme warnings with the marker: ${JSON.stringify(markerWarnings(marked))}`);
+      p.write('src/entry.uxdsl', '.a { color: palette(primary.main); }\n');
+      return 'none and one warning without it; emitted, silent, with it';
     });
     await check('UX-08', 'theme --diff summarises a mixed entry on stderr; stdout stays JSON', () => {
       p.write('uxdsl.theme.cjs', "module.exports = { palette: { primary: { main: '#00aa00' } } };\n");
@@ -803,22 +1094,25 @@ async function main() {
       fs.rmSync(path.join(p.root, 'uxdsl.theme.cjs'));
       return `${report.failures.length} pairs, ${primary.length} on the overridden tone`;
     });
-    await check('UX-10', 'reference validation stays near-linear', async () => {
+    await check('UX-10', 'reference validation stays near-linear (the fastest of 5 interleaved rounds of 1600 and 3200 blocks)', async () => {
       const block = (i) => `.c-${i} { padding: density(2); color: palette(primary); background: palette(surface); border-radius: radius(2); }\n`;
       const timeFor = async (count) => {
-        p.write(`src/perf-${count}.uxdsl`, Array.from({ length: count }, (_, i) => block(i)).join(''));
+        p.write(`src/perf-${count}.uxdsl`, `@uxdsl theme;\n${Array.from({ length: count }, (_, i) => block(i)).join('')}`);
         const started = process.hrtime.bigint();
-        await core.compile({ entry: path.join(p.root, `src/perf-${count}.uxdsl`) }, { theme: {}, includeTheme: true });
+        await core.compile({ entry: path.join(p.root, `src/perf-${count}.uxdsl`) }, { theme: {} });
         return Number(process.hrtime.bigint() - started) / 1e6;
       };
       await timeFor(200);
-      const growth = (await timeFor(800)) / (await timeFor(400));
-      if (growth > 3) throw new Error(`doubling cost x${growth.toFixed(2)}`);
-      return `x${growth.toFixed(2)} per doubling`;
+      const [smallSize, largeSize] = UX10_SIZES;
+      const timings = { [smallSize]: [], [largeSize]: [] };
+      for (let round = 0; round < UX10_ROUNDS; round += 1) {
+        for (const count of round % 2 === 0 ? [largeSize, smallSize] : [smallSize, largeSize]) timings[count].push(await timeFor(count));
+      }
+      return assertNearLinear(timings, os.loadavg());
     });
     await check('UX-16', '$vars in responsive values expand through compile()', async () => {
       p.write('src/vars.uxdsl', '$gap: xs(1rem) md(2rem);\n.a { gap: $gap; }\n');
-      const out = await core.compile({ entry: path.join(p.root, 'src/vars.uxdsl') }, { theme: {}, includeTheme: false });
+      const out = await core.compile({ entry: path.join(p.root, 'src/vars.uxdsl') }, { theme: {} });
       if (/xs\(|md\(/.test(out.css) || !/@media/.test(out.css)) throw new Error('not expanded');
       return 'expanded';
     });
@@ -859,39 +1153,39 @@ async function main() {
     });
   }
   await check('UX-05', 'functional pseudo-classes are not split by state expansion', async () => {
-    const css = await compileCss('.btn:is(.x, .y) { @ds-button(contained); }', { includeTheme: false });
+    const css = await compileCss('.btn:is(.x, .y) { @ds-button(contained); }');
     if (/\.btn:is\(\.x:hover/.test(css) || !/:is\(\.x, \.y\):hover/.test(css)) throw new Error(css.slice(0, 120));
     return 'intact';
   });
   await check('UX-07', '!important survives into every responsive breakpoint', async () => {
-    const importants = ((await compileCss('.a { padding: xs(1rem) md(2rem) !important; }', { includeTheme: false })).match(/!important/g) || []).length;
+    const importants = ((await compileCss('.a { padding: xs(1rem) md(2rem) !important; }')).match(/!important/g) || []).length;
     if (importants < 2) throw new Error(`only ${importants}`);
     return `${importants} occurrences`;
   });
   await check('UX-06', 'leftover and misspelled directives fail instead of passing through', async () => {
     for (const [source, label] of [['@ds-surface(contained);', 'root-level'], ['.a { @ds-surfce(contained); }', 'misspelled']]) {
       let failed = false;
-      try { await compileCss(source, { includeTheme: false }); } catch { failed = true; }
+      try { await compileCss(source); } catch { failed = true; }
       if (!failed) throw new Error(`${label} directive compiled`);
     }
     return 'both rejected';
   });
   await check('N-01', 'an unknown breakpoint function is an error', async () => {
-    try { await compileCss('.a { padding: xs(1rem) xxl(2rem); }', { includeTheme: false }); } catch { return 'rejected'; }
+    try { await compileCss('.a { padding: xs(1rem) xxl(2rem); }'); } catch { return 'rejected'; }
     throw new Error('xxl() reached the CSS');
   });
   await check('UX-15', 'CSS relative color syntax passes through', async () => {
-    const css = await compileCss('.a { color: color(from red srgb r g b / 0.5); }', { includeTheme: false });
+    const css = await compileCss('.a { color: color(from red srgb r g b / 0.5); }');
     if (!/from red srgb/.test(css)) throw new Error(css.slice(0, 100));
     return 'passed through';
   });
   await check('UX-09', '@ds-typo invents no fallback values', async () => {
-    const css = await compileCss('.t { @ds-typo(caption); }', { includeTheme: false });
+    const css = await compileCss('.t { @ds-typo(caption); }');
     for (const invented of [', auto)', ', none)', ', 0.8)', ', normal)']) if (css.includes(invented)) throw new Error(`emits ${invented}`);
     return 'none';
   });
   await check('UX-19', '@ds-typo emits one declaration per defined field', async () => {
-    const declarations = ((await compileCss('.t { @ds-typo(h1); }', { includeTheme: false })).match(/:\s*var\(/g) || []).length;
+    const declarations = ((await compileCss('.t { @ds-typo(h1); }')).match(/:\s*var\(/g) || []).length;
     const fields = Object.keys(engine.resolveTypographyRole(themeApi.DEFAULT_THEME.typography_details, 'h1'));
     if (declarations !== fields.length) throw new Error(`${declarations} vs ${fields.length}`);
     return `${declarations} = the theme's own ${fields.length} fields`;
@@ -956,7 +1250,7 @@ async function main() {
     const p = project('sass-heavy');
     const fixtures = path.join(PACKAGE_DIR, 'test/core/fixtures/sass-maps');
     for (const file of ['heavy.uxdsl', '_mixins.uxdsl']) p.write(file, fs.readFileSync(path.join(fixtures, file), 'utf8'));
-    return assertAuthorLocated(p.spawn('build', '--entry', 'heavy.uxdsl', '--out', 'out.css', '--no-include-theme'));
+    return assertAuthorLocated(p.spawn('build', '--entry', 'heavy.uxdsl', '--out', 'out.css'));
   });
 
   // --- beta.9: the CLI and the adapters on Dart Sass -------------------------
@@ -975,7 +1269,7 @@ async function main() {
   });
   // The bundlers are instruments, from the repository; the adapters under test
   // are the installed package's.
-  await check('S-5', '[tarball] the installed uxdsl/webpack in real webpack builds (the repository\'s webpack, css-loader and MiniCssExtractPlugin): a deprecation in a @use\'d partial is a warning at its file, line and column that sass.silenceDeprecations removes, an unknown sass key fails the module, the partials are file dependencies, and the CSS map names each file at its path', async () => {
+  await check('S-5', '[tarball] the installed uxdsl/webpack in real webpack builds (the repository\'s webpack, css-loader and MiniCssExtractPlugin): a deprecation in a @use\'d partial is a warning at its file, line and column that sass.silenceDeprecations removes, the build warns UXD_THEME_MARKER once at its end (no module writes the marker), an unknown sass key fails the module, the partials are file dependencies, and the CSS map names each file at its path', async () => {
     const tools = {
       webpack: instrument('webpack'),
       MiniCssExtractPlugin: instrument('mini-css-extract-plugin'),
@@ -984,10 +1278,42 @@ async function main() {
     };
     return assertWebpackAdapter(await webpackAdapterRecord(tools, req.resolve('uxdsl/webpack'), project('webpack-sass').root));
   });
-  await check('S-6', '[tarball] the installed uxdsl/vite in real `vite build`s and a dev server (the repository\'s Vite): a deprecation in a @use\'d partial is a warning at its file, line and column that sass.silenceDeprecations removes, an unknown sass key fails the build, and the partials are in the module graph', async () => {
+  await check('S-6', '[tarball] the installed uxdsl/vite in real `vite build`s and a dev server (the repository\'s Vite): a deprecation in a @use\'d partial is a warning at its file, line and column that sass.silenceDeprecations removes, the build warns UXD_THEME_MARKER once at its end (no module writes the marker), an unknown sass key fails the build, and the partials are in the module graph', async () => {
     const vite = await import(pathToFileURL(instrument.resolve('vite')).href);
     const mod = req('uxdsl/vite');
     return assertViteAdapter(await viteAdapterRecord(vite, mod.default || mod, project('vite-sass').root));
+  });
+
+  // --- beta.9: what the Sass stage reports -----------------------------------
+  console.log('\nWhat the Sass stage reports (FEAT-010, MIG-B9-26 and MIG-B9-17):');
+  await check('S-7', '[tarball] the installed CLI prints a dotted near-miss as UXD_FUNCTION_UNKNOWN with its suggestion (exit 1), a @debug as a located warning (exit 0), and another file\'s @function under a @use entry as a located UXD_MODULE_ISOLATION warning (exit 0)', () => {
+    const p = project('cli-sass-reports');
+    p.write('uxdsl.config.cjs', "module.exports = { entry: './src/a.uxdsl', outFile: './out/a.css' };\n");
+    p.write('src/a.uxdsl', '.a {\n  color: palete(primary.main);\n}\n');
+    const nearMiss = assertNearMissSuggested(p.spawn('build'));
+    p.write('src/a.uxdsl', '$gap: 4px;\n@debug "gap is #{$gap}";\n.a {\n  padding: 1px;\n}\n');
+    const debug = assertDebugWarned(p.spawn('build'));
+    p.write('src/_helpers.uxdsl', '@function double($x) { @return $x * 2; }\n');
+    p.write('src/widget.uxdsl', '.w { width: double(4px); }\n');
+    p.write('src/a.uxdsl', "@use './helpers';\n@use './widget';\n");
+    const isolation = assertIsolationWarned(p.spawn('build'));
+    return `${nearMiss}; ${debug}; ${isolation}`;
+  });
+
+  // --- beta.9: breakpoint media queries ---------------------------------------
+  console.log('\nBreakpoint media queries (FEAT-010, MIG-B9-30):');
+  await check('S-8', '[tarball] a `@media (--lg)` block with a directive compiles through the installed CLI to `@media (min-width: 1024px)` with the role\'s declarations; a project `@custom-media --lg` is one located UXD_BREAKPOINT_SHADOWED warning and its query; `(--lgg)` is UXD_BREAKPOINT_UNKNOWN with its suggestion (exit 1)', () => {
+    const p = project('cli-breakpoint-blocks');
+    p.write('uxdsl.config.cjs', "module.exports = { entry: './src/a.uxdsl', outFile: './out/a.css' };\n");
+    const build = (source) => {
+      p.write('src/a.uxdsl', source);
+      const built = p.spawn('build');
+      return { ...built, css: built.status === 0 ? p.read('out/a.css') : '' };
+    };
+    const block = assertBreakpointBlock(build(S8_BLOCK_SOURCE));
+    const shadowed = assertBreakpointShadowed(build(S8_SHADOWED_SOURCE));
+    const unknown = assertBreakpointUnknown(build(S8_UNKNOWN_SOURCE));
+    return `${block}; ${shadowed}; ${unknown}`;
   });
 
   // --- beta.7: init, editor support, fonts, contrast -----------------------
@@ -1047,7 +1373,7 @@ async function main() {
   } else {
     await check('B7-15a', '`uxdsl theme` before (published 0.5.0-beta.6) and after (this tarball) can be compared', () => {
       const override = "module.exports = { typography_details: { h1: { fontWeight: '800' } } };\n";
-      const before = fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-1.0-upgrade-before-'));
+      const before = temporaryDirectory('uxdsl-1.0-upgrade-before-');
       fs.writeFileSync(path.join(before, 'package.json'), JSON.stringify({ name: 'before', version: '1.0.0', private: true }));
       fs.writeFileSync(path.join(before, 'uxdsl.theme.config.cjs'), override); // the name beta.6 reads
       // beta.6's `theme` command wants the conventional entry next to the theme file.
@@ -1075,9 +1401,10 @@ async function main() {
   {
     const p = project('fonts');
     p.write('uxdsl.config.cjs', "module.exports = { entry: './src/entry.uxdsl', outFile: './src/out.css' };\n");
-    p.write('src/entry.uxdsl', '.a { padding: density(2); color: palette(primary.main); }\n');
+    // The entry writes `@uxdsl theme;`, so the build carries the theme and its Google Fonts @import.
+    p.write('src/entry.uxdsl', '@uxdsl theme;\n.a { padding: density(2); color: palette(primary.main); }\n');
     let built = '';
-    await check('B7-14a', 'the CSS `uxdsl build` writes starts with the Google Fonts @import', () => {
+    await check('B7-14a', 'the CSS `uxdsl build` writes for an entry with `@uxdsl theme;` starts with the Google Fonts @import', () => {
       p.uxdsl('build');
       built = p.read('src/out.css');
       const first = postcss.parse(built).nodes.find((node) => node.type !== 'comment');
@@ -1144,13 +1471,18 @@ async function main() {
     if (gaps.length) throw new Error(`${gaps.length} recorded gaps remain`);
     return 'matrix complete, no recorded gaps';
   });
+  await check('LOCK-pg', '[repo] the playground lockfile records packages/uxdsl/package.json\'s version, dependencies and engines for ../uxdsl', () => {
+    const lock = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'packages/playground-nextjs/package-lock.json'), 'utf8'));
+    return assertLockEntryMatches(JSON.parse(fs.readFileSync(path.join(PACKAGE_DIR, 'package.json'), 'utf8')), lock.packages && lock.packages['../uxdsl']);
+  });
   if (args.has('--skip-playground-walk')) {
     DELEGATED.push(['B7-17E', 'skipped by flag', 'Run `npm run verify:playground-browser` (real Chrome walk of the built playground).']);
   } else {
-    await check('B7-17E', '[repo] real Chrome walk of the built playground (verify:playground-browser)', () => {
-      const out = repoNode('verify:playground-browser', ['fixtures/playground-browser/walk.js', '--build'], 1800000);
+    await check('B7-17E', '[repo] real Chrome walk of the built playground (verify:playground-browser), its server on a port the OS reports free', async () => {
+      const port = await freePort();
+      const out = repoNode('verify:playground-browser', ['fixtures/playground-browser/walk.js', '--build', '--port', String(port)], 1800000);
       const line = out.trim().split('\n').reverse().find((l) => /PASS|pages|routes/.test(l));
-      return line ? line.trim().slice(0, 160) : 'passed';
+      return `${line ? line.trim().slice(0, 160) : 'passed'} (port ${port})`;
     });
   }
 
@@ -1200,4 +1532,4 @@ async function main() {
 
 if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });
 
-module.exports = { contrastSignature, exceptedSignature, contrastBaselineOf, assertContrastBaseline, auditLockfile, assertAuthorLocated, assertSassFramed, assertLocatedWarning, webpackAdapterRecord, assertWebpackAdapter, viteAdapterRecord, assertViteAdapter, assertMissingImport, mapIntegrityProblems, DROPPED };
+module.exports = { contrastSignature, exceptedSignature, contrastBaselineOf, assertContrastBaseline, auditLockfile, assertAuthorLocated, assertSassFramed, assertLocatedWarning, assertNearMissSuggested, assertDebugWarned, assertIsolationWarned, S7_ISOLATION_LINE, webpackAdapterRecord, assertWebpackAdapter, viteAdapterRecord, assertViteAdapter, assertMissingImport, mapIntegrityProblems, DROPPED, S8_BLOCK_SOURCE, S8_SHADOWED_SOURCE, S8_UNKNOWN_SOURCE, assertBreakpointBlock, assertBreakpointShadowed, assertBreakpointUnknown, assertNearLinear, UX10_SIZES, assertEnginesCovered, assertLockEntryMatches, freePort, installedManifests };

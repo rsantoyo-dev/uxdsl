@@ -5,7 +5,7 @@
 | Feature · Release | FEAT-010 · `0.5.0-beta.10` (DEC-03, revised 2026-11-04) |
 | Wave | 6 |
 | Decision gate | None (plan §5.1; no syntax change) |
-| Status | Ready |
+| Status | Draft (re-baseline after wave 3) |
 | Size | M |
 | Depends on | MIG-B9-20 (the removed option it detects), MIG-B9-32 (roles that relied on inheritance) |
 | Blocks | — |
@@ -182,3 +182,22 @@ Static review of the plan against `main` at `685c132`; not a change to the contr
 Recorded in [FEAT-010 §2](../FEAT-010-beta9.md#2-decisions). Where they differ from this story's contract or from the review above, they rule.
 
 - **DEC-17:** a project function named like a UXDSL function is reported as `UXD_FUNCTION_SHADOWED` (a warning: the project's function wins), not `UXD_RESERVED_NAME`.
+
+### Owner decisions of 2026-11-13 (apply before implementing)
+
+Recorded in [FEAT-010 §2](../FEAT-010-beta9.md#owner-decisions-of-2026-11-13), as decisions 2 and 10 of 2026-11-13. On 2026-11-10 the owner gave a standing instruction for FEAT-010, verbatim, "fusiona todo.. y preguntas como recomendadas, y sgeuimos" ("merge everything, and the questions as recommended, and let's keep going"). MIG-B9-20 was merged into `feat/beta9` as PR #88 (`cc10de6`) and left eight owner flags and its follow-ups in its §15 ("Delivery of 2026-11-13"). They were not put to the owner one by one: under that instruction each recommendation is the owner's decision of 2026-11-13, and the owner may still override any of them. This record is in English and lists the two decisions that concern this story. They are follow-ups for this story's re-baseline after wave 3; they do not change its contract, and that re-baseline decides how each enters it. Facts below were checked on `5a041fc` (`feat/beta9` after MIG-B9-20).
+
+- **The PostCSS-alone host (decision 10).** The doctor counts the PostCSS plugin's `{ type: 'uxdsl-theme', plugin: 'uxdsl', emitted }` result message, to cover the host that runs `uxdsl/postcss` alone (Next.js without the CLI).
+  - That host gives no build-level `UXD_THEME_MARKER` warning. The plugin runs once per file and PostCSS has no end-of-build hook, so counting across files would need process-global state, which AGENTS.md forbids (MIG-B9-20 §15, "The PostCSS plugin alone cannot tell", and the owner decision of 2026-10-23 recorded in MIG-B9-20's §15: "let the scaffold and `uxdsl doctor` (MIG-B9-60) cover that host").
+  - The seam: `reportThemeEmission` in `packages/uxdsl/src/plugin.ts:943–945` pushes the message once per compilation, and `compile()` reads it for `themeEmitted` (`packages/uxdsl/src/compile.ts:241`).
+- **A theme delivered out of band (decision 2, on MIG-B9-20's flag F2).** For `0.5.0-beta.9` a project that delivers its theme through SSR `generateThemeCss`, `applyTheme` or another build keeps the "none" warning on every CLI, `vite build` and webpack build, and the case is to be documented (who writes that sentence is Q1 of MIG-B9-21's §15). This story revisits F2. The option the delivery set aside for beta.9 was suppressing the warning through `references`; the revisit chooses, and nothing is decided here.
+- **Facts for the re-baseline, not decisions.**
+  - The §3 precondition `grep -q "includeTheme" packages/uxdsl/bin/uxdsl.js` exits 0 on `5a041fc`: the key is in `REMOVED_CONFIG_KEYS` (`bin/uxdsl.js:66`).
+  - §2 names `REMOVED_OPTIONS` as the plugin's. Since MIG-B9-20 it is in `packages/uxdsl/src/config.ts:266`, and the plugin imports `removedOptionWarnings` from there (`plugin.ts:52`).
+  - `includeTheme` is now one `UXD_OPTION_REMOVED` warning on the plugin, `compile()`, Vite and webpack, and a hard error in the CLI's config and flags (decision 7 of 2026-11-13).
+
+### Owner decisions of 2026-11-23 (apply before implementing)
+
+Recorded in [FEAT-010 §2](../FEAT-010-beta9.md#owner-decisions-of-2026-11-23), as decision 56 of 2026-11-23. On 2026-11-10 the owner gave a standing instruction for FEAT-010, verbatim, "fusiona todo.. y preguntas como recomendadas, y sgeuimos" ("merge everything, and the questions as recommended, and let's keep going"), and reaffirmed it on 2026-11-13, verbatim, "haz todo como recomendado" ("do everything as recommended"). MIG-B9-18 was merged into `feat/beta9` as PR #91 (`f6c009d`) on 2026-11-15, and its follow-up for this story was routed as recommended, without being put to the owner on its own; the owner may still override it. This record is in English and lists the item this story receives; its re-baseline decides how it enters the contract.
+
+- **The codemod's known half rewrite (decision 56, from MIG-B9-18's §15 "Delivery of 2026-11-14").** The follow-up, verbatim: "F11 stays a known half rewrite (`${…}` after a function argument keeps BASE's bytes), as do the other directives the balanced pattern does not match. If `uxdsl doctor` loads the codemod as a module, its story file should list this file (F12)." The file is `packages/uxdsl/scripts/codemod-canonical-grammar.js`; T5 of MIG-B9-18 pins the half rewrite (`.h { @ds-surface(contained, radius(2), ${r}); }` gives `.h { @ds-surface(contained radius(2), ${r}); }`). If `doctor --fix` runs the codemod, its story file lists that file in Shares and says what `doctor` reports for such a directive. `0.5.0-beta.9` ships the half rewrite; MIG-B9-91's record lists it as a known limitation.

@@ -12,7 +12,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
+const { temporaryDirectory } = require('../helpers/temporary-directory');
 const path = require('node:path');
 const postcss = require('postcss');
 const { SourceMapConsumer } = require('source-map-js');
@@ -28,7 +28,7 @@ const entry = (name) => path.join(MAPS, name);
 
 async function failure(name) {
   try {
-    await core.compile({ entry: entry(name) }, { includeTheme: false });
+    await core.compile({ entry: entry(name) });
   } catch (error) {
     return error;
   }
@@ -70,7 +70,7 @@ test('MIG-B9-10: a Sass error keeps its exact column', async () => {
 
 test('MIG-B9-10: the final map names the original files with their content', async () => {
   const to = path.join(MAPS, 'out', 'ok.css');
-  const result = await core.compile({ entry: entry('ok.uxdsl') }, { includeTheme: false, sourceMap: 'external', to });
+  const result = await core.compile({ entry: entry('ok.uxdsl') }, { sourceMap: 'external', to });
   const map = JSON.parse(result.map);
   const sources = map.sources.map((source) => path.basename(source));
   assert.ok(sources.includes('ok.uxdsl') && sources.includes('_mixins.uxdsl'), `sources: ${map.sources}`);
@@ -97,7 +97,7 @@ const rejection = (promise) => promise.then(() => assert.fail('the compile succe
 function pluginOnStage(file, { map = false, to, references } = {}) {
   const stage = compileSassStage({ entry: file }, { reserved: RESERVED, sourceMap: true });
   const options = { from: file, to, map: map ? { prev: stage.map, inline: false, annotation: false, ...map } : false };
-  return postcss([restoreDirectiveSpacing, plugin({ theme: {}, includeTheme: false, references })]).process(stage.css, options);
+  return postcss([restoreDirectiveSpacing, plugin({ theme: {}, references })]).process(stage.css, options);
 }
 
 /** Every mapping of `map` whose source is a key of `texts` and that lies outside that file's text: a line past its end, or a column past its line's length. */
@@ -116,7 +116,7 @@ function outsideMappings(map, texts) {
 
 test('MIG-B9-13: the final map names only the author\'s files, relative to `to`, with their text, and no mapping points into Dart Sass\'s output; the CSS is identical in the three modes', async () => {
   const to = path.join(MAPS, 'out', 'ok.css');
-  const build = (sourceMap) => core.compile({ entry: entry('ok.uxdsl') }, { includeTheme: false, sourceMap, to });
+  const build = (sourceMap) => core.compile({ entry: entry('ok.uxdsl') }, { sourceMap, to });
   const external = await build('external');
   const map = JSON.parse(external.map);
   assert.deepEqual([...map.sources].sort(), ['../_mixins.uxdsl', '../ok.uxdsl', '<no source>']);
@@ -135,8 +135,8 @@ test('MIG-B9-13: the final map names only the author\'s files, relative to `to`,
   assert.equal(inline.css.slice(0, inline.css.lastIndexOf(marker)), off.css);
 
   // A source that holds a sourceMappingURL comment of its own: Dart Sass drops it, and the three modes still agree.
-  const annotated = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-annotated-')), 'annotated.uxdsl');
-  const compileAnnotated = (sourceMap) => core.compile({ source: '/*# sourceMappingURL=foo.css.map */\n.a { padding: space(2); }\n', from: annotated }, { includeTheme: false, sourceMap });
+  const annotated = path.join(temporaryDirectory('uxdsl-sass-maps-annotated-'), 'annotated.uxdsl');
+  const compileAnnotated = (sourceMap) => core.compile({ source: '/*# sourceMappingURL=foo.css.map */\n.a { padding: space(2); }\n', from: annotated }, { sourceMap });
   const [a, b, c] = [await compileAnnotated(false), await compileAnnotated('external'), await compileAnnotated('inline')];
   assert.equal(b.css, a.css);
   assert.equal(c.css.slice(0, c.css.lastIndexOf(marker)), a.css);
@@ -144,20 +144,22 @@ test('MIG-B9-13: the final map names only the author\'s files, relative to `to`,
 });
 
 test('MIG-B9-13: the final map names an author\'s file as PostCSS names it: relative to `to` (to the working directory without it) and URL-encoded', async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-encoded-')));
-  const file = path.join(dir, 'my src #1', 'a?.uxdsl');
+  const dir = fs.realpathSync(temporaryDirectory('uxdsl-sass-maps-encoded-'));
+  // Windows refuses a ? in a file name; % is a character PostCSS encodes there too.
+  const [odd, encoded] = process.platform === 'win32' ? ['%', '%25'] : ['?', '%3F'];
+  const file = path.join(dir, 'my src #1', `a${odd}.uxdsl`);
   const text = '.a {\n  color: red;\n}\n';
   fs.mkdirSync(path.dirname(file));
   fs.writeFileSync(file, text);
   const to = path.join(dir, 'out', 'a.css');
-  const named = async (opts) => JSON.parse((await core.compile({ entry: file }, { includeTheme: false, sourceMap: 'external', ...opts })).map).sources;
+  const named = async (opts) => JSON.parse((await core.compile({ entry: file }, { sourceMap: 'external', ...opts })).map).sources;
   const postcssNames = (opts) => postcss([]).process(text, { from: file, map: { inline: false, annotation: false }, ...opts }).map.toJSON().sources;
-  assert.deepEqual(await named({ to }), ['../my%20src%20%231/a%3F.uxdsl']);
+  assert.deepEqual(await named({ to }), [`../my%20src%20%231/a${encoded}.uxdsl`]);
   assert.deepEqual(await named({ to }), postcssNames({ to }), 'the name PostCSS gives the same file for the same `to`');
   const original = process.cwd();
   process.chdir(dir);
   try {
-    assert.deepEqual(await named({}), ['my%20src%20%231/a%3F.uxdsl']);
+    assert.deepEqual(await named({}), [`my%20src%20%231/a${encoded}.uxdsl`]);
     assert.deepEqual(await named({}), postcssNames({}), 'without `to`, the name PostCSS gives it from the working directory');
   } finally {
     process.chdir(original);
@@ -216,11 +218,11 @@ test('MIG-B9-13: a relocated error ends where it starts and carries the author\'
   assert.equal(heavy.caret, heavy.text.indexOf('inset: space(404)'), 'the caret is under column 66');
 
   // PostCSS frames a line over 160 characters from 20 characters before the column to 20 after the end column.
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-long-')));
+  const dir = fs.realpathSync(temporaryDirectory('uxdsl-sass-maps-long-'));
   const long = `${Array.from({ length: 12 }, (_, index) => `.selector-number-${index}`).join(', ')} { padding: space(404); }`;
   assert.ok(long.length > 160, 'the author\'s line is over 160 characters');
   fs.writeFileSync(path.join(dir, 'long.uxdsl'), `${long}\n`);
-  const wide = await rejection(core.compile({ entry: path.join(dir, 'long.uxdsl') }, { includeTheme: false }));
+  const wide = await rejection(core.compile({ entry: path.join(dir, 'long.uxdsl') }));
   const column = long.indexOf('padding: space(404)') + 1;
   assert.deepEqual([where(wide), wide.endLine, wide.endColumn], [`long.uxdsl:1:${column}`, 1, column]);
   const framed = markedLine(wide.showSourceCode(false));
@@ -231,7 +233,7 @@ test('MIG-B9-13: a relocated error ends where it starts and carries the author\'
 
 /** A project whose partial's mixin and entry each hold a declaration referencing a palette token nothing defines. */
 function referenceProject() {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-references-')));
+  const dir = fs.realpathSync(temporaryDirectory('uxdsl-sass-maps-references-'));
   fs.writeFileSync(path.join(dir, '_mix.uxdsl'), '@mixin warned {\n  &__w {\n    box-shadow: 0 0 0 space(1) var(--uxdsl__palette__primry-main);\n  }\n}\n');
   fs.writeFileSync(path.join(dir, 'entry.uxdsl'), '@use "mix";\n\n.card {\n  @include mix.warned;\n  .inner { color: red; box-shadow: 0 0 0 space(1) var(--uxdsl__palette__primry-main); }\n}\n');
   return path.join(dir, 'entry.uxdsl');
@@ -240,12 +242,12 @@ function referenceProject() {
 test('MIG-B9-13: plugin warnings, references.onWarning issues and a ReferenceIntegrityError name the author\'s file, line and column', async () => {
   const file = referenceProject();
   const seen = [];
-  const warned = await core.compile({ entry: file }, { includeTheme: false, references: { mode: 'warn', onWarning: (issue) => seen.push(where(issue)) } });
+  const warned = await core.compile({ entry: file }, { references: { mode: 'warn', onWarning: (issue) => seen.push(where(issue)) } });
   const missing = warned.warnings.filter((warning) => warning.text.startsWith('UXD_REFERENCE_MISSING: '));
   assert.deepEqual(missing.map(where), ['_mix.uxdsl:3:5', 'entry.uxdsl:5:24']);
   assert.deepEqual(seen, ['_mix.uxdsl:3:5', 'entry.uxdsl:5:24']);
 
-  const error = await rejection(core.compile({ entry: file }, { includeTheme: false }));
+  const error = await rejection(core.compile({ entry: file }));
   assert.equal(error.name, 'ReferenceIntegrityError');
   assert.equal(error.message, formatted(file));
   assert.equal(where(error), '_mix.uxdsl:3:5');
@@ -278,7 +280,7 @@ test('MIG-B9-13: locations do not depend on PostCSS\'s prev-map arithmetic', asy
     return position;
   };
   try {
-    const error = await rejection(core.compile({ entry: entry('heavy.uxdsl') }, { includeTheme: false, sourceMap: 'external', to: path.join(MAPS, 'out', 'heavy.css') }));
+    const error = await rejection(core.compile({ entry: entry('heavy.uxdsl') }, { sourceMap: 'external', to: path.join(MAPS, 'out', 'heavy.css') }));
     assert.equal(where(error), 'heavy.uxdsl:18:66');
     // Control: under the same stub, PostCSS's own location through map.prev is one less.
     let direct;
@@ -314,7 +316,7 @@ test('MIG-B9-13: a diagnostic with no author position names the entry without li
 });
 
 test('MIG-B9-13: a parse error in CSS compile() did not get from Dart Sass (the theme the plugin generates, a references.css entry) keeps PostCSS\'s position in that CSS and names no author file', async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-own-css-')));
+  const dir = fs.realpathSync(temporaryDirectory('uxdsl-sass-maps-own-css-'));
   const file = path.join(dir, 'e.uxdsl');
   const text = '.a {\n  color: red;\n}\n.b {\n  padding: space(1);\n  margin: 0;\n}\n';
   fs.writeFileSync(file, text);
@@ -323,7 +325,7 @@ test('MIG-B9-13: a parse error in CSS compile() did not get from Dart Sass (the 
   // does not have: only the references case's marked line has text to compare.
   const broken = [
     [{ theme: { palette: { primary: { main: 'red /* oops' } } } }, 'Unclosed comment', null],
-    [{ theme: {}, includeTheme: false, references: { css: ['.x { color: red; }\n.y {\n  color: blue;\n'] } }, 'Unclosed block', '.y {'],
+    [{ theme: {}, references: { css: ['.x { color: red; }\n.y {\n  color: blue;\n'] } }, 'Unclosed block', '.y {'],
   ];
   const nodeFrame = /^ {4}at (?:<css input>|<input css [^>]*>|.*\.uxdsl):\d+:\d+$/;
   for (const [config, reason, shown] of broken) {
@@ -345,9 +347,9 @@ test('MIG-B9-13: a parse error in CSS compile() did not get from Dart Sass (the 
   }
   // Control: a position in Dart Sass's output is still the author's, for a plugin error and for PostCSS's own parse error.
   fs.writeFileSync(path.join(dir, 'token.uxdsl'), text.replace('space(1)', 'space(404)'));
-  assert.equal(where(await rejection(core.compile({ entry: path.join(dir, 'token.uxdsl') }, { includeTheme: false }))), 'token.uxdsl:5:3');
+  assert.equal(where(await rejection(core.compile({ entry: path.join(dir, 'token.uxdsl') }))), 'token.uxdsl:5:3');
   fs.writeFileSync(path.join(dir, 'colon.uxdsl'), '@use "sass:string";\n.x {\n  b: string.unquote("a:b");\n}\n');
-  const parsed = await rejection(core.compile({ entry: path.join(dir, 'colon.uxdsl') }, { includeTheme: false }));
+  const parsed = await rejection(core.compile({ entry: path.join(dir, 'colon.uxdsl') }));
   assert.deepEqual([parsed.name, parsed.reason, where(parsed)], ['CssSyntaxError', 'Missed semicolon', 'colon.uxdsl:3:3']);
 });
 
@@ -361,8 +363,8 @@ test('MIG-B9-13: a plugin warning, an onWarning issue or a ReferenceIntegrityErr
   let warned;
   let error;
   try {
-    warned = await core.compile({ entry: file }, { includeTheme: false, references: { mode: 'warn', onWarning: (issue) => seen.push({ ...issue }) } });
-    error = await rejection(core.compile({ entry: file }, { includeTheme: false }));
+    warned = await core.compile({ entry: file }, { references: { mode: 'warn', onWarning: (issue) => seen.push({ ...issue }) } });
+    error = await rejection(core.compile({ entry: file }));
   } finally {
     prototype.originalPositionFor = originalPositionFor;
   }
@@ -376,12 +378,12 @@ test('MIG-B9-13: a plugin warning, an onWarning issue or a ReferenceIntegrityErr
   assert.deepEqual([error.file, error.line, error.column], [file, undefined, undefined]);
   assert.doesNotMatch(error.message, /\.uxdsl:\d/, 'the message names no position');
   // Control: with the lookup restored, the same build is located.
-  const located = await core.compile({ entry: file }, { includeTheme: false, references: { mode: 'warn' } });
+  const located = await core.compile({ entry: file }, { references: { mode: 'warn' } });
   assert.deepEqual(located.warnings.filter((warning) => warning.text.startsWith('UXD_REFERENCE_MISSING: ')).map(where), ['_mix.uxdsl:3:5', 'entry.uxdsl:5:24']);
 });
 
 test('MIG-B9-13: a top-level comment whose text starts with "# sourceMappingURL=", which Dart Sass keeps, is removed in the three sourceMap modes alike, as PostCSS removes it when it writes no map', async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-maps-annotation-')));
+  const dir = fs.realpathSync(temporaryDirectory('uxdsl-sass-maps-annotation-'));
   const marker = '\n/*# sourceMappingURL=data:application/json;charset=utf-8;base64,';
   const sources = {
     spaced: '/* # sourceMappingURL=x.map */\n.a { padding: space(2); }\n',
@@ -391,9 +393,10 @@ test('MIG-B9-13: a top-level comment whose text starts with "# sourceMappingURL=
   const sass = require('sass');
   assert.match(sass.compileString(sources.spaced, { style: 'expanded' }).css, /\/\* # sourceMappingURL=x\.map \*\//, 'Dart Sass keeps the comment');
   for (const [name, source] of Object.entries(sources)) {
-    for (const includeTheme of [false, true]) {
-      const label = `${name}, includeTheme ${includeTheme}`;
-      const build = (sourceMap) => core.compile({ source, from: path.join(dir, `${name}.uxdsl`) }, { includeTheme, sourceMap });
+    for (const marked of [false, true]) {
+      const label = `${name}, ${marked ? 'with' : 'without'} the marker`;
+      const text = marked ? `@uxdsl theme;\n${source}` : source;
+      const build = (sourceMap) => core.compile({ source: text, from: path.join(dir, `${name}.uxdsl`) }, { sourceMap });
       const [off, external, inline] = [await build(false), await build('external'), await build('inline')];
       assert.equal(external.css, off.css, `${label}: 'external' and false`);
       assert.equal(inline.css.slice(0, inline.css.lastIndexOf(marker)), off.css, `${label}: 'inline' and false`);
@@ -420,13 +423,13 @@ test('MIG-B9-13: the final map keeps every author mapping when the stage names i
   const stageModule = require('../../dist/sass/compile-sass.js');
   const real = stageModule.compileSassStage;
   const to = path.join(MAPS, 'out', 'ok.css');
-  const build = () => core.compile({ entry: entry('ok.uxdsl') }, { includeTheme: false, sourceMap: 'external', to });
-  const anonymous = () => rejection(core.compile({ source: '.a {\n  padding: space(404);\n}\n' }, { includeTheme: false, sourceMap: 'external', to }));
+  const build = () => core.compile({ entry: entry('ok.uxdsl') }, { sourceMap: 'external', to });
+  const anonymous = () => rejection(core.compile({ source: '.a {\n  padding: space(404);\n}\n' }, { sourceMap: 'external', to }));
   const posix = authorMappings(JSON.parse((await build()).map));
   const unconverted = await anonymous();
   stageModule.compileSassStage = (input, options) => {
     const stage = real(input, options);
-    if (stage.map) stage.map = { ...stage.map, sources: stage.map.sources.map((file) => `C:${file.split('/').join('\\')}`) };
+    if (stage.map) stage.map = { ...stage.map, sources: stage.map.sources.map((file) => (/^[A-Za-z]:/.test(file) ? file : `C:${file.split('/').join('\\')}`)) };
     return stage;
   };
   let emulated;

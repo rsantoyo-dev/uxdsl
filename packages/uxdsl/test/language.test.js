@@ -23,7 +23,7 @@ function densityDeclarations(css) {
 }
 
 test('shared module imports without a browser and preserves breakpoint compatibility export', () => {
-  assert.equal(require('../dist/ds-runtime/breakpoints').DEFAULT_BREAKPOINTS, language.DEFAULT_BREAKPOINTS);
+  assert.equal(require('../dist/entries/engine').DEFAULT_BREAKPOINTS, language.DEFAULT_BREAKPOINTS);
   assert.equal(typeof document, 'undefined');
 });
 test('Density preserves references and suppresses redundant breakpoints', () => {
@@ -32,7 +32,7 @@ test('Density preserves references and suppresses redundant breakpoints', () => 
   ]);
 });
 test('runtime and PostCSS have equivalent Density declarations', async () => {
-  const built = await postcss([plugin({ theme: withBaseline({ densities: defs }) })]).process('.card { padding: density(4); }', { from: undefined });
+  const built = await postcss([plugin({ theme: withBaseline({ densities: defs }) })]).process('@uxdsl theme;\n.card { padding: density(4); }', { from: undefined });
   assert.deepEqual(densityDeclarations(built.css), densityDeclarations(generateThemeCss(withBaseline({ densities: defs }))));
   assert.match(built.css, /padding: var\(--uxdsl__density__4\)/);
 });
@@ -99,4 +99,16 @@ test('validateResponsiveExpression still rejects an unknown top-level function',
 });
 test('validateResponsiveExpression does not misread log() as a typo of lg (known trap this list exists to avoid)', () => {
   assert.doesNotThrow(() => language.validateResponsiveExpression('xs(1px) lg(log(2, 3))', language.DEFAULT_BREAKPOINTS));
+});
+
+test('MIG-B9-30: LANGUAGE_COMPLETIONS.customMedia lists the default breakpoints usable in @media', () => {
+  const { LANGUAGE_COMPLETIONS, DEFAULT_BREAKPOINTS } = language;
+  assert.deepEqual([...LANGUAGE_COMPLETIONS.customMedia], ['--sm', '--md', '--lg', '--xl']);
+  // Derived, not typed: every breakpoint with a query, in the theme's order, and not the base.
+  assert.deepEqual([...LANGUAGE_COMPLETIONS.customMedia], Object.entries(DEFAULT_BREAKPOINTS).filter(([, width]) => width > 0).map(([name]) => `--${name}`));
+  // Negative control: the base breakpoint has no query, so (--xs) is not offered.
+  assert.equal(LANGUAGE_COMPLETIONS.customMedia.includes('--xs'), false);
+  // The other keys keep their contents.
+  assert.deepEqual([...LANGUAGE_COMPLETIONS.directives], ['ds-surface', 'ds-typo', 'ds-button', 'ds-input']);
+  assert.deepEqual([...LANGUAGE_COMPLETIONS.functions], ['palette', 'color', 'radius', 'border', 'density', 'shadow', 'space', 'xs', 'sm', 'md', 'lg', 'xl']);
 });

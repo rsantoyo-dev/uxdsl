@@ -19,7 +19,7 @@ function declarations(css) {
  const result=[];postcss.parse(css).walkDecls(/^--uxdsl__surface__/,d=>result.push([d.parent.parent.type==='atrule'?d.parent.parent.params:'base',d.prop,d.value]));return result;
 }
 test('Surface variables match build/runtime output and preserve composition references',async()=>{
- const result=await compile('.card { @ds-surface(contained); } .notice { @ds-surface(notice); }',{theme});
+ const result=await compile('@uxdsl theme;\n.card { @ds-surface(contained); } .notice { @ds-surface(notice); }',{theme});
  assert.deepEqual(declarations(result.css),declarations(generateThemeCss(theme)));
  assert(result.css.includes('border-radius: var(--uxdsl__surface__contained-radius)'));
  assert(result.css.includes('--uxdsl__surface__contained-radius: var(--uxdsl__radius__2)'));
@@ -37,16 +37,21 @@ test('tone and size composition matches compiled declarations',async()=>{
   const actual={};postcss.parse(css).walkRules('.x',r=>r.walkDecls(d=>actual[d.prop]=d.value));assert.deepEqual(actual,expected);
  }
  const hyphen=(await compile('.x { @ds-surface(contained brand-blue); }',{theme})).css; assert(hyphen.includes('var(--uxdsl__palette__brand-blue-main)'));
- assert.equal(surfaceDeclarations(theme,'outlined','primary').border,'1px solid var(--uxdsl__palette__primary-main)');
+ // A tone colors the edge and leaves its width and style to the role's border (a Border token).
+ assert.equal(surfaceDeclarations(theme,'outlined','primary').border,'var(--uxdsl__surface__outlined-border)');
+ assert.equal(surfaceDeclarations(theme,'outlined','primary')['border-color'],'var(--uxdsl__palette__primary-main)');
+ assert.equal(surfaceDeclarations(theme,'outlined')['border-color'],'var(--uxdsl__surface__outlined-border-color)');
  assert.equal(surfaceDeclarations(theme,'flat','primary').border,'var(--uxdsl__surface__flat-border)');
 });
 test('Surface definitions come from the JSON through the shared rules; a @theme pack fails; no leakage',async()=>{
  const source='.x { @ds-surface(contained); }';
  const custom=withBaseline({surfaces:{contained:{bg:'pink',padding:'11px'}}});
- const output=await compile(source,{theme:custom});
+ const output=await compile('@uxdsl theme;\n'+source,{theme:custom});
  assert(output.css.includes('--uxdsl__surface__contained-bg: pink'));
  assert(output.css.includes('--uxdsl__surface__contained-padding: 11px'));
- assert(!(await compile(source,{theme:withBaseline()})).css.includes('11px'));
+ const baseline=(await compile('@uxdsl theme;\n'+source,{theme:withBaseline()})).css;
+ assert(baseline.includes('--uxdsl__surface__contained-padding:'),'control: the baseline compilation emits its own contained padding');
+ assert(!baseline.includes('11px'));
  assert.deepEqual(declarations(output.css),declarations(generateSurfaceCss(custom)));
  await assert.rejects(()=>compile('@theme { surface-contained: { bg: pink; padding: 11px; } } '+source,{theme:withBaseline()}),/UXD_THEME_BLOCK_REMOVED/);
 });

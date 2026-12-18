@@ -47,14 +47,16 @@ for the lockfile this package is built and tested from (release-gate checks
 `AUDIT` and `AUDIT-lock`). `sass` (Dart Sass, the pure-JavaScript package)
 arrives with `uxdsl` as a regular dependency and is loaded only when a file is
 compiled through Dart Sass, never by the PostCSS plugin used alone
-(`uxdsl/postcss`). Dart Sass declares Node 20.19 or later in its `engines`.
+(`uxdsl/postcss`). `uxdsl` and Dart Sass need Node 20.19 or later.
 
-`init` scaffolds a `uxdsl.config.cjs` and an entry file (no theme file — the
-default theme is built in); `build` compiles it once
+`init` scaffolds a `uxdsl.config.cjs`, `src/styles.uxdsl` and the generated
+entry with its `uxdsl-theme.uxdsl` (no `uxdsl.theme.json`: the default theme is
+built in); `build` compiles the entry once
 to a plain `.css` file you import from your app like any other stylesheet.
 `npx uxdsl build --watch` recompiles as you edit (it follows every entry and
 every file Dart Sass loaded, and the config's `watch` globs add paths —
-"Watch mode" in the CLI guide). See
+"Watch mode" in the CLI guide). A theme file created, edited or deleted while
+it runs is picked up too, under any of its names. See
 [the CLI guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/cli.md) for the full setup
 (Next.js/Vite detection, `uxdsl:build`/`uxdsl:watch` scripts, multi-entry
 projects).
@@ -63,9 +65,12 @@ The CLI prints a compile error at the author's file, line and column, then a
 frame of the author's source: Dart Sass's own frame and stack for `UXD_SASS`,
 PostCSS's for a UXDSL error. It does so in a one-shot build and under
 `--watch`, where every failed build of the session, the first one included,
-prints `[uxdsl] build failed:` and leaves the last good CSS on disk. Every
+prints `[uxdsl] build failed:` and leaves the last good CSS on disk (on
+Windows, a build whose output file another process is reading at that moment
+fails as `build failed: EPERM: operation not permitted, rename …`, and the
+next change builds again). Every
 `compile()` warning (Dart Sass's deprecations and `@warn`,
-`UXD_FUNCTION_SHADOWED`, the plugin's) prints once per build as
+`UXD_FUNCTION_SHADOWED`, `UXD_MODULE_ISOLATION`, the plugin's) prints once per build as
 `[uxdsl] Warning: <file>:<line>:<column>: <text>` (one without a position,
 such as Dart Sass's summary of the deprecations it omitted, once for each
 entry that reports it), and the build config's
@@ -85,14 +90,18 @@ loads each `.uxdsl` file with its own
 (`generate-entry --first a,b` lists those files first), so
 each file is its own Sass module and `@use`s what it reads from another, `as *`
 or with each member written through the namespace (under a namespaced `@use`
-a function called by its bare name stays in the CSS, with no error);
+a function called by its bare name stays in the CSS, with no error but a
+`UXD_MODULE_ISOLATION` warning);
 `generate-entry` warns once when it replaces an entry that listed its files
 with `@import`. `uxdsl/vite` and `uxdsl/webpack` take the same `sass` option,
 which `compile()` validates, and report each warning as
 `<file>:<line>:<column>: <text>`, the file relative to Vite's root or to
-webpack's `rootContext`; `uxdsl/webpack` hands css-loader a map whose
-sources are absolute paths, so the map webpack emits names each `.uxdsl`
-file at its path whatever the working directory. The CLI guide's
+webpack's `rootContext`; after a failed compile, both rebuild the module when the file
+at fault, a file the module's last successful compile loaded or the theme file is saved, and
+their errors carry the location and the frame (Vite's `loc` and `frame`,
+webpack's message); `uxdsl/webpack` hands
+css-loader a map whose sources are absolute paths, so the map webpack emits
+names each `.uxdsl` file at its path whatever the working directory. The CLI guide's
 [`generate-entry`](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/cli.md#generate-entry),
 [Watch mode](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/cli.md#watch-mode)
 and [Diagnostics](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/cli.md#diagnostics)
@@ -114,20 +123,48 @@ records one), writing an entry only when its content changes; `build --watch`
 runs it again when a `.uxdsl` file is added or removed under its `--src`,
 before it rebuilds, so a new component needs no command.
 
+`generate-entry` also writes `uxdsl-theme.uxdsl` next to the entry, a file
+whose one statement is `@uxdsl theme;` (its comments are Sass's silent ones,
+so none reaches the CSS), and loads it as the entry's first `@use`
+(`@use './uxdsl-theme.uxdsl' as uxdsl-theme;`, before every `--first` file):
+the theme is emitted there, before every listed file. The scan never lists
+that path, and the namespace `uxdsl-theme` is its own (a file whose namespace
+would be the same takes `uxdsl-theme-2`); a file at that path that
+`generate-entry` did not write is refused, and so is a `--first` item naming
+it. `--no-theme` writes neither the file nor the line, for an entry whose CSS
+reads tokens another entry defines; it is recorded with the invocation, so
+`generate-entry` with no arguments and `build --watch` keep it, and it leaves
+a generated theme file already there as it is. An entry recorded without it
+gains the theme file on its next regeneration. `build --watch` writes the theme
+file again when it is deleted, wherever it lies, before it rebuilds once; a
+change to it is built as written. `init` writes the pair through
+`generate-entry`, and `init --multi` writes `@uxdsl theme;` in its theme entry,
+`src/theme.uxdsl`.
+
 ## From SCSS: rename and keep building
 
 UXDSL is to SCSS what TypeScript is to JavaScript: every SCSS file is a valid
-UXDSL file, except in three cases that
+UXDSL file, except in two cases that
 [`compile.md`](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/compile.md#sass-inside-compile)
 documents: a `$variable` Sass keeps as written fails as `UXD_SASS_CONTEXT`,
-text Sass prints that is not CSS fails as a parse error, and a project
-function named with the Sass stage's internal prefix `uxdsl-probe-` can
-change the output. Dart Sass compiles a `.uxdsl` file first, so `@use`,
+and text Sass prints that is not CSS fails as a parse error. Dart Sass compiles a `.uxdsl` file first, so `@use`,
 mixins, functions, maps, nesting and the rest of Sass work as they always
 have, and UXDSL's tokens, responsive values and directives are there when you
-want them. No UXDSL name is reserved: a project `@function` named like a UXDSL function
+want them. No name is reserved: a project `@function` named like a UXDSL function
 (`space()`, `md()`) keeps working, and the build warns, once per definition,
-with `UXD_FUNCTION_SHADOWED`, that it hides the token of that name.
+with `UXD_FUNCTION_SHADOWED`, that it hides the token of that name. Each
+`@debug` Sass evaluates is a warning at its rule, `UXD_SASS_WARNING: DEBUG: …`,
+and a misspelled function with a dotted key (`palete(primary.main)`) in a
+declaration's value names the function meant, as it does through the PostCSS plugin, even in a mixin nothing
+includes. Where a file loaded with `@use` does not see another file's
+`@function`, the call Dart Sass leaves in the CSS as written warns
+`UXD_MODULE_ISOLATION` at the call; `@use` that file `as *` there, or call the
+function through its namespace (a private one, whose name starts with `-` or
+`_`, renamed first). So does, at its definition, a function named
+like a UXDSL function that no call of the build reaches, while a file that
+does not see it calls its bare name and gets the token, and, at the
+declaration, a module's `!default` that applies although an earlier file of
+settings set the variable (configure the module with `@use … with (…)`).
 
 1. **Rename** each `.scss` file to `.uxdsl`. Rename it rather than copy it: a
    `.scss` twin beside a `.uxdsl` file makes `@use './card'` ambiguous (Dart
@@ -201,7 +238,7 @@ in the `compile()` guide's
 | Import | What it is |
 | --- | --- |
 | `uxdsl` | `compile()` (the one pipeline every integration runs), `resolveTheme`, `DEFAULT_THEME`, `defineConfig`, and the types (`UxdslTheme`, `UxdslConfig`, `UxdslOptions`, …) |
-| `uxdsl/postcss` | the PostCSS plugin: `uxdsl({ theme?, includeTheme?, references?, discoverTheme?, configRoot? })` |
+| `uxdsl/postcss` | the PostCSS plugin: `uxdsl({ theme?, references?, discoverTheme?, configRoot? })` |
 | `uxdsl/vite` | the Vite plugin ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/vite.md)) |
 | `uxdsl/webpack` | the Webpack loader ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/webpack.md)) |
 | `uxdsl/runtime` | the browser theme API — `applyTheme`, `getAppliedTheme`, `resetTheme`, `subscribeTheme`, `loadPersistedTheme`; it does not import PostCSS |
@@ -213,13 +250,19 @@ in the `compile()` guide's
 
 `uxdsl/engine` is a tooling API and is **exempt from semver**: it may change in
 a minor release. Everything else in the table follows semver.
+`scripts/measure-exports.js` in the UXDSL repository lists every entry's
+exports with the files that consume them, and names the ones nothing
+consumes. The package's source comments state what
+the code does and why; `scripts/no-history-comments.test.js` fails on one that
+names a story, a phase, a date or a release instead.
 
 ---
 
 ## See it in 60 seconds
 
-Everything below is real, verified UXDSL — write it into the entry file
-`init` created and it compiles exactly as shown.
+Everything below is real, verified UXDSL — write it into `src/styles.uxdsl`,
+the stylesheet `init` created, and it compiles to the CSS shown (formatted by
+Dart Sass).
 
 ### Responsive values, without writing a single media query
 
@@ -235,8 +278,8 @@ compiles to:
 @media (min-width: 1280px) { .card { padding: 1.5rem; } }
 ```
 
-Any property accepts any of the five breakpoints (`xs sm md lg xl`) —
-write the value once per breakpoint you care about, get the media queries
+Responsive declarations accept the theme’s breakpoint names (the defaults are `xs sm md lg xl`).
+Write the value once per breakpoint you care about, get the media queries
 generated for you. `!important` on a responsive value is kept at every
 breakpoint, not just the base one — `padding: xs(1rem) md(2rem)
 !important;` compiles to `!important` in both the base rule and the
@@ -249,7 +292,7 @@ generated `@media` block.
 ```
 
 `palette(primary)` resolves to `primary.main` by default —
-`palette(primary.contrast)` reaches a specific shade the same way. Both
+`palette(primary.contrast)` selects the foreground variant the same way. Both
 compile to `var(--uxdsl__palette__primary-main)`/`...-contrast`: every
 UXDSL-generated custom property follows the same
 `--uxdsl__<family>__<key>` shape, so it's unmistakable in devtools.
@@ -272,8 +315,8 @@ more on a bigger screen the way a real layout should.
 ```
 
 generates padding, radius, background, text color, border, shadow, and
-working `:hover`/selected states — all wired to `primary` from your
-palette. Add a plain CSS declaration below it to override just one
+working hover, keyboard focus, selected and disabled states — all wired
+to `primary` from your palette. Add a plain CSS declaration below it to override just one
 property; everything else stays generated. The host selector can be a
 comma-separated list, including one with functional pseudo-classes —
 `.btn:is(.a, .b) { @ds-button(...); }` generates
@@ -298,7 +341,7 @@ that works in the theme file works here — see
 [Applying a theme at run time](#applying-a-theme-at-run-time-applytheme).
 
 <p align="center">
-  <a href="https://uxdsl.vercel.app/">
+  <a href="https://uxdsl.io/">
     <strong>Explore Smart Mixins, Theming and Component Packs in the full docs & playground &rarr;</strong>
   </a>
 </p>
@@ -309,7 +352,7 @@ that works in the theme file works here — see
 
 ## Breakpoints (source of truth)
 
-The default breakpoint map is centralized and exported from the runtime:
+Import the default breakpoint map from the theme entry point.
 
 - `uxdsl/theme` → `DEFAULT_BREAKPOINTS`
 
@@ -319,7 +362,11 @@ Canonical defaults:
 { xs: 0, sm: 480, md: 768, lg: 1024, xl: 1280 }
 ```
 
-Use this exported constant in integrations instead of duplicating literal values.
+Use this constant for base defaults. For a customized project, read the resolved
+theme’s breakpoints. With `flex-direction: xs(column) md(row)`, the base theme
+switches to a row at 768px. Moving `md` to 800px keeps the column at 799px
+and switches to a row at 800px. At 1024px, `lg` is active and `md(row)` still
+supplies the direction.
 
 **The theme is the only place a breakpoint is configured.** A project changes
 or adds a threshold in its theme's `breakpoints` family (`{ "breakpoints":
@@ -328,17 +375,21 @@ or adds a threshold in its theme's `breakpoints` family (`{ "breakpoints":
 options are:
 
 ```ts
-uxdsl({ theme?, includeTheme?, references?, discoverTheme?, configRoot? })
+uxdsl({ theme?, references?, discoverTheme?, configRoot? })
 ```
 
 Stability phase 1 removed the `breakpoints` option (in the three shapes it
 accepted), which replaced the theme's map wholesale and was one of three places
 a threshold could come from, and the `themeVar`/`spaceVar`/`colorVar` callbacks,
 which let a caller rename the `--uxdsl__<family>__<key>` variables every other
-part of the system relies on. A JavaScript caller that still passes one gets a
-`UXD_OPTION_REMOVED` warning and the option is ignored (never a throw); in
-TypeScript it no longer type-checks, and neither do the `UxDslOptions` alias
-(use `UxdslOptions`) or `UxdslBreakpointSpec`.
+part of the system relies on. `0.5.0-beta.9` removed the theme switch: the
+theme is emitted where `@uxdsl theme;` is written (see
+[Where the theme goes](#where-the-theme-goes-uxdsl-theme)). A JavaScript caller
+that still passes one of these options — to the plugin, `compile()`, the Vite
+plugin or the webpack loader — gets one `UXD_OPTION_REMOVED` warning and the
+option is ignored (never a throw); in TypeScript it no longer type-checks, and
+neither do the `UxDslOptions` alias (use `UxdslOptions`) or
+`UxdslBreakpointSpec`.
 
 ### Thresholds are compiled, not applied at run time
 
@@ -352,54 +403,206 @@ gone.) To ask what a responsive value resolves to at a given width without a
 document — an editor, an inspector — use `inspectResponsiveValue` from
 `uxdsl/language`.
 
+### Breakpoint blocks: `@media (--<breakpoint>)`
+
+A block that applies from a breakpoint up names the breakpoint in its
+`@media` prelude, in the CSS custom-media syntax. `(--lg)` compiles to the
+query `lg()` emits, read from the effective theme, so the block moves when
+the theme's `lg` moves; only that token changes, and the rest of the prelude
+stays as written. It works anywhere an `@media` may be written, on both paths
+(`compile()` and `uxdsl/postcss` alone), and combines with other conditions.
+
+```css
+@media (--lg) { .nav { display: flex; } }
+@media print and (--md) { .nav { display: none; } }
+```
+
+Theme names match in any case (`(--LG)` is `lg`). A literal query such as
+`@media (min-width: 1024px)` is plain CSS and is never rewritten. The base
+breakpoint (`xs`) has no query, so `(--xs)` fails with `UXD_BREAKPOINT_CONTEXT`. Write base rules outside the media block. The same diagnostic applies to `@media (--lg)`
+under `@keyframes` (or `@font-face`, `@page`, `@counter-style`), and a
+breakpoint name outside parentheses (`@media --lg`, what Sass prints for an
+unquoted `$query: (--lg)`; quote it). Only `@media` preludes are rewritten:
+`(--lg)` in an `@import` media list or an `@container` prelude is left as
+written.
+
+What is written by hand wins: a `@custom-media` at the top level of the
+stylesheet that names a theme breakpoint replaces it in that stylesheet,
+with one `UXD_BREAKPOINT_SHADOWED` warning located at the definition, which
+stays in the output. `lg()` and stylesheets compiled apart keep the theme's
+query; to move `lg` everywhere, change `breakpoints.lg` in the theme.
+
+```css
+@custom-media --lg (min-width: 900px);
+@media (--lg) { .nav { display: flex; } }
+```
+
+Inside a compound prelude (`print and (--lg)`) the definition must be a
+condition such as `(min-width: 900px)`; one with a media type, a keyword or a
+list fails there, and so does a `@custom-media` for a breakpoint the
+stylesheet uses written inside a rule. A `@custom-media` for a name that is
+not a breakpoint is the author's CSS, left as written with its uses. With
+`uxdsl/postcss` alone, each file is compiled on its own, so only the
+definitions in that file are seen.
+
+A `(--name)` in an `@media` prelude that is neither a breakpoint of the
+theme nor a `@custom-media` of the stylesheet fails with
+`UXD_BREAKPOINT_UNKNOWN`, which lists the breakpoints usable in `@media` and
+suggests the closest name. It is judged once every plugin of the PostCSS
+run has had its turn, so a plugin such as `postcss-custom-media` that
+resolves the stylesheet's custom media may be listed before or after
+`uxdsl/postcss`.
+
+```css
+@media (--lgg) { .nav { display: flex; } }  /* UXD_BREAKPOINT_UNKNOWN: did you mean "(--lg)"? */
+```
+
+With `uxdsl/postcss` alone, CSS nesting keeps an `@media (--lg)` block
+nested in a rule where it is written, so a responsive value directly inside
+such a block fails with `UXD_BREAKPOINT_CONTEXT`: write the value on the
+rule, put the rule inside a top-level `@media (--lg)`, or compile the file
+with `compile()`, where Dart Sass moves the block out of the rule. On the
+same property, the cascade between a block and `lg()` is CSS's: through
+`compile()` the one written later wins; with the plugin alone `lg()`'s
+`@media` follows the rule, so it wins over a nested block.
+
+This is also a difference from plain Dart Sass for a renamed `.scss` that
+uses custom media: Dart Sass keeps `@media (--name)` as written, while
+`compile()` rewrites a theme breakpoint, warns on a project `@custom-media`
+of a breakpoint name and fails on any other undefined `(--name)`. A dashed
+name inside a function in a prelude, `var(--lg)`, is not a media feature and
+is left as written.
+
+A directive styles a whole rule, so a role from a breakpoint up is the rule
+inside the block, which works on both paths; in a `.uxdsl` file compiled by
+`compile()` the block may also be nested in the rule. With `uxdsl/postcss`
+alone, a directive in a block nested in its rule is `UXD_DIRECTIVE_CONTEXT`,
+whose message shows the form to write.
+
+```css
+@media (--md) { .card { @ds-surface(contained); } }
+.panel { @media (--md) { @ds-surface(contained); } }  /* UXD_DIRECTIVE_CONTEXT: with uxdsl/postcss alone, put the rule inside the block */
+```
+
+In the editor, `uxdsl-vscode` highlights `(--sm)`, `(--md)`, `(--lg)` and
+`(--xl)` in an `@media` prelude, at the top level and nested in a rule; the
+names come from `LANGUAGE_COMPLETIONS.customMedia` (`uxdsl/language`), the
+default breakpoints that have a query, so the base and a project's own
+breakpoint names are not highlighted.
+
+In a `.uxdsl` file the block may sit inside the rule it styles: Dart Sass
+moves it out around the rule, so a directive in it applies from the
+breakpoint up.
+
+```scss
+.nav {
+  display: none;
+  @media (--lg) {
+    display: block;
+    @ds-surface(flat);
+  }
+}
+```
+
+In a PostCSS chain that also runs `postcss-custom-media` or
+`postcss-preset-env`, list `uxdsl/postcss` before them when a project
+`@custom-media` redefines a breakpoint name: in the other order they remove
+the definition in their `Once`, before `uxdsl/postcss` can see it, and
+`(--lg)` compiles to the theme's query with no warning.
+
+At the end of the run only a media feature is judged: once another plugin
+has replaced `(--gutter)` in a prelude, a `var(--gutter)` left in the same
+prelude does not make it fail.
+
 <p align="center">
-  <a href="https://uxdsl.vercel.app/docs/home">
+  <a href="https://uxdsl.io/docs/introduction">
     <strong>Explore the Full Docs &rarr;</strong>
   </a>
 </p>
 
 ---
 
-## Multi-entry theming (`includeTheme`)
+## Where the theme goes: `@uxdsl theme;`
 
-A single compiled `.uxdsl` file normally both **defines** the global design
-tokens (`:root { --uxdsl__space__1: ...; --uxdsl__surface__contained-padding: ...; }`) and
-**consumes** them (`@ds-surface`, `space()`, `palette()`, ...). That is the
-default and requires no configuration.
+A stylesheet emits the theme — the global token definitions
+(`:root { --uxdsl__space__1: ...; --uxdsl__surface__contained-padding: ...; }`)
+and the theme's Google Fonts `@import` — where it writes `@uxdsl theme;`, and
+only there. A stylesheet without the marker carries only its own rules: it
+**consumes** the tokens (`@ds-surface`, `space()`, `palette()`, ...) and
+validates every reference against the same effective theme, but defines
+none of them. There is no option to turn the theme on or off: the marker is
+the switch.
 
-Some setups compile several entries from one theme — for example, a Next.js
-app with one theme entry (`includeTheme: true`, the default) and multiple
-CSS Module entries per panel. CSS Modules loaders reject a bare `:root`
-selector as impure, and repeating the same global block in every entry is
-wasted, duplicate output. Pass `includeTheme: false` to a component entry so
-it only *consumes* tokens the theme entry already defines:
+Write the marker once, at the top level of the one global stylesheet that
+should carry the theme. Every other stylesheet — a component sheet, a CSS
+Module, a panel — leaves it out, so a CSS Modules loader, which rejects a bare
+`:root` as impure, accepts it, and the global block is never repeated:
 
-```js
-// theme entry — emits the global :root definitions once
-uxdsl({ theme, includeTheme: true }) // or omit the option; true is the default
-
-// component entries — resolve space()/palette()/@ds-surface/... against the
-// same theme, but do not redeclare :root
-uxdsl({ theme, includeTheme: false })
+```css
+/* the global stylesheet: defines every token once */
+@uxdsl theme;
+body { margin: 0; }
 ```
 
-`includeTheme: false` affects only the foundations, typography, density,
-shadow, edge, surface, button and input `:root` emitters, plus the theme's
-`fonts.google` `@import`. Token references
-and validation are unchanged — an entry compiled with `includeTheme: false`
-still rejects an undefined `@ds-surface(missing)` or `shadow(missing)` the
-same way a full entry does; it just relies on the theme entry's output being
-present in the page for the referenced `var()`s to resolve. Both entries
-must share the same effective theme (breakpoints, tokens, overrides) or the
-generated variable names can diverge.
+```css
+/* a component stylesheet: uses the tokens, defines none */
+.card { @ds-surface(contained); padding: density(2); }
+```
 
-### `@uxdsl theme;` — the theme where you write it (PostCSS only, e.g. Next.js)
+The marker can sit in a file the stylesheet loads (`@use` of a partial that
+writes it); Sass loads a `@use`d module once per compilation, so it is emitted
+once. Every stylesheet that loads such a partial emits the theme, though, so
+keep the marker out of a partial several stylesheets load. A component
+stylesheet and the global one must share the same effective theme
+(breakpoints, tokens, overrides), or the generated variable names can diverge.
+
+`uxdsl generate-entry` writes the marker for you: a file next to the entry,
+`uxdsl-theme.uxdsl`, loaded as the entry's first `@use` (`--no-theme` leaves it
+out, for an entry whose CSS reads tokens another entry defines). `uxdsl init`
+scaffolds it, and `init --multi` writes it in its theme entry.
+
+`compile()` returns `themeEmitted` next to `css`, `map`, `dependencies` and
+`warnings`: `true` when that compilation emitted the theme — at
+`@uxdsl theme;`, written in the stylesheet or in a file it loads — and `false`
+when it did not. A tool that builds several stylesheets counts them from it,
+not from its own options or a `:root` search. The CLI does: a build in which
+no entry reaches the marker while its CSS references `--uxdsl__` tokens, or in
+which more than one entry emits the theme, prints one `UXD_THEME_MARKER`
+warning (in `build --watch`, counted over the last result of every entry, and
+printed again only when that state changes). For an entry `generate-entry`
+wrote, the "no entry" warning's remedy is `generate-entry` with that entry's
+options, `--out` included, but not `--no-theme`; a bare re-run replays a
+recorded `--no-theme`. A stylesheet whose output is a
+`*.module.css` cannot carry the theme, so the marker there is an error.
+
+The bundler adapters count the same way, over a whole build: in a Vite or
+webpack app the marker goes in the global `.uxdsl`, and a component module
+carries only its own rules. `vite build` (and every rebuild of
+`vite build --watch`) warns `UXD_THEME_MARKER` once, at the end of the build,
+when no module reaches the marker while the CSS references tokens or when more
+than one module emits the theme — a plain import and an `?inline` import of
+the same file are two modules. The Vite dev server has no end of build: it
+warns only "more than one", when the set of emitting modules changes, so run
+`vite build` to check for none. The webpack loader warns once per compilation,
+over every module it built or webpack kept (watch mode, the persistent cache);
+a `*.module.uxdsl` is a CSS Module and cannot carry the theme. Where the loader
+cannot see the end of the build — a child compilation
+(`experimentalUseImportModule: false`), `thread-loader`, a new process whose
+persistent cache restores every `.uxdsl` module, so the loader never runs — it
+says nothing rather than guess.
+
+The former `includeTheme` option, the CLI's `includeTheme` config key and its
+`--include-theme`/`--no-include-theme` flags are removed: the option warns
+`UXD_OPTION_REMOVED` and is ignored, the key and the flags are errors naming
+the marker.
+
+### `@uxdsl theme;` with the PostCSS plugin alone (e.g. Next.js)
 
 With the PostCSS plugin alone — no CLI, no generated stylesheet — one plugin
 configuration compiles every CSS file of the app, the global stylesheet and
-each CSS Module alike. Configure it with `includeTheme: false`, so no module
-ever carries `:root`, and write `@uxdsl theme;` in the one global stylesheet:
-the theme is emitted there, at that position, and nowhere else.
+each CSS Module alike. It takes no option for the theme: write `@uxdsl theme;`
+in the one global stylesheet, and the theme is emitted there, at that
+position, and nowhere else; no module carries `:root`.
 
 ```js
 // postcss.config.js (Next.js: its own default plugins first, since a custom
@@ -408,7 +611,7 @@ module.exports = {
   plugins: {
     'next/dist/compiled/postcss-flexbugs-fixes': {},
     'next/dist/compiled/postcss-preset-env': { autoprefixer: { flexbox: 'no-2009' }, stage: 3, features: { 'custom-properties': false } },
-    'uxdsl/postcss': { includeTheme: false },
+    'uxdsl/postcss': {},
   },
 };
 ```
@@ -430,22 +633,29 @@ discovered from the working directory as always. Its Google Fonts `@import`
 still leads the stylesheet, since CSS honors an `@import` only before every
 other rule; the `:root` blocks take the marker's place. The marker is one
 statement, once per stylesheet, at the top level: `@uxdsl them;`, a second
-`@uxdsl theme;`, or one inside a rule or `@media` is `UXD_THEME_MARKER`. With
-the default `includeTheme: true` the marker only chooses where the one copy
-goes. `fixtures/mig02-nextjs-cssmodules/postcss-only.js` builds exactly this
-setup with `next build` from the packed tarball and checks it in Chrome.
+`@uxdsl theme;`, or one inside a rule or `@media` is `UXD_THEME_MARKER`. The
+plugin compiles one file at a time and has no end of build, so it cannot tell
+that no file of the app wrote the marker: it does not warn, and the tokens
+then resolve to nothing. `fixtures/mig02-nextjs-cssmodules/postcss-only.js`
+builds exactly this setup with `next build` from the packed tarball and
+checks it in Chrome.
 
 ---
 
 ## Where the theme goes in the compiled output
 
-With `includeTheme: true` (the default) the compiled stylesheet is, in order:
+The theme goes where `@uxdsl theme;` is, and a stylesheet without the marker
+has none: it compiles to its prelude and its own rules, nothing inserted. The
+theme's Google Fonts `@import`s still lead the output wherever the marker
+sits, since CSS honors an `@import` only before every other rule. Write the
+marker after the prelude and before the first rule; a stylesheet that does so
+compiles to, in order:
 
 1. the author's `@charset`, if any, and leading comments;
 2. the theme's Google Fonts `@import`s (from `fonts.google`);
 3. the rest of the author's prelude — body-less `@layer` statements and the
    author's own `@import`s, in written order;
-4. **the whole generated theme, as one contiguous run** — the exact string
+4. **the whole generated theme, as one contiguous run**, at the marker — the exact string
    `generateThemeCss` returns for the same theme: foundations (`:root` with
    Palette, Colors, Spacing, then the dark-mode scopes), `fonts.families` and
    Typography, Borders and Radii, Shadows, Surfaces, Buttons, Inputs,
@@ -453,6 +663,13 @@ With `includeTheme: true` (the default) the compiled stylesheet is, in order:
    blocks, every block on one line;
 5. the author's rules, in written order, with the `@media` blocks the compiler
    creates for their responsive declarations right after each rule.
+
+In a Sass entry the marker comes after the `@use` rules, which Sass requires
+first; in an entry `generate-entry` writes, it is the first `@use`'d file.
+There, Dart Sass hoists every author CSS `@import` above the theme's blocks,
+the entry's own body-less `@layer` statements land after them (the theme is
+unlayered, so that order is valid CSS), and a comment that opens the next
+listed file follows the theme.
 
 A declaration the grammar does not change is printed exactly as written, with
 its spacing and inline comments (`margin: 0 /* c */ auto`, an empty
@@ -499,9 +716,9 @@ uxdsl({
 })
 ```
 
-With `includeTheme: false`, the plugin already validates against the theme
-entry's output automatically — you do not need to pass `references.css`
-yourself for that case.
+A stylesheet without `@uxdsl theme;` is already validated against the theme
+it would emit — you do not need to pass `references.css` yourself for that
+case.
 
 `references.css` is compiled CSS, so only the PostCSS plugin reads it (and
 through it `compile()`, `uxdsl build` and the bundler adapters). The theme
@@ -568,9 +785,37 @@ next to `densities.0` (`0`), `radii.0` (`0`) and `shadows.0` (`none`), so
 `space(0)`, `border(0)`, `density(0)`, `radius(0)` and `shadow(0)` all
 resolve with no theme of the project's own and "no edge" stays a token
 (`border: border(0)`) rather than a literal. The shipped ranges are
-`spacing` 0–16, `densities` 0–15 (each referencing `spacing` 1–16),
+`spacing` 0–16, `densities` 0–15 (zero is literal, levels 1–15 use `spacing` 1–16),
 `radii` 0–5, `borders` 0–5, `shadows` 0–5; a key is a position in the
 scale, not a pixel count.
+
+---
+
+## Shared box shadows
+
+Define a preset under `shadows` and select it with `box-shadow: shadow(card)`.
+For example, this project adds a card shadow without changing the base
+`shadow(2)` used by the contained Input on focus.
+
+```json
+{
+  "shadows": {
+    "card": "xs(0 1px 2px color(black, 0.08)) md(0 1px 2px color(black, 0.08), 0 6px 16px color(black, 0.12))",
+    "inset": "inset 0 space(1) space(3) color(black, 0.2)"
+  }
+}
+```
+
+```css
+.card { box-shadow: shadow(card); }
+.well { box-shadow: shadow(card), shadow(inset); }
+```
+
+Each breakpoint replaces the entire list. With the base thresholds, the
+card has one layer below 768px and two from 768px up. The well adds one
+inner layer at both sizes. Commas inside color functions stay inside the
+layer. Use `shadow(0)` on its own because the base value `none` invalidates
+a comma-separated shadow list.
 
 ---
 
@@ -589,8 +834,20 @@ token key the standalone `radius()`/`shadow()` value functions accept:
 @ds-input(contained 2 shadow(0));
 ```
 
-The override replaces only that one property — `size`'s padding is
-untouched, and the two overrides are independent of each other. Each may
+A numeric size requires a key shared by Density and Radius, even when
+the directive also supplies a radius override. The base theme includes
+`density(6)` and ends its numbered radii at 5. Using size 6 on a Surface
+therefore triggers `UXD_SURFACE_SIZE`. For independent padding, omit
+the size and set the padding after the directive.
+
+```css
+.panel {
+  @ds-surface(outlined radius(2));
+  padding: density(6);
+}
+```
+
+A radius or shadow argument changes only its own property. Each may
 appear once: a repeated `radius()` or `shadow()` fails as
 `UXD_SURFACE_ARGUMENT`/`UXD_BUTTON_ARGUMENT`/`UXD_INPUT_ARGUMENT`, and an
 undefined key as `UXD_SURFACE_REFERENCE` (the standalone functions report
@@ -720,10 +977,22 @@ node node_modules/uxdsl/scripts/codemod-canonical-grammar.js --write --theme uxd
 Without `--write` it only reports. A dashed Palette/Color argument is rewritten
 only when the split is unambiguous against the theme (the packaged base merged
 with `--theme`); a family whose own name contains a dash, an ambiguous split and
-`densities(…)` are reported for a decision by hand. It walks `.uxdsl`, `.css`,
-`.scss`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mdx`, `.md` and `.json` files and skips
-`node_modules`, `dist` and `.next`. It rewrites prose too, so review a
-documentation file it touches.
+`densities(…)` are reported for a decision by hand. It also renames a former
+typography variable (`--uxdsl__typography__h1-size` →
+`--uxdsl__typography__h1-font-size`) and leaves a name already called after
+its CSS property as it is, so a second run changes nothing; a name a theme
+role makes ambiguous (`--uxdsl__typography__body-text-transform`, when the
+theme defines a `body-text` role) is left and reported, once per occurrence.
+A directive's arguments are rewritten in one run, a function argument
+(`@ds-surface(contained, radius(2), shadow(1))`, with or without the
+parentheses), a quoted `palette()`/`color()` argument, a dashed one with an
+alpha (also before an interpolation, `${…}` or `#{…}`) and a quoted
+`radius("full")` included, and an escaped quote inside a JSON or JavaScript
+string (`@ds-button(\"outlined\")`) is removed with its backslash, so the
+string stays valid.
+It walks `.uxdsl`, `.css`, `.scss`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mdx`,
+`.md` and `.json` files and skips `node_modules`, `dist` and `.next`. It
+rewrites prose too, so review a documentation file it touches.
 
 ---
 
@@ -780,7 +1049,7 @@ Every custom property this compiler emits or consumes carries the shared
 `--uxdsl__density__2`, `--uxdsl__radius__2`/`--uxdsl__border__1`,
 `--uxdsl__shadow__1`, `--uxdsl__surface__contained-padding`,
 `--uxdsl__button__contained-hover-bg`,
-`--uxdsl__input__outlined-focus-border`, `--uxdsl__typography__h1-font-size`,
+`--uxdsl__input__outlined-focus-border-color`, `--uxdsl__typography__h1-font-size`,
 `--uxdsl__font__ui`, `--uxdsl__palette__primary-main`,
 `--uxdsl__color__gray-300`. One shared, always-`uxdsl__`-prefixed
 namespace is what makes a UXDSL-generated variable unambiguous to spot in
@@ -930,10 +1199,10 @@ Stability phase 5 (audit DE-8 / T7) freezes what has been shipping since
   is the only mode and `palette` the only family it can carry (the validator
   refuses anything else as `UXD_THEME_INVALID`); every other family —
   spacing, radii, shadows, surfaces, typography — has one value for both
-  modes. A dark palette key you leave out inherits the light value for that
-  key (objects merge by key, so `modes: {}` changes nothing and there is no
+  modes. A variant uses its light definition only if neither the project
+  nor the base theme defines a dark override. Overrides merge by key, so `modes: {}` changes nothing and there is no
   "disable dark mode" override; a project that wants one look in both modes
-  repeats its light values under `modes.dark.palette`). Generalizing to
+  repeats its light values under `modes.dark.palette`. Generalizing to
   `modes.<name>` later is additive and not promised.
 - A dark palette value is written in the same grammar as a light one: a
   literal, `color(family.shade)` or `palette(role.variant)`; the base theme
@@ -1052,7 +1321,10 @@ reference — always `var(<per-tone>, var(<role's own>))` — falls back to the
 role's own variable. That halves the size of the theme block for the base
 theme (745 → 591 declarations; the 154 dropped ones were byte-identical
 copies). Read a component's value through that fallback, never by looking
-up the per-tone name alone.
+up the per-tone name alone. When a patch drops a variant the project's
+compiled theme defines, `applyTheme` resets it to `initial` so the fallback
+applies: its managed stylesheet then ends with a rule such as
+`:root { --uxdsl__button__contained-tone-primary-hover-bg: initial; }`.
 
 ### What the base Button and Input roles ship as states
 
@@ -1116,7 +1388,10 @@ what PostCSS/the runtime actually emit. An unresolvable color reference
 always fails the check (never a silent pass, never treated as a 0 ratio).
 A `disabled` state is still computed and listed in `report.checked`, but
 never blocks `report.passed` on its own (`exempt: true`) — WCAG itself
-does not hold inactive controls to the normative threshold.
+does not hold inactive controls to the normative threshold. A role's
+`border-color` that names its sides apart (`#ffffff #000000`) is one
+`border` pair per distinct color, each against the page; an Input's bottom
+edge reads the bottom side.
 
 **Exceptions** (`uxdsl/theme/base.contrast-exceptions.json`) cover
 a finding that is unsupported *by the nature of the role* — never a color
@@ -1176,9 +1451,10 @@ of phase 3's three findings — `inputs.*.base.placeholder` follows the
 requested tone on `contained`, the only Input role whose background
 actually tints — and stability phase 5 (`0.5.0-beta.9`) closed
 the rest: `checkThemeContrast(resolveTheme(), { exceptions })` with the
-shipped exceptions file reports **`passed: true` — 1004 pairs checked, 0
-failing, 111 excepted, no exception issue** (824/0/98 before the same phase
-added the Button `focusvisible`/`disabled` states), and `uxdsl theme --contrast` in
+shipped exceptions file reports **`passed: true` — 1032 pairs checked, 0
+failing, 116 excepted, no exception issue** (824/0/98 before the same phase
+added the Button `focusvisible`/`disabled` states; 1004/0/111 before the
+underline Input's bottom edge was checked), and `uxdsl theme --contrast` in
 a project with no theme override exits 0 with the same report. What
 changed: `warning` was re-chosen for light mode (`main` `#b45309`, `dark`
 `#92400e`, `contrast` `#ffffff`) and given its own dark-mode `dark`
@@ -1187,7 +1463,7 @@ and hover gray) and `light.dark` (`#334155`) were corrected — the
 CHANGELOG's "Visual changes" table has every before/after; and the
 canvas-identity families (`light`/`dark`/`surface` used as a tone, drawing
 their own color on the page) are excepted as the structural class they are,
-three patterns, every covered pair still listed. The 111 excepted pairs are
+three patterns, every covered pair still listed. The 116 excepted pairs are
 all of that class; reverting any corrected value makes the gate fail again,
 not through an exception (`test/base-theme-contrast.test.js`).
 
@@ -1266,10 +1542,25 @@ encoding instead of drifting from what the compiler itself emits.
 
 ### What `@ds-typo` emits
 
-**MIG-B6-17 (FEAT-008).** `@ds-typo(role)` emits exactly one declaration per
-field the effective theme defines for that role — the role's own fields layered
-over `default`'s, the same composition the variable generator uses — and nothing
-else. Every declaration is a bare `var(--uxdsl__typography__<role>-<suffix>)`
+Choose HTML headings for the document hierarchy. A section heading can
+use a different visual role, for example `<h2 class="delivery-title">`
+styled with `.delivery-title { @ds-typo(h1); }`.
+
+UXDSL merges a project override into the base role field by field, then
+fills missing fields from `typography_details.default`. Each field replaces
+its entire progression. For example, this override keeps the base `h1`
+weight of 700 and replaces its responsive line height with 1.25 at every width.
+
+```json
+{
+  "typography_details": {
+    "h1": { "lineHeight": "1.25" }
+  }
+}
+```
+
+`@ds-typo(role)` emits one declaration per field of the resolved role.
+Every declaration is a bare `var(--uxdsl__typography__<role>-<suffix>)`
 with **no literal fallback**, so the directive can never apply a value your
 theme did not ask for:
 
@@ -1292,13 +1583,10 @@ theme did not ask for:
 }
 ```
 
-A field the theme does not define is simply not emitted — the element keeps
-whatever it inherits, or the browser default. In particular the directive does
-**not** reset `text-transform`, `font-style` or `text-decoration`, and never
-emits `opacity` (not a typography field at all). Define the field in
-`typography_details` when that value is the intended design; see the beta.6
-CHANGELOG entry for the exact before/after list and a recipe to restore the
-previous behaviour.
+Fields absent from both the role and `default` follow the normal CSS cascade.
+For example, the base `caption` leaves `text-transform`, `font-style` and
+`text-decoration` untouched. Typography rejects `opacity` as an unknown field.
+For muted text, add `color: palette(text.secondary);` to the component.
 
 **Precedence** follows the directive's position in the rule, like any other
 declaration: `.a { @ds-typo(h1); font-size: 3rem; }` keeps `3rem`, while
@@ -1333,7 +1621,7 @@ project's own `postcss.config.js`:
 
 ```js
 // postcss.config.js — no `theme` option needed at all; discovered from cwd.
-module.exports = { plugins: { 'uxdsl/postcss': { includeTheme: false } } };
+module.exports = { plugins: { 'uxdsl/postcss': {} } };
 ```
 
 ```js
@@ -1353,11 +1641,14 @@ difference: discovery inside the plugin is **synchronous** (the plugin
 factory and its compilation pass both are), so an `uxdsl.theme.cjs`
 exporting an async factory function (`module.exports = async () => ({...})`)
 throws a clear error naming the file — pass a resolved `theme` object to the
-plugin directly instead, or use an integration that supports async config
-(the `uxdsl` CLI, `uxdsl/vite` or `uxdsl/webpack`, which all use
-`discoverThemeAsync`). The discovered theme file (and anything it locally
-`require()`s) is reported as a real PostCSS `dependency` message, so a
-bundler's own watcher picks up an edit to it.
+plugin directly instead, or use an integration that supports async config:
+the `uxdsl` CLI (which reads the theme file next to its build config) or
+`compile()`, which `uxdsl/vite` and `uxdsl/webpack` run and which discovers
+the theme once per compilation, asynchronously, in its `configRoot`. Used
+alone, the plugin reports the theme file it discovered (and anything it
+locally `require()`s) as a PostCSS `dependency` message, so a bundler's own
+watcher picks up an edit to it; `compile()` lists those files in its
+`dependencies`.
 
 ### Diagnostics
 
@@ -1497,15 +1788,32 @@ compile it with `uxdsl build`, `compile()` or an adapter, where Dart Sass runs
 first, or remove the Sass. PostCSS's own parser rejects a `#{…}` in a selector,
 in a property name or bare in a value, and a `//` comment after a `;`, on a
 line of its own inside a block or after the last rule, before any plugin runs:
-those fail as its located `Unknown word` error. In a PostCSS chain the plugin
-checks the stylesheet in its `Once` listener, which PostCSS runs for every
-plugin before any plugin's visitors, so what another plugin resolves in a
-visitor reaches it first, in whichever order the plugins are listed:
-postcss-nested's `&_title` and postcss-simple-vars' `$gap` fail as
-`UXD_SASS_CONTEXT`. Run such a plugin in a PostCSS pass of its own before
+those fail as its located `Unknown word` error. In a PostCSS chain, a Sass
+construct none of the plugin's own steps read or change is held until the end
+of the run (the plugin's `OnceExit`, after every plugin's `Once` and visitors)
+and fails only if it is still there, so a plugin that resolves `&` selectors
+or `$variables` in its visitors or in its own `Once` — postcss-nested's
+`&_title`, `tailwindcss/nesting`'s, postcss-simple-vars' `$gap` — may be
+listed before or after `uxdsl/postcss`: for a stylesheet that plugin in a
+PostCSS pass of its own, then `uxdsl/postcss`, compiles, the run gives what
+those two passes give. When the stylesheet also holds another UXDSL mistake
+(an unknown token, a second `@ds-button` in a rule), the run reports the first
+Sass construct instead, as the plugin alone does; run the two passes to see
+that mistake. A construct the plugin's steps read still fails as
+`UXD_SASS_CONTEXT` in a chain, in either order: a token's `$variable` argument
+(`space($n)`), or a `$variable` holding a token or a responsive value
+(`$pad: space(2)`, `$pad: xs(1rem) md(2rem)`). In a root of a PostCSS Document
+(postcss-html and similar syntaxes), a construct still there when
+`uxdsl/postcss`'s `Once` runs fails as `UXD_SASS_CONTEXT`: those roots are
+checked there, before any plugin's visitors, so only a plugin listed first
+that resolves the construct in its own `Once` (`tailwindcss/nesting`) chains
+with it. For those, run the other plugin in a PostCSS pass of its own before
 `uxdsl/postcss`, or move the file to `.uxdsl` and compile it with
-`compile()`, where Dart Sass resolves both. CSS
-that looks similar passes: native nesting (`&:hover`, `& .x`, `&.y`, a nested
+`compile()`, where Dart Sass resolves them. A construct the other plugin
+leaves fails as `UXD_SASS_CONTEXT` when the run ends, and an error that
+plugin gives itself (postcss-simple-vars' undefined variable) is reported as
+it gives it. The plugin alone reports the first Sass construct, and no
+warning of its later steps. CSS that looks similar passes: native nesting (`&:hover`, `& .x`, `&.y`, a nested
 `a:hover`), `0%` keyframe selectors, escaped selectors such as Tailwind's
 `.\[\&_p\]\:mt-4`, `$` in a string, `url($img)` where Sass evaluates the call
 (on a property that is not custom, as an `@import`'s URL), `--price: $5`, a
@@ -1550,10 +1858,22 @@ changes only what it names:
    a `.uxdsl` partial does). On macOS and Windows each loaded file is spelled
    in its on-disk case, read from its real path, except that a name stored in
    NFD and written in NFC, or one in a directory that cannot be listed, keeps
-   the spelling it is written in; a directory is listed only to spell a
-   symlink's own name, so a build slows down with the number of entries in a
-   directory above the project only where that directory holds a symlink on a
-   loaded file's path.
+   the spelling it is written in, and that on Windows a component written as
+   an 8.3 short name (`RUNNER~1`) keeps that spelling, and a file Dart Sass
+   loads itself through `pkg:` is named as Dart Sass names it there, in lower
+   case, in `loadedFiles`, the source map and `compile()`'s `dependencies`;
+   a directory is listed only to spell a symlink's own name, so a build slows
+   down with the number of entries in a directory above the project only
+   where that directory holds a symlink on a loaded file's path. The
+   package's own suites run on Windows in CI as well as on Linux, where
+   `test/cli/watch-mode.test.js` runs and is reported outside the job's
+   pass/fail, because on Windows one save can reach `build --watch` as two
+   change events, and so two builds, the second finding its output
+   unchanged; the file returns to that pass/fail once one save builds once
+   there. On Windows
+   a `../x` searched under a load path that does not exist can still be
+   found, since Windows reads the `..` without the directory before it, as
+   Dart Sass does there.
    Sass's import rules apply: `@import "x.css"`, and an `@import` with a media
    query, `layer()`, `supports()` or `url()`, stays a plain CSS `@import` (`@use`
    or `meta.load-css()` inlines a file), a file `@import`ed twice is included
@@ -1571,7 +1891,12 @@ changes only what it names:
    is `@ds-surface(contained)` again.
 4. **The UXDSL plugin**, on Dart Sass's output with PostCSS's default parser:
    the theme, the directives, responsive values, token functions and the
-   reference check; nothing else in Sass's output changes. A rule nested after
+   reference check; nothing else in Sass's output changes. It runs the theme's
+   engines once, inside `validateTheme`, and serializes the theme from their
+   outputs; its reference check inspects nothing when there is nothing to
+   check (no theme emitted, no directive or token function used, no
+   `references.css` or `references.externalTokens` entry), and its responsive
+   pass does not parse a value with no `(`. A rule nested after
    `@ds-button` or `@ds-input` therefore follows the directive's generated
    state rules. `compile()` also removes a top-level comment whose text starts
    with `# sourceMappingURL=` (Dart Sass keeps `/* # sourceMappingURL=… */`),
@@ -1605,9 +1930,11 @@ a file — relative to `to` (to the working directory without it) and
 URL-encoded — with their text; the CSS is identical in the three modes, and,
 like Dart Sass's own output, it does not end with a newline. `warnings` lists
 Dart Sass's warnings, then the plugin's; a warning with no position, such as
-an unknown theme family's, is `{ text }` alone. `dependencies` is every file
-Dart Sass loaded (the entry, or `from`, first), then the theme files the
-plugin discovered. The `sass` option
+an unknown theme family's, is `{ text }` alone; an error `compile()` rejects
+with carries, as `warnings`, those that came before it, and the CLI, the Vite
+plugin and the webpack loader show them before the error. `dependencies` is every file
+Dart Sass loaded (the entry, or `from`, first), then the theme file
+`compile()` discovered and the local modules it requires. The `sass` option
 (`{ silenceDeprecations?: string[], quietDeps?: boolean }`) is passed to Dart
 Sass — `quietDeps: true` silences the deprecations of the files it loads
 through a load path or `pkg:`, never those of the project's own files — and
@@ -1709,17 +2036,20 @@ product's design, not an accident — you write only what differs. What is easy 
 miss is that "key by key" reaches all the way down:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00" } } }
+{ "palette": { "primary": { "main": "color(green.700)" } } }
 ```
 
-You now have a green `primary.main` **and the base theme's purple
+In light mode you now have a green `primary.main` **and the base theme's purple
 `primary.dark`, `primary.light` and white `primary.contrast`.** Nothing is
 wrong, and nothing warns: your button is green, and its `:hover` — which uses
 `primary.dark` — is purple. To change the hover too, override `dark` as well:
 
 ```json
-{ "palette": { "primary": { "main": "#00aa00", "dark": "#007700", "contrast": "#ffffff" } } }
+{ "palette": { "primary": { "main": "color(green.700)", "dark": "color(green.900)", "contrast": "color(white)" } } }
 ```
+
+Dark mode still uses the base theme’s `color(purple.200)` for `primary.main`.
+Change `modes.dark.palette.primary` to adjust that mode too.
 
 The same applies to a `typography_details` role: setting `h1.fontSize` keeps the
 base's `fontWeight` and `lineHeight` for that role.
@@ -1824,7 +2154,7 @@ with `UXD_THEME_STRUCTURE`, naming what changed and telling you to rebuild:
 
 | Rejected — rebuild required | Allowed — applied immediately |
 | --- | --- |
-| Adding or removing a `typography_details` field | Changing any token's value |
+| Changing which fields an existing typography role emits | Changing any token's value |
 | Introducing a state a role does not emit (`active`, say) | Responsive expressions over the same thresholds |
 | Changing the Surface a Button or Input composes from | Dark-mode (`modes.dark`) colors |
 | Moving an existing breakpoint threshold | Adding a new token or breakpoint name |
@@ -1844,7 +2174,7 @@ no document rather than silently doing nothing.
 ## Typed config and theme (`defineConfig`, `$schema`)
 
 Most UXDSL mistakes are typos, and they are made while writing configuration —
-where nothing used to help. `includeThem` and `palete` compile to *nothing at
+where nothing used to help. `sourceMaps` and `palete` compile to *nothing at
 all*, with no compile error, because an unknown key is simply not read (only
 the theme validator's unknown-family warning flags `palete`); `fontsize` and
 `focusVisible` do fail (`UXD_TYPO_FIELD`, `UXD_BUTTON_STATE`), but only once
@@ -1865,7 +2195,7 @@ type-only, nothing loaded at run time:
 const config = {
   entry: './src/app.uxdsl',
   outFile: './dist/app.css',
-  includeTheme: true,
+  sourcemap: 'external',
 };
 
 module.exports = config;
@@ -1883,7 +2213,7 @@ const { defineConfig } = require('uxdsl/config');
 module.exports = defineConfig({
   entry: './src/app.uxdsl',
   outFile: './dist/app.css',
-  includeTheme: true,
+  sourcemap: 'external',
 });
 ```
 
@@ -1959,7 +2289,7 @@ Positions point at the `.uxdsl` you wrote, not at the compiled CSS:
 | Every declaration `@ds-button`/`@ds-surface`/`@ds-input`/`@ds-typo` expands into | The directive's own line |
 | A declaration from an `@import`-ed partial | That partial, at its own line |
 
-The theme CSS added by `includeTheme` (the `:root` custom-property blocks,
+The theme CSS `@uxdsl theme;` emits (the `:root` custom-property blocks,
 the `@media` mode blocks, the generated component classes) is deliberately
 **not** mapped: it is built from your theme JSON and has no origin in any
 `.uxdsl` file, so it lands under PostCSS's own `<no source>` placeholder
@@ -1989,7 +2319,12 @@ reads a dependency's own version that way; fixed in 0.5.0-beta.1.
 The package's own test files run in parallel against the built `dist/`, so
 none of them may rebuild it: the one test that inspects the packed file list
 runs `npm pack --dry-run --ignore-scripts`, since `prepack` would recompile
-`dist/` under the others.
+`dist/` under the others. Each removes the temporary directories it makes:
+those made through `test/helpers/temporary-directory.js` when the tests pass,
+keeping them and printing each path when they fail, and the others when the
+test or file that made them ends, whatever the outcome. The repository's
+`npm test` runs its steps in a temporary directory of its own and fails,
+naming each entry, when a passing step leaves one there.
 
 `fixtures/release-1.0/` (`npm run verify:1.0`) does the same from the one
 tarball, and among its checks exercises the CLI's
@@ -1997,7 +2332,8 @@ tarball, and among its checks exercises the CLI's
 from one `uxdsl.config.cjs`, a partial theme with `externalTokens` and a
 theme-file-only `breakpoints.xl`, exactly one entry defining `:root`
 across the five outputs, and both negative controls (an unknown token still
-fails; `--no-include-theme` overrides every entry).
+fails; without the marker no entry defines `:root` and the build warns
+`UXD_THEME_MARKER` once).
 
 ## Guide for AI agents
 

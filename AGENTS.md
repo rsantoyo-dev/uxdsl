@@ -210,11 +210,12 @@ one value for both modes.
   express dark mode with a second theme, a `.dark` class or `@media` in a
   component; do not write dark values into `palette` and light ones into
   `modes`.
-- A dark key you omit inherits the light value for that key (objects merge
-  by key), so a family that should look the same in both modes needs no
-  entry, and `modes: {}` changes nothing. There is no override that turns
-  dark mode off; a project that wants one look repeats its light values
-  under `modes.dark.palette`.
+- A variant uses its light definition only when neither the project nor the
+  base theme defines a dark override. Changing only `palette.primary.main`
+  leaves the base dark `color(purple.200)` in place. An inherited reference
+  such as `palette(surface.contrast)` still resolves in the active mode.
+  `modes: {}` changes nothing. To pin a color in both modes, assign the
+  same Color reference in `palette` and `modes.dark.palette`.
 - Override a dark value by writing only the keys that change under
   `modes.dark.palette` — in the theme file, the `theme` option or an
   `applyTheme` patch; all three use the same merge, and `applyTheme` treats
@@ -263,6 +264,68 @@ Other CSS cascade rules still apply.
   custom names.
 - Omitted built-in breakpoint names can retain engine defaults. Inspect the
   effective map, not just the keys shown in a partial theme excerpt.
+
+A block that applies from a breakpoint up — several declarations, nested
+rules or a directive — is written `@media (--<breakpoint>) { … }`, the CSS
+custom-media syntax. UXDSL replaces `(--lg)` with the effective theme's query
+for `lg`, the one `lg()` produces, so the block moves when the theme's `lg`
+moves; the rest of the prelude stays as written and combines with it
+(`@media print and (--lg)`).
+
+```scss
+.nav {
+  display: none;
+  @media (--lg) {
+    display: block;
+    @ds-surface(flat);
+  }
+}
+@media print and (--md) { .nav { display: none; } }
+```
+
+```css
+@media (--lg) { .nav { @ds-surface(flat); } }
+.nav { @media (--lg) { @ds-surface(flat); } }  /* UXD_DIRECTIVE_CONTEXT: with uxdsl/postcss alone, put the rule inside the block */
+@media (--lgg) { .nav { display: block; } }  /* UXD_BREAKPOINT_UNKNOWN: did you mean "(--lg)"? */
+```
+
+- Prefer `@media (--<bp>)` to a hand-written `@media (min-width: …)` whose
+  width equals a theme breakpoint. Keep a literal query only for a deliberate
+  local threshold: it is compiled as written, never rewritten. For one
+  property, a responsive value is still the form.
+- Through `compile()` (a `.uxdsl` file) the block may sit inside the rule:
+  Dart Sass moves it out around the rule, so a directive in it applies from
+  the breakpoint up. With `uxdsl/postcss` alone CSS nesting keeps it in the
+  rule: a directive there is `UXD_DIRECTIVE_CONTEXT` and a responsive value
+  directly in it is `UXD_BREAKPOINT_CONTEXT`; put the rule inside the block,
+  which works on both paths.
+- The base breakpoint (`xs`, width 0) has no query: `(--xs)` is
+  `UXD_BREAKPOINT_CONTEXT`; write those rules outside `@media`. So is
+  `@media (--lg)` under `@keyframes`, `@font-face`, `@page` or
+  `@counter-style`, and a breakpoint name outside parentheses (`@media --lg`,
+  what Sass prints for an unquoted `$query: (--lg)`; quote it).
+- Only `@media` preludes are rewritten. `(--lg)` in an `@import` media list,
+  `@container`, `@supports` or a `@custom-media`'s own query is left as
+  written and never matches: do not write it there.
+- A `(--name)` in an `@media` prelude that is neither a theme breakpoint
+  (names match in any case) nor a top-level `@custom-media` of the
+  stylesheet is `UXD_BREAKPOINT_UNKNOWN`, with the usable breakpoints and a
+  suggestion. It is judged after every PostCSS plugin's visitors, so a
+  plugin that resolves custom media in the same run is not refused.
+- What is written by hand wins: a top-level `@custom-media --lg <query>;`
+  replaces the theme's `lg` for `(--lg)` in that stylesheet only, with one
+  `UXD_BREAKPOINT_SHADOWED` warning at the definition, which stays in the
+  output; `lg()` and stylesheets compiled apart keep the theme's query. To
+  move a breakpoint everywhere, change `breakpoints` in the theme; do not
+  shadow a breakpoint to make one component different.
+- With `uxdsl/postcss` alone each file is compiled on its own, so a
+  `@custom-media` written in another file is not seen there (an unknown
+  name fails; a breakpoint name gets the theme's query).
+- In a PostCSS chain with `postcss-custom-media` or `postcss-preset-env`,
+  list `uxdsl/postcss` before them when a project `@custom-media`
+  redefines a breakpoint name: in the other order they remove the
+  definition in their `Once`, and `(--lg)` gets the theme's query with no
+  warning.
 
 **Decision rule:** components define local behavior; breakpoints define when
 transitions occur; Density defines shared responsive spacing.
@@ -403,8 +466,11 @@ for component spacing, not automatically for border width or corner rounding.
 - Verify just below/at/above configured thresholds, box sizing, content area,
   wrapping, nested corners, aspect ratios, overflow, states and focus indicators.
   Check edge contrast and other consumers of shared presets.
-- The Borders demo consumes shared defaults, generation and inspection. Edits
-  are scoped to the preview and invalid edits retain its last valid state.
+- The playground's Borders & radii page holds that part of the Live theme
+  handler; its tables read the shared defaults and inspection (`getEdgeTokens`,
+  `inspectEdgeTheme`). An edit there changes the page's theme through
+  `applyTheme`, not the source JSON; an invalid edit is refused and the last
+  valid theme stays.
 
 **Borders decision rule:** choose a shared preset for a shared edge treatment;
 use subsequent CSS longhands for intentional local exceptions.
@@ -452,13 +518,15 @@ A preset key is not a pixel value, z-index or guaranteed strength ranking.
   is `none`; local `box-shadow: none` deliberately removes the effect.
 - Define tokens before use. Missing references fail instead of using fallbacks.
 - PostCSS, `generateThemeCss`, `generateShadowCss` and `inspectShadowTheme` share
-  `src/shadows.ts` and the preset engine. The demo consumes that same engine.
+  `src/shadows.ts` and the preset engine. The playground's Shadows page (its
+  handler part and its tables) consumes that same engine.
   The defaults are `theme/base.json`'s; do not maintain a second default map.
 - The theme JSON is the only source: a `shadow-n` declaration in a `@theme`
   block is `UXD_THEME_BLOCK_REMOVED`. There is no process-global Shadow cache.
 - Update source configuration and rebuild or replace managed runtime theme CSS.
-  Preview edits are scoped and do not save JSON. Invalid edits preserve the last
-  valid preview. Inspect actual CSS; validation is not a complete CSS validator.
+  Edits in the playground's handler change the page's theme and do not save
+  JSON. An invalid edit is refused and the last valid theme stays. Inspect
+  actual CSS; validation is not a complete CSS validator.
 - Check breakpoint boundaries, persistence at intermediate widths, multiple
   consumers, backgrounds/themes, states, ancestor clipping and focus visibility.
 
@@ -500,20 +568,43 @@ This excerpt assumes its referenced tokens and breakpoints exist.
 - Inspect `surfaces`, dependencies, breakpoints and legacy imports before use.
   Reuse a shared role instead of recreating its resolved properties locally.
 - `@ds-surface(...)` (and `@ds-button`/`@ds-input`/`@ds-typo`) must be a
-  direct child of the rule it styles — at the document root, or nested
-  inside `@media`/`@supports` under that rule, it fails as
-  `UXD_DIRECTIVE_CONTEXT` instead of compiling untouched. Directives style a
-  whole rule and are not themselves responsive; put a responsive expression
-  on the individual property instead (`padding: xs(1rem) md(2rem);`).
-- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`, `shadow`.
-  Values can be CSS literals, token references or responsive expressions.
+  direct child of the rule it styles — at the document root, or directly
+  inside a top-level `@media`/`@supports`, it fails as
+  `UXD_DIRECTIVE_CONTEXT` instead of compiling untouched. Nested inside
+  `@media`/`@supports` under its rule, it fails only with `uxdsl/postcss`
+  alone; through `compile()` Dart Sass moves the at-rule out around the rule
+  and the directive applies to the rule inside it. A directive styles a
+  whole rule: to apply a role from a breakpoint up, put the rule inside
+  `@media (--<breakpoint>)` (see Breakpoints), which works on both paths; to
+  change one property, put a responsive expression on it instead
+  (`padding: xs(1rem) md(2rem);`).
+- Supported string fields: `padding`, `radius`, `bg`, `color`, `border`,
+  `border-color`, `shadow`. Values can be CSS literals, token references or
+  responsive expressions.
+- A role's edge is two fields. `border` names a Border token (`border(1)`),
+  which gives the edge its width and style at every breakpoint;
+  `border-color` paints it. The base roles are written that way (`contained`:
+  `border(1)` in `palette(surface.dark)`; `outlined`: `border(1)` in
+  `palette(neutral.main)`; `flat`: `border(0)` and no `border-color`), so a
+  change to `borders.1` reaches every role. A role that defines no
+  `border-color` shows the token's own color. The directive emits `border`
+  and then `border-color`, so wherever a role already defines `border-color`
+  — inherited from a base role included — a `border` written alone keeps
+  that color: to recolor a role's edge, write `border-color`; do not put the
+  color in a `border` literal. The same holds in a Button or Input state the
+  role already colors (`outlined` Button `hover`/`selected`, `contained` and
+  `outlined` Input `focus`/`invalid`).
+- Two Surface roles named `x` and `x-border` collide
+  (`UXD_SURFACE_NAME_COLLISION`: `x.border-color` and `x-border.color` both
+  produce `x-border-color`); rename one.
 - Default roles are contained, outlined and flat. Partial overrides inherit
   missing fields from the matching default; custom roles inherit contained.
   A supplied field replaces the entire expression, not individual breakpoints.
 - Preserve references: radius consumes Radius, not Spacing. Changes to shared
   dependencies can affect many Surfaces and their other consumers.
 - Tone is an intentional Palette-family override. Outlined uses transparent bg,
-  main foreground and a 1px solid main border. Flat uses transparent bg and main
+  main foreground and main as its `border-color`, keeping the role's `border`
+  token. Flat uses transparent bg and main
   foreground, preserving its border. Contained/custom roles use main bg and
   contrast foreground, preserving the configured border.
 - `surface`, `light` and `dark` are canvas identities; use them as a tone only
@@ -537,7 +628,8 @@ This excerpt assumes its referenced tokens and breakpoints exist.
   complete token-graph, CSS grammar or accessibility checker.
 - Verify responsive boundaries and persistence, tone overrides, nested containers,
   wrapping, clipping, border sizing, foreground contrast, focus and all consumers.
-  Preview changes are scoped and do not save source JSON.
+  Edits in the playground's handler change the page's theme and do not save
+  source JSON.
 
 **Decision rule:** select the shared container role; keep shared visual composition
 in the theme; use arguments or CSS for deliberate overrides.
@@ -580,8 +672,16 @@ Surfaces own the container composition. HTML/application code own interaction.
   (`--uxdsl__button__<role>-tone-<family>-<state>-<key>`) exists only where the
   tone changes the value; a component always references it with the role's
   own variable as the `var()` fallback, so resolve through that fallback.
-- Supported fields: padding, radius, bg, color, border, shadow, opacity, outline,
-  outline-offset, transform, cursor, font-weight. States: hover, active, focus,
+  When a patch makes such a value tone-independent, `applyTheme` ends its
+  managed stylesheet with `:root { <variant>: initial; … }` for each
+  per-tone variable the project's theme defined, because a theme compiled
+  into the CSS (`@uxdsl theme;`) keeps defining it with the old value and
+  would beat the fallback.
+- Supported fields: padding, radius, bg, color, border, border-color, shadow,
+  opacity, outline, outline-offset, transform, cursor, font-weight. `border`
+  and `border-color` are the Surface's pair (see Surfaces): a state recolors
+  the edge with `border-color` alone, as the base `outlined` role's `hover`
+  and `selected` do, and the width follows the Border token. States: hover, active, focus,
   focusvisible, disabled, selected. The base roles supply hover, focusvisible
   (`outline: 2px solid tone(main)`, `outline-offset: 2px` — a keyboard focus
   ring in the tone, on every `@ds-button`), selected and disabled (`opacity:
@@ -597,7 +697,8 @@ Surfaces own the container composition. HTML/application code own interaction.
 - A role is defined in the theme JSON only (a `button-<role>` pack in a
   `@theme` block is `UXD_THEME_BLOCK_REMOVED`). No global Button cache.
 - `generateButtonCss`, `inspectButtonTheme`, `buttonComponentCss`, PostCSS and
-  the demo share `src/buttons.ts`; the defaults are `theme/base.json`'s.
+  the playground (the handler part and the page's own buttons, drawn by
+  `buttonComponentCss`) share `src/buttons.ts`; the defaults are `theme/base.json`'s.
 - Updating existing values uses managed theme CSS. Structural changes (Surface
   selection, added/removed state fields) require regenerated component CSS too.
 - Verify all interaction states, responsive boundaries and affected consumers.
@@ -626,11 +727,16 @@ labels, validation and errors. Preserve intent, not just the current computed va
 - Default roles: contained, outlined, underline. Custom roles inherit contained;
   choose an existing Surface. Partial base/state fields merge; supplied responsive
   expressions replace the whole field. Explicit base fields win over composition.
-- Fields: padding, radius, bg, color, border, shadow, caret, placeholder, underline,
-  opacity, outline, outline-offset, transform, cursor, font-weight. States: hover,
+- Fields: padding, radius, bg, color, border, border-color, shadow, caret,
+  placeholder, underline, underline-color, opacity, outline, outline-offset,
+  transform, cursor, font-weight. States: hover,
   focus, focusvisible, readonly, invalid, disabled. Placeholder emits its own
-  pseudo-element, including within states. Underline maps to border-bottom; the
-  built-in underline role explicitly clears full borders and shadows.
+  pseudo-element, including within states. Underline maps to border-bottom and
+  `underline-color` to border-bottom-color: the same pair as `border` and
+  `border-color` (see Surfaces), so the base roles' `focus` and `invalid`
+  states set only the color. The built-in underline role clears full borders
+  (`border(0)`) and shadows, and its bottom edge is `border(1)` in
+  `palette(neutral.dark)`.
 - Tone overrides Surface colors and default caret/focus treatment when the effective
   theme supplies that Palette family; a field follows it by saying
   `tone(main|dark|contrast)` (the base theme's caret and focus border do). Explicit
@@ -647,7 +753,8 @@ labels, validation and errors. Preserve intent, not just the current computed va
   defined in the theme JSON only (a `@theme` pack is `UXD_THEME_BLOCK_REMOVED`);
   no global Input cache.
 - Existing values update through managed theme CSS. Structural field/Surface changes
-  require regenerated component CSS. Preview changes are scoped, not saved to JSON.
+  require regenerated component CSS. Edits in the playground's handler change the
+  page's theme and are not saved to JSON.
 - Verify responsive boundaries, persistence, keyboard focus, hover, disabled,
   readonly, invalid and placeholder styles, contrast, wrapping and shared consumers.
 
@@ -667,11 +774,25 @@ command). Import from the entry that owns the job: `uxdsl` (`compile()`,
 not build an application on it). The five former package names
 (`postcss-uxdsl`, `uxdsl-core`, `uxdsl-cli`, `vite-plugin-uxdsl`,
 `uxdsl-webpack-loader`) are deprecated re-exports; do not add them to a project.
-With the PostCSS plugin alone (Next.js, no CLI), configure
-`'uxdsl/postcss': { includeTheme: false }` and write `@uxdsl theme;` once, at
-the top level of the one global stylesheet: the theme is emitted there and
-nowhere else, and CSS Modules stay free of `:root` (`UXD_THEME_MARKER` for a
-misspelled, repeated or nested marker).
+The theme is emitted only where `@uxdsl theme;` is written — in a stylesheet
+or a file it loads — on every path: the PostCSS plugin, `compile()`, the CLI,
+`uxdsl/vite` and `uxdsl/webpack`. There is no option, config key or flag for
+it (the former `includeTheme` option warns `UXD_OPTION_REMOVED` and is
+ignored; the CLI's key and `--include-theme` flags are errors). Write the
+marker once, at the top level of the one global stylesheet; component sheets
+and CSS Modules leave it out and stay free of `:root` (`UXD_THEME_MARKER` for
+a misspelled, repeated or nested marker). With the PostCSS plugin alone
+(Next.js, no CLI), configure `'uxdsl/postcss': {}` and write the marker in
+the global stylesheet; that host compiles one file at a time and cannot tell
+that no file wrote it, so it does not warn. An entry `uxdsl generate-entry`
+writes loads the marker from its generated `uxdsl-theme.uxdsl` (`--no-theme`
+for a component entry); `uxdsl init` scaffolds it. `compile()` returns
+`themeEmitted`, and the CLI, `vite build` and the webpack loader count it over
+a build and warn `UXD_THEME_MARKER` when no stylesheet that could carry the
+theme emits it while the CSS references `--uxdsl__` tokens, or when more than
+one does (a marker in a shared partial). Do not hide the marker in a partial
+several stylesheets load, and do not add a `:root` block by hand to stand in
+for it.
 
 FEAT-002 moved every emitted variable to `--uxdsl__<family>__<key>` in
 0.5.0-beta.1; no automatic legacy aliases are emitted. The shipped
@@ -745,19 +866,22 @@ rule, after any `@charset`; `0.5.0-beta.6` and earlier still have the old
 placement. Put variant changes in the playground's own
 overrides.
 
-In compiled output the generated theme is one contiguous run, inserted after
-the author's prelude (`@charset`, leading comments, the theme's `@import`s,
-then the author's `@layer` statements and `@import`s) and before the author's
-rules (stability phase 1, audit T10) — the exact string `generateThemeCss`
-returns for the same theme, so build and runtime are byte-identical. An
-author's own `:root { --uxdsl__… }` therefore follows the theme's declaration
-and wins the cascade; to override a token in a stylesheet, write that rule
-rather than editing generated CSS.
+In compiled output the generated theme is one contiguous run at
+`@uxdsl theme;`: its `@import`s lead the output (after `@charset` and leading
+comments, before the author's own), its blocks take the marker's place, and
+they are the exact string `generateThemeCss` returns for the same theme, so
+build and runtime are byte-identical (stability phase 1, audit T10). A
+compilation without the marker emits no theme. Write the marker after the
+prelude (`@charset`, comments, `@layer` statements, `@import`s — in a Sass
+entry, after its `@use` rules) and before the rules; an author's own
+`:root { --uxdsl__… }` written after it follows the theme's declaration and
+wins the cascade. To override a token in a stylesheet, write that rule rather
+than editing generated CSS.
 
 Theme values have one grammar, in every family and on both CSS paths
 (stability phase 1, audit T1): a literal CSS value; a token function —
 `space(k)`, `density(k)`, `color(family.shade[, alpha])`,
-`palette(family[.variant][, alpha])`, `radius(k|pill|full|circle)`,
+`palette(family[.variant][, alpha])`, `radius(k|pill|circle)`,
 `border(k)`, `shadow(k)` — compiling to its `var(--uxdsl__<family>__<key>)`
 reference; a responsive expression over the theme's breakpoints (not in
 Spacing, Colors, Palette or `fonts.families`); and `var(--…)` as the escape
@@ -876,11 +1000,15 @@ stages that each change only what they name: protect
 (`packages/uxdsl/src/sass/protect.ts`) lets UXDSL's own syntax through Dart
 Sass, Dart Sass (`packages/uxdsl/src/sass/compile-sass.ts`) compiles the SCSS,
 restore puts `@ds-x(…)` back together, and the UXDSL plugin resolves the
-theme, the directives, responsive values and token functions in Dart Sass's
-output. A `.scss` file renamed to `.uxdsl` therefore compiles to the CSS Dart
-Sass produces for it (Bootstrap 5.3.8 is byte-identical,
-`fixtures/sass-corpus`), with three exceptions besides the recorded
-differences of functions named like UXDSL's (`compile.md`): a top-level
+theme, the directives, responsive values, token functions and
+`(--<breakpoint>)` in an `@media` prelude in Dart Sass's output. A `.scss`
+file renamed to `.uxdsl` therefore compiles to the CSS Dart Sass produces
+for it (Bootstrap 5.3.8 is byte-identical, `fixtures/sass-corpus`), apart
+from two recorded differences (`compile.md`) — functions named like UXDSL's,
+and `(--name)` in an `@media` prelude, where a theme breakpoint is rewritten,
+a project `@custom-media` of a breakpoint name warns
+`UXD_BREAKPOINT_SHADOWED` and any other undefined `(--name)` fails as
+`UXD_BREAKPOINT_UNKNOWN` — and three exceptions: a top-level
 comment whose text starts with `# sourceMappingURL=` is removed, and two
 things fail, as described below — a `$variable` Dart Sass keeps as written,
 and text it prints from a string that is not CSS. `@use`/`@forward`, mixins,
@@ -1035,8 +1163,9 @@ Never edit the copy. When changing a primitive's behavior or its AI documentatio
 relevant section here in the same change. Preserve distinct responsibilities and
 replace obsolete instructions rather than accumulating contradictory rules.
 
-On documentation pages, place the AI implementation guide last, after the
-interactive demo. Keep human explanations before the demo.
+The AI implementation guides live on `/docs/for-ai-agents`. A family page ends
+with the link to its guide, after the human explanation, the handler part and the
+live examples. Keep human explanations before the demo.
 
 Documentation examples are compiled, not just written. `npm test` runs every
 UXDSL example in the README files, this guide, `migration.md` and the playground
@@ -1081,9 +1210,12 @@ file with its reason — or `npm test` fails.
 
 Review these documentation sources for alignment:
 
+- `packages/playground-nextjs/src/components/DensityDocumentation.tsx`
 - `packages/playground-nextjs/src/components/DensityAgentGuidance.tsx`
+- `packages/playground-nextjs/src/components/SpacingDocumentation.tsx`
 - `packages/playground-nextjs/src/components/SpacingAgentGuidance.tsx`
 - `packages/playground-nextjs/src/components/SpacingPrinciple.tsx`
+- `packages/playground-nextjs/src/components/PaletteDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ColorDocumentation.tsx`
 - `packages/playground-nextjs/src/components/BreakpointDocumentation.tsx`
 - `packages/playground-nextjs/src/components/TypographyDocumentation.tsx`
@@ -1092,13 +1224,14 @@ Review these documentation sources for alignment:
 - `packages/playground-nextjs/src/components/SurfaceDocumentation.tsx`
 - `packages/playground-nextjs/src/components/ButtonDocumentation.tsx`
 - `packages/playground-nextjs/src/components/InputDocumentation.tsx`
+- `packages/playground-nextjs/src/components/agent-guides/*.tsx` (the per-primitive guides `/docs/for-ai-agents` mounts)
 
 The pages that call UXDSL's own tools for real (MIG-B7-17 phase C) are kept aligned with the
 runtime API, the CLI and the diagnostics catalog rather than with one primitive:
 
 - `packages/playground-nextjs/src/components/RuntimeLab.tsx` and `RuntimeEngines.tsx` (`/docs/runtime`; state-changing calls run in the iframe sandbox, `src/runtime-sandbox/sandbox-entry.ts`)
-- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/contrast`)
-- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/cli`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
+- `packages/playground-nextjs/src/components/ContrastReport.tsx` (`/docs/accessibility`)
+- `packages/playground-nextjs/src/components/CliCaptures.tsx` and `DiagnosticsCaptures.tsx` (`/docs/tooling`, `/docs/diagnostics`), which render output captured by `packages/playground-nextjs/scripts/capture-capabilities.js` — refresh it with that script when the CLI or a diagnostic changes; `npm test` fails while it is stale.
 
 For changes to shared engine behavior, run the relevant tests and `npm test` from
 repository root. If language defaults or completion metadata change, run
@@ -1114,7 +1247,8 @@ Density reference: https://uxdsl.io/docs/densities
 MIG-B6-01 (shipped in `0.5.0-beta.6`) exports `KNOWN_THEME_FAMILIES`
 from `uxdsl/theme`. Reuse that registry for top-level family checks;
 do not copy it or use it as a list of nested roles or complete Palette tones.
-`modes` and legacy `typography` are recognized families; unknown top-level names
+`modes` is a recognized family; the legacy flat `typography` family is refused
+as `UXD_THEME_INVALID`; unknown top-level names
 still warn (`UXD_THEME_FAMILY`, a warning from `validateTheme`, printed by the
 CLI and reported by the PostCSS plugin through `result.warn`), and invalid
 Typography fields still fail. This does not add new modes or change strict-theme
@@ -1143,9 +1277,10 @@ Google Fonts encoder — this guide's own "Build time, runtime and one source
 of truth" section above already reflects all four) is fully landed across
 its 4 phases, closing that story. `checkThemeContrast` against
 `theme/base.json` with the shipped `theme/base.contrast-exceptions.json`
-(three patterns, stability phase 5) reports `passed: true`: 1004 pairs
-checked, 0 failing, 111 excepted, no exception issue (824/0/98 before the
-phase added the Button `focusvisible`/`disabled` states; before the phase: 123
+(three patterns, stability phase 5) reports `passed: true`: 1032 pairs
+checked, 0 failing, 116 excepted, no exception issue (1004/0/111 before the
+underline Input's bottom edge was checked; 824/0/98 before stability phase 5
+added the Button `focusvisible`/`disabled` states; before the phase: 123
 failing with the single exact record, 124 without; 156 before FEAT-009's
 MIG-B7-01). Reproduce after building `packages/uxdsl`, from the repository root:
 `node -e "const r=require('./packages/uxdsl/dist/entries/engine'); const x=require('./packages/uxdsl/src/theme/base.contrast-exceptions.json'); const p=r.checkThemeContrast(r.resolveTheme(), { exceptions: x }); console.log(p.passed, p.failures.length, p.excepted.length, p.exceptionIssues)"`.

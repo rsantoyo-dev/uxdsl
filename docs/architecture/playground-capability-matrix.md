@@ -6,17 +6,18 @@ What UXDSL can do, **derived** from its own sources (language metadata, theme-fa
 
 Levels: **live** — executed on the page (compiled `.uxdsl`, a call to the runtime API, output of the real tool); **documented** — example code or prose only; **none** — not mentioned. The detection reads source text, not rendered pages, so it is a **lower bound** on what the playground shows. A capability is a **gap** when its level is below the one it requires (`live` for nearly everything; `documented` for deprecated syntax and CLI-only options). `capability-evidence.json` in the playground records the evidence text cannot find and the gaps accepted for now.
 
-**120 capabilities · 120 shown at the level they require · 0 gaps.**
+**125 capabilities · 125 shown at the level they require · 0 gaps.**
 
 | Kind | Capabilities | live | documented | none | gaps |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Directives | 4 | 4 | 0 | 0 | 0 |
 | Value functions | 7 | 7 | 0 | 0 | 0 |
 | Breakpoint functions | 5 | 5 | 0 | 0 | 0 |
+| Breakpoint media queries | 4 | 4 | 0 | 0 | 0 |
 | Theme families | 14 | 14 | 0 | 0 | 0 |
 | Roles | 9 | 9 | 0 | 0 | 0 |
 | Interaction states | 12 | 12 | 0 | 0 | 0 |
-| Runtime API (named in the package docs) | 37 | 37 | 0 | 0 | 0 |
+| Runtime API (named in the package docs) | 38 | 38 | 0 | 0 | 0 |
 | CLI commands | 4 | 0 | 4 | 0 | 0 |
 | CLI flags | 15 | 1 | 14 | 0 | 0 |
 | Package exports | 12 | 12 | 0 | 0 | 0 |
@@ -34,133 +35,143 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 
 | Measure | Now | Baseline |
 | --- | ---: | ---: |
-| handWrittenMediaQueries | 2 | 2 |
+| handWrittenMediaQueries | 1 | 1 |
 | hexColorsInUxdsl | 0 | 0 |
 | rgbHslInUxdsl | 0 | 0 |
 | cssModuleFiles | 0 | 0 |
-| inlineStyleObjects | 20 | 20 |
-| hexColorsInTsx | 10 | 10 |
+| inlineStyleObjects | 11 | 11 |
+| hexColorsInTsx | 11 | 11 |
 
 ## Directives
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `ds-button` | live | live | `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
-| `ds-input` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/DemoBorders.uxdsl`, `src/components/DemoColors.uxdsl` |
-| `ds-surface` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
-| `ds-typo` | live | live | `src/app/not-found.uxdsl`, `src/app/page.uxdsl`, `src/app/typography-roles.uxdsl` |
+| `ds-button` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `ds-input` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `ds-surface` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `ds-typo` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 
 ## Value functions
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `border` | live | live | `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl`, `src/components/AppHeader.uxdsl` |
-| `color` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl` |
-| `density` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl` |
-| `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl` |
-| `radius` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl` |
-| `shadow` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AgentGuidance.uxdsl` |
-| `space` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl` |
+| `border` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
+| `color` | live | live | `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `density` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `radius` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `shadow` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
+| `space` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
 
 ## Breakpoint functions
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `lg` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
-| `md` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
-| `sm` | live | live | `src/components/AppHeader.uxdsl`, `src/components/PageToolbar.uxdsl` |
-| `xl` | live | live | `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/SurfaceGrid.uxdsl` |
-| `xs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `lg` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `md` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/AppHeader.uxdsl` |
+| `sm` | live | live | `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl` |
+| `xl` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/SurfaceGrid.uxdsl`, `src/components/ThemeShowcase.uxdsl` |
+| `xs` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+
+## Breakpoint media queries
+
+| Capability | Requires | Level | Evidence |
+| --- | --- | --- | --- |
+| `--lg` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/SideNav.uxdsl` |
+| `--md` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `--sm` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl` |
+| `--xl` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl` |
 
 ## Theme families
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `borders` | live | live | `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl`, `src/components/AppHeader.uxdsl` |
-| `breakpoints` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
-| `buttons` | live | live | `src/app/page.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
-| `colors` | live | live | `src/components/AgentGuidance.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/AppHeader.uxdsl` |
-| `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl` |
-| `fonts` | live | live | `src/app/layout.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
-| `inputs` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/DemoBorders.uxdsl`, `src/components/DemoColors.uxdsl` |
-| `modes` | live | live | `src/app/docs/theme/page.tsx`, `src/components/CodeBlock.tsx`, `src/components/ColorDocumentation.tsx` |
-| `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/layout.uxdsl` |
-| `radii` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl` |
-| `shadows` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AgentGuidance.uxdsl` |
-| `spacing` | live | live | `src/app/layout.uxdsl`, `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl` |
-| `surfaces` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
-| `typography_details` | live | live | `src/app/not-found.uxdsl`, `src/app/page.uxdsl`, `src/app/typography-roles.uxdsl` |
+| `borders` | live | live | `src/app/app.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
+| `breakpoints` | live | live | `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl`, `src/app/page.uxdsl` |
+| `buttons` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `colors` | live | live | `src/app/page.uxdsl`, `src/components/AgentGuidance.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `densities` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `fonts` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
+| `inputs` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `modes` | live | live | `src/app/docs/theme/page.tsx`, `src/components/CodeBlock.tsx`, `src/components/PaletteDocumentation.tsx` |
+| `palette` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `radii` | live | live | `src/app/app.uxdsl`, `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl` |
+| `shadows` | live | live | `src/app/app.uxdsl`, `src/app/not-found.uxdsl`, `src/app/page.uxdsl` |
+| `spacing` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/layout.uxdsl` |
+| `surfaces` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/components/AIPrompt.uxdsl` |
+| `typography_details` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/app/not-found.uxdsl` |
 
 ## Roles
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `button.contained` | live | live | `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/DemoButtons.tsx` |
-| `button.flat` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/DemoButtons.tsx`, `src/components/RuntimeEngines.tsx` |
-| `button.outlined` | live | live | `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/DemoButtons.tsx` |
-| `input.contained` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx` |
-| `input.outlined` | live | live | `src/components/CapabilityDocs.uxdsl`, `src/components/DemoBorders.uxdsl`, `src/components/DemoColors.uxdsl` |
-| `input.underline` | live | live | `src/components/InputDemo.tsx`, `src/components/RuntimeEngines.tsx` |
-| `surface.contained` | live | live | `src/app/not-found.uxdsl`, `src/components/CapabilityDocs.uxdsl`, `src/components/DemoBreakpointsCards.uxdsl` |
-| `surface.flat` | live | live | `src/components/DemoSurfaces.tsx`, `src/components/SideNav.uxdsl`, `src/components/SurfaceGrid.tsx` |
-| `surface.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/page.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `button.contained` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/CapabilityDocs.uxdsl`, `src/components/ControlLive.tsx` |
+| `button.flat` | live | live | `src/components/AIPrompt.uxdsl`, `src/components/EdgesEditor.uxdsl`, `src/components/LiveThemeHandler.uxdsl` |
+| `button.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/docs/theme/theme-page.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
+| `input.contained` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
+| `input.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/BreakpointsEditor.uxdsl`, `src/components/CapabilityDocs.uxdsl` |
+| `input.underline` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/TypographyEditor.uxdsl` |
+| `surface.contained` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/app/not-found.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
+| `surface.flat` | live | live | `src/components/ControlsEditor.tsx`, `src/components/SideNav.uxdsl`, `src/components/SurfaceGrid.tsx` |
+| `surface.outlined` | live | live | `src/app/docs/breakpoints/breakpoints.uxdsl`, `src/components/AIPrompt.uxdsl`, `src/components/BreakpointsEditor.uxdsl` |
 
 ## Interaction states
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `button.active` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx`, `src/lib/language-reference.ts` |
-| `button.focus` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.focusvisible` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `button.selected` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/DemoButtons.tsx` |
-| `input.disabled` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
-| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
-| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
-| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
-| `input.invalid` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/components/InputDocumentation.tsx` |
-| `input.readonly` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/InputDemo.tsx`, `src/lib/language-reference.ts` |
+| `button.active` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.disabled` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `button.focus` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.focusvisible` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.hover` | live | live | `src/app/docs/language/page.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `button.selected` | live | live | `src/components/ButtonDocumentation.tsx`, `src/components/ControlLive.tsx` |
+| `input.disabled` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `input.focus` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.focusvisible` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.hover` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/DensityDocumentation.tsx` |
+| `input.invalid` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
+| `input.readonly` | live | live | `src/components/agent-guides/InputGuide.tsx`, `src/components/ControlLive.tsx`, `src/components/InputDocumentation.tsx` |
 
 ## Runtime API (named in the package docs)
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
 | `analyzeResponsiveValue` | live | live | `src/components/RuntimeEngines.tsx` |
-| `applyTheme` | live | live | `src/components/ThemeContext.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `buttonComponentCss` | live | live | `src/components/DemoButtons.tsx` |
-| `buttonDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
+| `applyTheme` | live | live | `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js`, `src/runtime-sandbox/sandbox-entry.ts` |
+| `buttonComponentCss` | live | live | `src/components/ControlLive.tsx` |
+| `buttonDeclarations` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `checkThemeContrast` | live | live | `src/components/ContrastReport.tsx` |
 | `deepMergeTheme` | live | live | `src/app/docs/theme/page.tsx`, `src/components/ThemeContext.tsx` |
 | `encodeGoogleFontFamily` | live | live | `src/components/RuntimeEngines.tsx` |
-| `generateButtonCss` | live | live | `src/components/DemoButtons.tsx` |
-| `generateEdgeCss` | live | live | `src/components/DemoBorders.tsx`, `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx` |
-| `generateShadowCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoShadows.tsx`, `src/components/DemoSurfaces.tsx` |
-| `generateSurfaceCss` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoSurfaces.tsx`, `src/components/InputDemo.tsx` |
+| `generateButtonCss` | live | live | `src/components/ControlLive.tsx` |
+| `generateEdgeCss` | live | live | `src/components/EdgesEditor.tsx` |
+| `generateShadowCss` | live | live | `src/components/ShadowLive.tsx`, `src/components/ShadowsEditor.tsx` |
+| `generateSurfaceCss` | live | live | `src/components/SurfaceLive.tsx` |
 | `generateThemeCss` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/ThemeScript.tsx` |
 | `getAppliedTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `getDensityTokens` | live | live | `src/components/DemoButtons.tsx`, `src/components/DemoDensity.tsx`, `src/components/DemoSurfaces.tsx` |
-| `getToneFamilies` | live | live | `src/components/RuntimeEngines.tsx` |
+| `getDensityTokens` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/SurfaceLive.tsx` |
+| `getEdgeTokens` | live | live | `src/components/EdgeLive.tsx`, `src/components/EdgesEditor.tsx`, `src/components/SurfaceLive.tsx` |
+| `getToneFamilies` | live | live | `src/components/PaletteLive.tsx`, `src/components/RuntimeEngines.tsx`, `src/components/SurfaceLive.tsx` |
 | `googleFontsImportUrls` | live | live | `src/app/docs/theme/page.tsx`, `src/components/RuntimeEngines.tsx` |
-| `inputDeclarations` | live | live | `src/components/RuntimeEngines.tsx` |
-| `inspectButtonTheme` | live | live | `src/components/DemoButtons.tsx` |
-| `inspectEdgeTheme` | live | live | `src/components/DemoBorders.tsx` |
-| `inspectInputTheme` | live | live | `src/components/InputDemo.tsx` |
+| `inputDeclarations` | live | live | `src/components/ControlLive.tsx`, `src/components/RuntimeEngines.tsx` |
+| `inspectButtonTheme` | live | live | `src/components/ControlLive.tsx` |
+| `inspectEdgeTheme` | live | live | `src/components/EdgeLive.tsx` |
+| `inspectInputTheme` | live | live | `src/components/ControlLive.tsx` |
 | `inspectReferences` | live | live | `src/components/RuntimeEngines.tsx` |
-| `inspectResponsiveValue` | live | live | `src/components/DemoBreakpoints.tsx`, `src/components/DemoDensity.tsx`, `src/components/ResponsiveSyntaxExplainer.tsx` |
-| `inspectShadowTheme` | live | live | `src/components/DemoShadows.tsx` |
-| `inspectSurfaceTheme` | live | live | `src/components/DemoSurfaces.tsx` |
+| `inspectResponsiveValue` | live | live | `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx` |
+| `inspectShadowTheme` | live | live | `src/components/ShadowLive.tsx` |
+| `inspectSurfaceTheme` | live | live | `src/components/SurfaceLive.tsx` |
 | `loadPersistedTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
 | `resetTheme` | live | live | `src/runtime-sandbox/sandbox-entry.ts` |
-| `resolveResponsiveValue` | live | live | `src/components/DemoDensity.tsx` |
+| `resolveResponsiveValue` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
 | `resolveTheme` | live | live | `src/components/ContrastReport.tsx`, `src/components/RuntimeEngines.tsx` |
-| `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx` |
-| `responsiveEntries` | live | live | `src/components/DemoDensity.tsx` |
-| `spacingValueToCss` | live | live | `src/components/RussianDoll.tsx` |
+| `resolveTypographyRole` | live | live | `src/components/RuntimeEngines.tsx`, `src/components/TypographyLive.tsx` |
+| `responsiveEntries` | live | live | `src/components/DensityEditor.tsx`, `src/components/DensityLive.tsx`, `src/components/EdgeLive.tsx` |
+| `spacingValueToCss` | live | live | `src/components/DensityLive.tsx` |
 | `subscribeTheme` | live | live | `src/components/RuntimeLab.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
-| `surfaceDeclarations` | live | live | `src/components/DemoSurfaces.tsx` |
+| `surfaceDeclarations` | live | live | `src/components/SurfaceLive.tsx` |
 | `themeStructure` | live | live | `src/components/RuntimeEngines.tsx` |
-| `tokenValueToCss` | live | live | `src/components/RuntimeEngines.tsx` |
+| `tokenValueToCss` | live | live | `src/components/ColorCollection.tsx`, `src/components/EdgeLive.tsx`, `src/components/RuntimeEngines.tsx` |
 | `validateResponsiveExpression` | live | live | `src/components/RuntimeEngines.tsx` |
 | `validateTheme` | live | live | `src/app/docs/theme/page.tsx`, `src/components/ThemeConfigJsonEditor.tsx`, `src/components/ThemeContext.tsx` |
 
@@ -168,9 +179,9 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 
 | Capability | Requires | Level | Evidence |
 | --- | --- | --- | --- |
-| `build` | documented | documented | `src/app/docs/diagnostics/page.mdx`, `src/app/docs/introduction/page.mdx`, `src/app/docs/quick-start/page.mdx` |
+| `build` | documented | documented | `src/app/docs/diagnostics/page.mdx`, `src/app/docs/introduction/page.mdx`, `src/app/docs/language/page.tsx` |
 | `generate-entry` | documented | documented | `src/app/docs/quick-start/page.mdx`, `src/app/docs/tooling/page.mdx` |
-| `init` | documented | documented | `src/app/docs/quick-start/page.mdx`, `src/app/docs/tooling/page.mdx` |
+| `init` | documented | documented | `src/app/docs/language/page.tsx`, `src/app/docs/quick-start/page.mdx`, `src/app/docs/tooling/page.mdx` |
 | `theme` | documented | documented | `src/app/docs/accessibility/page.mdx`, `src/app/docs/introduction/page.mdx`, `src/app/docs/language/page.tsx` |
 
 ## CLI flags
@@ -184,8 +195,8 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `--exclude` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--first` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--help` | documented | documented | `src/app/docs/tooling/page.mdx` |
-| `--include-theme` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--multi` | documented | documented | `src/app/docs/tooling/page.mdx` |
+| `--no-theme` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--out` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--sourcemap` | documented | documented | `src/app/docs/tooling/page.mdx` |
 | `--src` | documented | documented | `src/app/docs/tooling/page.mdx` |
@@ -199,14 +210,14 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | --- | --- | --- | --- |
 | `.` | live | live | `package.json` |
 | `./config` | live | live | `uxdsl.config.cjs` |
-| `./engine` | live | live | `src/components/BreakpointEditor.tsx`, `src/components/ButtonDocumentation.tsx`, `src/components/DemoBorders.tsx` |
-| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/DemoBreakpoints.tsx`, `src/components/DemoDensity.tsx` |
+| `./engine` | live | live | `src/components/ColorCollection.tsx`, `src/components/ControlLive.tsx`, `src/components/ControlsEditor.tsx` |
+| `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx` |
 | `./postcss` | live | live | `package.json` |
-| `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/runtime-sandbox/sandbox-entry.ts` |
+| `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |
 | `./schema/theme.schema.json` | live | live | `uxdsl.theme.green.json` |
 | `./theme` | live | live | `src/app/docs/language/page.tsx`, `src/app/docs/theme/page.tsx`, `src/components/agent-guides/BreakpointGuide.tsx` |
 | `./theme/base.contrast-exceptions.json` | live | live | `src/components/ContrastReport.tsx` |
-| `./theme/base.json` | live | live | `src/app/docs/theme/page.tsx`, `themes.js` |
+| `./theme/base.json` | live | live | `src/app/docs/theme/page.tsx`, `src/lib/theme-download.js`, `themes.js` |
 | `./vite` | live | live | `fixtures/vite-adapter/run.js` |
 | `./webpack` | live | live | `fixtures/webpack-adapter/run.js` |
 

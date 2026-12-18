@@ -2,6 +2,6 @@
   @ds-surface(contained);
   display: grid;
   padding: density(4);
-  gap: xs(0.5rem) md(1rem);
+  gap: density(3);
 }
 .card h2 { @ds-typo(h2); }

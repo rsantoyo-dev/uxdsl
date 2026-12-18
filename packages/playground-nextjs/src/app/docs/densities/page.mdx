@@ -1,0 +1,28 @@
+import DensityEditor from '@/components/DensityEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  DensityIntro,
+  DensityScaleSection,
+  DensityUse,
+  DensityDefinition,
+  DensityRules,
+} from '@/components/DensityDocumentation'
+import { PageTitle } from '@/components/PageTitle'
+
+export const metadata = { title: 'Density' }
+
+<PageTitle title="Density" subtitle="Spacing that changes with the window: one token in the component, a size per breakpoint in the theme." />
+
+<DensityIntro />
+
+<ThemePartHere id="density">
+  <DensityEditor />
+</ThemePartHere>
+
+<DensityScaleSection />
+
+<DensityUse />
+
+<DensityDefinition />
+
+<DensityRules />

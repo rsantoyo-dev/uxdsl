@@ -55,7 +55,9 @@ const PKG = (name) => path.join(ROOT, 'packages', name);
 const postcss = require(require.resolve('postcss', { paths: [PKG('uxdsl')] }));
 const load = (rel) => require(path.join(ROOT, rel));
 
-const UXDSL_SYNTAX = /@ds-|@theme\b|\b(?:palette|density|space|color|radius|rounded|border|shadow|elevation)\(|\b(?:xs|sm|md|lg|xl)\(/; // the removed spellings stay listed so an example showing one is compiled (and must document its error)
+// The removed spellings stay listed so an example showing one is compiled (and must document its error);
+// `@media (--name)` is UXDSL too, so an example whose only UXDSL is a breakpoint media query is compiled.
+const UXDSL_SYNTAX = /@ds-|@theme\b|\b(?:palette|density|space|color|radius|rounded|border|shadow|elevation)\(|\b(?:xs|sm|md|lg|xl)\(|@media(?:[^{;]*[^\w{;-])?\(\s*--/;
 // A Sass-only construct: it sends an example whose fence is neither css nor scss through compile().
 const SASS_ONLY = /@(?:use|forward|mixin|include|function|return|each|for|if|else|while|extend|at-root|content|debug|warn|error)\b|^\s*\$[\w-]+\s*:|#\{|&/m;
 const CODE = /\bUXD_[A-Z0-9_]+/;
@@ -204,12 +206,12 @@ function statementsOf(code) {
 async function compileWithPlugin(css, theme) {
   const exported = load('packages/uxdsl/dist/plugin');
   const plugin = exported.default || exported;
-  return (await postcss([plugin({ theme: theme || {}, includeTheme: false })]).process(css, { from: undefined })).css;
+  return (await postcss([plugin({ theme: theme || {} })]).process(css, { from: undefined })).css;
 }
 
 async function compileWithPipeline(css, theme) {
   const core = load('packages/uxdsl/dist/entries/index.js');
-  const out = await core.compile({ source: css, from: DOC_EXAMPLE_FILE }, { includeTheme: false, theme: theme || {} });
+  const out = await core.compile({ source: css, from: DOC_EXAMPLE_FILE }, { theme: theme || {} });
   return typeof out === 'string' ? out : out.css;
 }
 
@@ -337,4 +339,4 @@ function discoverSurfaces() {
     || /^packages\/playground-nextjs\/src\/.*\.(tsx|mdx)$/.test(f)).sort();
 }
 
-module.exports = { ROOT, discoverSurfaces, extractMarkdown, extractJsx, collectExamples, statementsOf, routeOf, runExample, verifySurfaces, validateThemes, parseTheme };
+module.exports = { ROOT, UXDSL_SYNTAX, discoverSurfaces, extractMarkdown, extractJsx, collectExamples, statementsOf, routeOf, runExample, verifySurfaces, validateThemes, parseTheme };

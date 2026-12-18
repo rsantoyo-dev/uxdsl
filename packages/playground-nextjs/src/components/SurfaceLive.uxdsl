@@ -1,0 +1,47 @@
+/* The live pieces of /docs/surfaces (SurfaceLive.tsx). A box is a Surface role by SurfaceBox:
+   the declarations @ds-surface would write, asked to the Surface engine. The marks shared with
+   the other pages are DocLive.uxdsl. Every value is a UXDSL token, role or directive; the
+   literals left are layout. */
+
+/* The roles, field by field: a value is read whole, the table scrolls. */
+.srf__roles td,
+.srf__roles th {
+  white-space: nowrap;
+}
+
+/* Room around the box, so the row does not cut its shadow. */
+.srf__cell {
+  padding: density(3);
+}
+
+.srf__box {
+  @ds-typo(code);
+
+  display: inline-block;
+}
+
+/* The roles built on a Surface read as a sentence. */
+.srf__roles td.srf__users {
+  min-width: space(14);
+  white-space: normal;
+}
+
+/* One directive, declaration by declaration. */
+.srf__anatomy {
+  display: flex;
+  flex-direction: column;
+  gap: density(2);
+  margin-block: density(4);
+}
+
+.srf__specimen {
+  @ds-typo(code);
+
+  overflow-wrap: anywhere;
+}
+
+/* A declaration, a field and a value are read whole: the table scrolls. */
+.srf__table td,
+.srf__table th {
+  white-space: nowrap;
+}

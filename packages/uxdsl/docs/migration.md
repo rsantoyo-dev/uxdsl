@@ -125,12 +125,16 @@ What to check when you upgrade:
    `Unknown word` error: a `#{…}` in a selector, in a property name or bare in
    a value, and a `//` comment after a `;` or on a line of its own inside a
    block. Move the Sass into a `.uxdsl` file built by `uxdsl build`,
-   `compile()` or an adapter, or remove it. A PostCSS chain is no exception,
-   whatever the order of its plugins: `uxdsl/postcss` checks the stylesheet
-   before any plugin's visitors run, so `&_title` left for postcss-nested, or
-   `$gap` for postcss-simple-vars, fails as `UXD_SASS_CONTEXT`; run that plugin
-   in a PostCSS pass of its own before `uxdsl/postcss`, or move the file to
-   `.uxdsl`.
+   `compile()` or an adapter, or remove it. In a PostCSS chain, what another
+   plugin resolves in its visitors or its own `Once` — `&_title` left for
+   postcss-nested or `tailwindcss/nesting`, `$gap` for postcss-simple-vars —
+   compiles in either plugin order (a stylesheet that also holds another
+   UXDSL mistake reports its first Sass construct); a Sass construct
+   `uxdsl/postcss`'s own steps read does not, whatever the order: a token's
+   `$variable` argument (`space($n)`) or a `$variable` holding a token or a
+   responsive value (`$pad: space(2)`) fails as `UXD_SASS_CONTEXT`. Run that
+   plugin in a PostCSS pass of its own before `uxdsl/postcss`, or move the
+   file to `.uxdsl`.
 
    ```css
    .card { padding: density(2); }
@@ -142,10 +146,17 @@ What to check when you upgrade:
    at-rule (`src/partial.uxdsl:3:3` where `3:12` used to point at the token),
    or, for a value Sass copied, where it was written (a `$variable`'s
    definition).
-6. **A dotted near-miss is Dart Sass's error first.** Through `compile()`,
-   `palete(primary.main)` fails as `UXD_SASS: expected "(".` before the
-   plugin's `UXD_FUNCTION_UNKNOWN` suggestion can run: correct the spelling to
-   `palette(primary.main)`.
+6. **A dotted near-miss keeps its suggestion in a declaration's value.**
+   Through `compile()`, `color: palete(primary.main)` fails as
+   `UXD_FUNCTION_UNKNOWN: palete() is not a function CSS or UXDSL knows; did
+   you mean palette()?` at the declaration's start, as through the plugin
+   alone, also in a declaration Sass never evaluates (a mixin nothing
+   includes): correct the spelling to `palette(primary.main)`. Inside a Sass
+   function that evaluates its argument (`rgb()`, `darken()`) it fails as that
+   function's `UXD_SASS`, as `palette(primary.main)` does there. In a selector, an
+   at-rule's prelude, a variable, a mixin's argument, a `@return`, or a
+   `.scss`, `.sass` or `.css` file, Dart Sass cannot parse it and the error is
+   `UXD_SASS: expected "(".`, located at the call.
 7. **The file's extension decides how it is read.** A `.scss`, `.sass` or
    `.css` file (an entry, a `from`, a partial) reaches Dart Sass as written, so
    UXDSL's dotted tokens (`palette(primary.main)`) belong in `.uxdsl` files;
@@ -178,13 +189,18 @@ What to check when you upgrade:
    mixin, function or `%placeholder` another file defined; after regenerating,
    such a file fails as `UXD_SASS` (`Undefined variable.`, `Undefined mixin.`,
    `The target selector was not found.`), or, in three cases, compiles
-   differently without an error: a call to another file's `@function` stays in
-   the CSS as written, a value an earlier file set for a variable that another
-   file declares `!default` no longer applies, and a project `@function` named
-   like a UXDSL function (`space()`) replaces the token only in a file that
-   `@use`s its file `as *` (or `@import`s it), and in a call through the
-   namespace (`helpers.space(2)`). Give each file its own `@use` for what it
-   reads:
+   differently without an error but with a `UXD_MODULE_ISOLATION` warning: a
+   call to another file's `@function` stays in the CSS as written (warned at
+   the call's declaration); a value an earlier file set for a variable that
+   another file declares `!default` no longer applies (warned at the
+   `!default` declaration when the earlier file emits no CSS of its own, as a
+   settings file does; a module configured with `@use … with (…)` never
+   warns, unless the value is `null`); and a project `@function` named like a
+   UXDSL function (`space()`), warned at its definition when no call of the
+   build reaches it, replaces the token only in a file that `@use`s its file
+   `as *` (or `@import`s it), and in a call through the namespace
+   (`helpers.space(2)`). The CSS is Dart Sass's either way. Give each file its own
+   `@use` for what it reads:
 
    ```scss
    // src/card.uxdsl, which reads $brand from src/_variables.uxdsl
@@ -198,7 +214,10 @@ What to check when you upgrade:
    through the namespace (`variables.$brand`, `helpers.double(4px)`): a bare
    variable or mixin fails there, but a function called by its bare name
    stays in the CSS as written, and one named like a UXDSL function stays the
-   token, without an error.
+   token, without an error: the first warns `UXD_MODULE_ISOLATION`, and so
+   does the second when no call of the build reaches the function
+   (`helpers.space(2)` in one file and a bare `space(2)` meant as the token
+   warn nothing).
 
    A module that another file configures (`@use './variables' with (…)`)
    must be configured before anything loads it: put the configuring file
@@ -246,6 +265,160 @@ What to check when you upgrade:
     | `UXD_IMPORT_CYCLE` | `UXD_SASS`: `Module loop: this module is already being loaded.` through `@use`, `This file is already being loaded.` through `@import` |
     | `UXD_VARIABLE_UNDEFINED` | Through `compile()`, `UXD_SASS: Undefined variable.`; with the PostCSS plugin alone, `UXD_SASS_CONTEXT` |
     | `UXD_VARIABLE_CONTEXT` | Through `compile()`, nothing: a `$variable` declared in a rule is Sass, scoped to that rule; with the PostCSS plugin alone, `UXD_SASS_CONTEXT` |
+
+## beta.9 — the theme is emitted only at `@uxdsl theme;`
+
+A stylesheet emits the theme — the `:root` token definitions and the theme's
+Google Fonts `@import` — only where it writes `@uxdsl theme;`, itself or in a
+file it loads (FEAT-010, DEC-06, MIG-B9-20). The `includeTheme` option, the
+CLI's `includeTheme` config key and its `--include-theme`/`--no-include-theme`
+flags are removed. A stylesheet without the marker compiles exactly as it did
+with `includeTheme: false`.
+
+1. **Write the marker once, in the global stylesheet.** A single entry, a
+   Vite or webpack global `.uxdsl`, or a PostCSS-only `globals.css` that
+   relied on the default emission now carries only its own rules. Write
+   `@uxdsl theme;` once, at its top level, after the prelude (`@charset`,
+   comments, `@layer` statements, `@import`s; in a Sass entry, after its
+   `@use` rules):
+
+   ```css
+   /* the global stylesheet */
+   @uxdsl theme;
+   body { margin: 0; }
+   ```
+
+2. **A generated entry gets it from its theme file.** Run `uxdsl
+   generate-entry` again (with no arguments it re-runs each recorded
+   invocation; `build --watch` does it on the next add or remove): it writes
+   `uxdsl-theme.uxdsl` next to the entry and loads it first. Commit that file
+   with the entry. For a component entry whose CSS reads tokens another entry
+   defines, add `--no-theme`. A file of your own named `uxdsl-theme.uxdsl`
+   next to the entry is refused: rename it.
+3. **Drop the option and the flags.** Remove `includeTheme` from
+   `uxdsl.config.cjs` (top level and every `builds[]` entry — it is now an
+   error, including the top-level form in a `builds` config, which used to be
+   ignored without a word), from `compile()` calls, from `uxdsl/vite` and
+   `uxdsl/webpack` options and from `postcss.config.js`
+   (`'uxdsl/postcss': {}`). Passed to the plugin, `compile()`, Vite or
+   webpack, it warns `UXD_OPTION_REMOVED` and is ignored; the CLI flags fail
+   `build` and write nothing. The theme entry of a `builds` project writes the
+   marker; the component entries leave it out, with no key.
+4. **Read the new warning.** The CLI, `vite build` and the webpack loader warn
+   `UXD_THEME_MARKER` once per build when no stylesheet reaches the marker
+   while the CSS references `--uxdsl__` tokens (a build of plain CSS, or of
+   CSS Modules only, says nothing), or when more than one stylesheet emits the
+   theme — usually a marker in a partial several stylesheets load: keep it in
+   the one global stylesheet. The Vite dev server reports only the second
+   case; the PostCSS plugin alone neither, since it sees one file at a time.
+5. **Expect a moved comment and a new message.** In a generated entry's CSS, a
+   comment that opens the first listed file now follows the theme block, which
+   keeps its place before the first rule. The CSS Module leak error now says
+   to remove `@uxdsl theme;` from that entry. A script that reads
+   `compile()`'s result can use its new `themeEmitted` field.
+
+## beta.9 — breakpoint media queries: `@media (--<breakpoint>)`
+
+A block that applies from a breakpoint up can name the breakpoint instead of
+its width (FEAT-010, DEC-07, MIG-B9-30): `(--lg)` in an `@media` prelude
+compiles to the theme's query for `lg`, `(min-width: 1024px)` in the base
+theme, on both paths. A stylesheet whose `@media` preludes hold no `--`
+compiles to the same bytes as before; a breakpoint name written without its
+parentheses there, `@media --lg`, now fails as `UXD_BREAKPOINT_CONTEXT`.
+
+1. **Replace a hand-written query that copies a breakpoint.** An
+   `@media (min-width: 1024px)` written to match the theme's `lg` becomes
+   `@media (--lg)`, and then follows the theme when `lg` moves. Keep a
+   literal query for a deliberate local threshold (a 600px that is no
+   breakpoint): it is compiled as written. In a `.uxdsl` file the block may
+   sit inside the rule, with a directive in it; with `uxdsl/postcss` alone,
+   put the rule inside the block.
+2. **An undefined `(--name)` now fails.** A `(--name)` in an `@media`
+   prelude that is neither a breakpoint of the theme nor a top-level
+   `@custom-media` of the stylesheet used to pass through as a block no
+   browser applies; it is now `UXD_BREAKPOINT_UNKNOWN`, with a suggestion.
+   `(--xs)` (the base, which has no query) is `UXD_BREAKPOINT_CONTEXT`. With
+   `uxdsl/postcss` alone each file is compiled on its own, so a custom media
+   defined in another file is unknown there: define it in the file, or run a
+   plugin that resolves it in the same PostCSS run.
+3. **A project `@custom-media` named like a breakpoint is now applied, with
+   a warning.** `@custom-media --lg (min-width: 900px);` at the top level of
+   a stylesheet replaces the theme's `lg` for `(--lg)` in that stylesheet
+   and warns `UXD_BREAKPOINT_SHADOWED` at the definition, which stays in the
+   output. Remove it (or rename it, e.g. `--nav-wide`) to use the theme's
+   `lg`; to move `lg` everywhere, change `breakpoints.lg` in the theme. With
+   `postcss-custom-media` or `postcss-preset-env` in the chain, list
+   `uxdsl/postcss` before them.
+4. **`UXD_DIRECTIVE_CONTEXT` reads differently.** Its text no longer says
+   directives "are not responsive": it shows
+   `@media (--md) { .card { @ds-surface(…); } }`. A filter on the code is
+   unaffected; one on the old text should match the code instead.
+
+## beta.9 — a role's edge: `border` and `border-color`
+
+In a Surface, Button or Input role, `border` names a Border token (the
+edge's width and style, per breakpoint) and the new field `border-color`
+paints it; on an Input, `underline` and `underline-color` are the same pair
+for the bottom edge. The base roles are written that way (`border(1)` plus
+the color each had), so with the base theme nothing looks different. A
+project that never set a role's `border`, read one of the variables below or
+changed `borders.0`/`borders.1` has nothing to do.
+
+1. **A role's `border` written with its color: move the color to
+   `border-color`.** The directive emits `border` and then `border-color`,
+   so the role's `border-color` — the base role's when the theme gives none —
+   colors the edge. A theme that wrote
+   `"surfaces": { "contained": { "border": "2px solid palette(primary.dark)" } }`
+   gets a 2px edge in the base role's `palette(surface.dark)`. Write the two
+   fields:
+
+   ```json
+   {
+     "borders": { "2": "xs(2px solid color(gray.300))" },
+     "surfaces": {
+       "contained": { "border": "border(2)", "border-color": "palette(primary.dark)" }
+     }
+   }
+   ```
+
+   ```css
+   .card { @ds-surface(contained); }
+   ```
+
+   The same applies to a custom Surface role (it inherits `contained`'s
+   `border-color`), to the `outlined` Button's `hover` and `selected`
+   states, to the `contained` and `outlined` Inputs' `focus` and `invalid`
+   states, and to `underline` on the `underline` Input, whose color is
+   `underline-color`. A state the base role gives no `border-color`, such as
+   a `contained` Button's `hover`, still takes a whole `border` value. A
+   `border` declaration written in a stylesheet after the directive is not
+   affected.
+2. **Variables read by hand: follow the field.** The states that set only a
+   color are named after it:
+
+   | Before | Now |
+   | --- | --- |
+   | `--uxdsl__button__outlined-hover-border`, `…-selected-border` | `--uxdsl__button__outlined-hover-border-color`, `…-selected-border-color` |
+   | `--uxdsl__input__contained-focus-border`, `…-invalid-border` (and `outlined`'s) | `--uxdsl__input__contained-focus-border-color`, `…-invalid-border-color` |
+   | `--uxdsl__input__underline-focus-underline`, `…-invalid-underline` | `--uxdsl__input__underline-focus-underline-color`, `…-invalid-underline-color` |
+
+   `--uxdsl__surface__contained-border` and `--uxdsl__surface__outlined-border`
+   keep their names and now hold `var(--uxdsl__border__1)`; the color is in
+   `--uxdsl__surface__contained-border-color` and
+   `--uxdsl__surface__outlined-border-color`.
+3. **`borders.0` and `borders.1` now reach the roles.** A theme that changed
+   `borders.1` (2px from `md`, say) sees the `contained` and `outlined`
+   Surfaces, the Buttons and Inputs built on them and the `underline`
+   Input's bottom edge follow it; `flat` and the `underline` Input's other
+   three sides follow `borders.0`. To keep a role at 1px, give it a token of
+   its own (`"border": "border(hairline)"`, defined in `borders`).
+4. **Surface roles `x` and `x-border` cannot coexist**: both would produce
+   `--uxdsl__surface__x-border-color`, so the theme fails as
+   `UXD_SURFACE_NAME_COLLISION`. Rename one.
+5. **At run time**, `applyTheme` changes a `border-color` a role already
+   has, and `borders`, live; a `border-color` given to a role or state that
+   has none (`flat`, a `contained` Button's `hover`) adds a declaration, so
+   it is `UXD_THEME_STRUCTURE`: put it in the theme file and rebuild.
 
 ## Antes de actualizar (cualquier versión)
 
@@ -508,7 +681,7 @@ pasa por `src/naming.ts`), no un cambio de sintaxis del DSL — `palette()`,
 | Shadow | `--shadow-2` | `--uxdsl__shadow__2` |
 | Surface | `--surface-flat-padding` | `--uxdsl__surface__flat-padding` |
 | Button | `--button-contained-hover-bg` | `--uxdsl__button__contained-hover-bg` |
-| Input | `--input-outlined-focus-border` | `--uxdsl__input__outlined-focus-border` |
+| Input | `--input-outlined-focus-border` | `--uxdsl__input__outlined-focus-border` (desde beta.9, `--uxdsl__input__outlined-focus-border-color`: ver "beta.9 — a role's edge") |
 | Typography | `--h1-size` | `--uxdsl__typography__h1-font-size` (fase 3 de estabilidad: el sufijo es el nombre de la propiedad CSS; en beta.1 era `-size`) |
 | Font family | `--font-ui` | `--uxdsl__font__ui` |
 | Palette | `--ds__palette__primary-main` | `--uxdsl__palette__primary-main` |

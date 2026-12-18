@@ -48,12 +48,11 @@ does. Dart Sass declares Node 20.19 or later in its `engines`.
 ```javascript
 const { compile } = require('uxdsl');
 
-const { css, map, dependencies, warnings } = await compile(
+const { css, map, dependencies, warnings, themeEmitted } = await compile(
   { entry: './src/uxdsl-entry.uxdsl' },   // or { source, from? } for in-memory input
   {
     theme,               // theme override, same shape as the PostCSS plugin's `theme` option
     references,          // same shape as the PostCSS plugin's `references` option
-    includeTheme: true,  // emit the theme's :root tokens (default: true)
     to: './dist/app.css',
     sourceMap: false,    // false (default) | 'inline' | 'external'
     sourcesContent: true, // embed the original sources in the map (default: true)
@@ -74,9 +73,16 @@ const { css, map, dependencies, warnings } = await compile(
 - `theme`: the project's theme override. Its `breakpoints` family is where
   thresholds are declared — there is no separate `breakpoints` option, so
   every integration reads them from the one place. Omitted, `compile()`
-  discovers the theme file from the working directory, as the PostCSS plugin
-  does; the CLI and the adapters discover it from their own root
-  (`uxdsl/config`'s `discoverThemeAsync`) and pass the result here.
+  discovers the theme file (`uxdsl/config`'s `THEME_CANDIDATES`) in
+  `configRoot`, once per compilation and asynchronously, so a theme file may
+  export an async function. The Vite plugin and the webpack loader pass
+  their own root as `configRoot`; the CLI reads the theme file next to its
+  build config itself and passes `discoverTheme: false`. The PostCSS plugin
+  used alone discovers synchronously and refuses an async export.
+- `discoverTheme`: `false` compiles against the base theme when `theme` is
+  omitted. Default `true`; ignored with `theme`.
+- `configRoot`: the directory the theme file is discovered in. Default: the
+  working directory; ignored with `theme`.
 - `sass`: `{ silenceDeprecations?: string[], quietDeps?: boolean }`, passed to
   Dart Sass: the deprecation ids it stops reporting, and whether to silence
   the deprecations of the files it loads through a load path or `pkg:` (never
@@ -85,12 +91,31 @@ const { css, map, dependencies, warnings } = await compile(
   ignored.
 - `dependencies`: every file Dart Sass loaded, absolute — the entry (or
   `from`) first, then Sass's load order, each once, with no `sass:` module and
-  no plain-CSS `@import` target — then the theme files the plugin discovered.
+  no plain-CSS `@import` target — then the discovered theme file and the
+  local modules it requires (none with `theme` or `discoverTheme: false`).
   Safe to feed to a bundler's file-watcher.
 - `warnings`: `{ text, file?, line?, column? }[]`: Dart Sass's
-  (`UXD_SASS_WARNING`, then `UXD_FUNCTION_SHADOWED`), then the plugin's, each
+  (`UXD_SASS_WARNING`, then `UXD_FUNCTION_SHADOWED`, then
+  `UXD_MODULE_ISOLATION`), then the plugin's, each
   at the author's file, line and column when it has a position; one without
   a position is `{ text }` alone.
+- **The theme is emitted only where `@uxdsl theme;` is written**, in the
+  stylesheet or in a file it loads (`@use` of a partial that writes it, which
+  Dart Sass loads once per compilation): its `:root` blocks take the marker's
+  place and its Google Fonts `@import` leads the output. A stylesheet without
+  the marker carries only its own rules — `.card{padding:density(4)}` compiles
+  to `.card {\n  padding: var(--uxdsl__density__4);\n}` — and still checks
+  every reference against the theme. There is no option for it: a removed
+  option passed in `config` (`includeTheme`, `breakpoints`, `themeVar`,
+  `spaceVar`, `colorVar`) is ignored with one
+  `UXD_OPTION_REMOVED: the "<name>" option was removed and is ignored; …`
+  warning per call, after Dart Sass's.
+- `themeEmitted`: `true` when this compilation emitted the theme, `false`
+  when it did not. A tool that builds several stylesheets counts them from
+  it — the CLI, the Vite plugin and the webpack loader warn
+  `UXD_THEME_MARKER` when no stylesheet of a build that references tokens
+  emitted it, or more than one did — rather than from its options or a
+  `:root` search.
 - `sourceMap`: `'external'` returns the map as a JSON string in `map` and
   leaves `css` untouched — the caller adds the `sourceMappingURL` comment,
   since only it knows what the `.map` will be called. `'inline'` appends the
@@ -114,8 +139,8 @@ const { css, map, dependencies, warnings } = await compile(
   `@charset`, if there is one) — the theme's Google Fonts import first, then
   yours in the order you wrote them, then the theme's `:root`. Dart Sass
   moves an `@import` you wrote after another rule up there; nothing else is
-  reordered. `includeTheme: false` emits no theme `:root` and no theme
-  import.
+  reordered. A stylesheet without `@uxdsl theme;` has no theme `:root` and
+  no theme import.
 - The output ends with the stylesheet's last rule, and, like Dart Sass's own
   output, without a final newline. Nothing is appended after it (an earlier
   version added a `/*@uxdsl-bp*/` comment and a `#uxdsl-bp-meta` rule for a
@@ -151,8 +176,8 @@ same pipeline and is gone: `compile({ entry: fileId }, config)` or
    at-rule, is `@ds-surface(contained)` again.
 4. **The UXDSL plugin** (`src/plugin.ts`), on Dart Sass's output with
    PostCSS's default parser: the theme, the directives, responsive values,
-   token functions and the reference check. Nothing else in Sass's output
-   changes.
+   token functions, `(--<breakpoint>)` in an `@media` prelude and the
+   reference check. Nothing else in Sass's output changes.
 
 ### Everything SCSS, as Dart Sass compiles it
 
@@ -207,8 +232,9 @@ compiles to:
 ```
 
 Apart from the recorded differences of functions named like UXDSL's
-([below](#functions-named-like-uxdsls)), three things differ from plain Dart
-Sass: `compile()` removes a top-level comment whose text starts with
+([below](#functions-named-like-uxdsls)) and of `(--name)` in an `@media`
+prelude ([below](#--name-in-an-media-prelude)), three things differ from
+plain Dart Sass: `compile()` removes a top-level comment whose text starts with
 `# sourceMappingURL=`, and two things fail, a `$variable` Sass keeps as
 written ([below](#a-variable-sass-keeps-as-written)) and text Sass prints
 that is not CSS ([below](#text-sass-prints-that-is-not-css)).
@@ -287,10 +313,13 @@ a third Sass extension beside `.scss` and `.sass`:
   variable. A candidate beside the importing file wins over a load path, and
   files in different directories are never ambiguous. Each load path is
   searched as Dart Sass searches one: the URL is joined to it as written, and
-  the file system resolves its `..`. A load path that does not exist
-  therefore finds nothing, but through one that exists a `../x` that misses
-  beside its file can still be found: `<root>/node_modules/../x` is
-  `<root>/x`, as in plain Dart Sass.
+  the file system resolves its `..`. On macOS and Linux a load path that
+  does not exist therefore finds nothing, but through one that exists a
+  `../x` that misses beside its file can still be found:
+  `<root>/node_modules/../x` is `<root>/x`, as in plain Dart Sass. Windows
+  reads a `..` without the directory before it, so there a `../x` is found
+  through a load path that does not exist too, and a load path written as
+  `missing/../real` is `real`, for Dart Sass and UXDSL alike.
 - **Packages.** A package can ship `.uxdsl` partials: a bare path
   (`@use 'kit/scss/tokens'`) finds them under `node_modules`, and they `@use`
   each other relatively. `pkg:` URLs are Dart Sass's `NodePackageImporter`'s,
@@ -382,8 +411,9 @@ this changes for a project that compiled with the earlier SCSS subset.
 
 ### Functions named like UXDSL's
 
-No UXDSL name is reserved; the one exception is the Sass stage's own helper
-prefix, `uxdsl-probe-` (see the recorded differences below). A project
+No name is reserved: the names the Sass stage writes for itself are made
+afresh for each `compile()` call and reach no result, so a project's own name
+never changes the output. A project
 `@function` named like a UXDSL function — a
 token function (`space`, `palette`, …), `tone`, or a breakpoint of the
 effective theme (`md`, or a project's own `xxl`) — wins wherever Dart Sass
@@ -393,7 +423,11 @@ one `UXD_FUNCTION_SHADOWED` warning per definition, at the definition:
 build; rename it to use the token`. Rename the function to get the token
 back. Where Sass does not call the bare name, the token stays: a call
 through a namespace (`helpers.space(2)`) is the project's function and
-shadows nothing, and a bare `space(2)` in that file is the token. Sass's
+shadows nothing, and a bare `space(2)` in that file is the token. A
+definition that no call of the build reaches, bare or through a namespace,
+while a bare call in a file that does not see it keeps the token, is one
+`UXD_MODULE_ISOLATION` warning at the definition (see "Errors and
+warnings"). Sass's
 names are case-sensitive and UXDSL's are not, so after `@function space`,
 `SPACE(2)` is still UXDSL's token:
 
@@ -418,14 +452,28 @@ compiles to this, with one `UXD_FUNCTION_SHADOWED` warning at line 1:
 }
 ```
 
-Three recorded differences from plain Dart Sass, none of which warns: a
+Two recorded differences from plain Dart Sass, neither of which warns: a
 function reached under a UXDSL name only through `@forward … as <prefix>*` is
-not found, so its calls keep the token; in a build where a loaded file
+not found, so its calls keep the token; and in a build where a loaded file
 defines a function named `get-function` or `function-exists`, a call in some
 `@import`ed files keeps the token where Dart Sass calls the project's
-function; and the Sass stage names its own helper functions with the prefix
-`uxdsl-probe-`, so a project function with that prefix can change the output
-of a build that defines a function named like UXDSL's.
+function.
+
+### `(--name)` in an `@media` prelude
+
+Dart Sass keeps a custom media feature, `@media (--lg)`, as written; the
+plugin stage reads it as a breakpoint, so a renamed `.scss` that uses
+custom media compiles differently. In an `@media` prelude, `(--<bp>)` for a
+breakpoint of the effective theme becomes the query `<bp>()` emits,
+`(min-width: 1024px)` for `lg`; a top-level `@custom-media` named like a
+breakpoint replaces it in that compilation, with one
+`UXD_BREAKPOINT_SHADOWED` warning at the definition, and stays in the
+output; a `@custom-media` of any other name is left, with its uses, as
+written; any other `(--name)` fails as `UXD_BREAKPOINT_UNKNOWN`, and a
+breakpoint name outside parentheses (`@media --lg`, what Sass prints for an
+unquoted `$q: (--lg)`) as `UXD_BREAKPOINT_CONTEXT`. A dashed name inside a
+function, `var(--lg)`, is not a media feature and stays. Every other
+at-rule's prelude is left as Dart Sass prints it.
 
 ### A `$variable` Sass keeps as written
 
@@ -487,18 +535,71 @@ outside a string and a `url()`, is read as a `//` comment:
   the declaration in a mixin). `error.showSourceCode()` frames the author's
   line. On a line the map does not cover, the error names the entry with no
   line or column.
-- **A dotted near-miss** such as `palete(primary.main)` is Dart Sass's
-  `UXD_SASS: expected "(".` through `compile()`, before the plugin's
-  `UXD_FUNCTION_UNKNOWN` suggestion can run; an undotted one (`spacing(2)`)
-  keeps the suggestion.
+- **A near-miss** of a UXDSL function fails as it fails through the plugin
+  alone, with its suggestion, at the declaration's start: `spacing(2)` and,
+  in a declaration's value, the dotted `palete(primary.main)`, which Dart Sass
+  could not parse, are `UXD_FUNCTION_UNKNOWN: … did you mean …?`, and
+  `xd(primary.main)` is `UXD_BREAKPOINT_UNKNOWN`. In a declaration Sass never
+  evaluates (a mixin nothing includes, an `@if false` branch, a placeholder
+  nothing extends) the dotted call fails the same way, once the rest of the
+  build has compiled with no error. Inside a Sass function that evaluates its
+  argument (`rgb()`, `darken()`), it fails as that function's `UXD_SASS`, as
+  the canonical token does there.
+  A dotted near-miss elsewhere — in a selector, an at-rule's prelude, a variable, a mixin's
+  argument or a `@return`, after a `@function` of that name in the same file,
+  or in a `.scss`, `.sass` or `.css` file — stays Dart Sass's
+  `UXD_SASS: expected "(".`, so it never reaches the CSS unchecked:
+
+  ```scss
+  $accent: palette(primary.main);
+  .badge {
+    color: $accent;
+    border-color: palete(primary.main);  /* UXD_FUNCTION_UNKNOWN: palete() is not a function CSS or UXDSL knows; did you mean palette()? */
+  }
+  ```
 - **Warnings.** Every Sass warning is `UXD_SASS_WARNING: …` — a deprecation
   with its id in brackets (`[import]`, `[global-builtin]`, `[slash-div]`, …)
   or an `@warn`'s text — located like an error. Sass's own cap applies: five
   warnings per deprecation type, then one summary with no position
   (`UXD_SASS_WARNING: 3 repetitive deprecation warnings omitted.`).
   `sass.silenceDeprecations` silences a type and `sass.quietDeps` the
-  deprecations of the files loaded through a load path or `pkg:`; an
-  `@debug` prints nothing.
+  deprecations of the files loaded through a load path or `pkg:`. Each
+  evaluation of an `@debug`, in any file the build loads, is a warning at the
+  `@debug` rule, `UXD_SASS_WARNING: DEBUG: <its text>`, in Sass's order among
+  the others (a `@debug` in a loop warns once per iteration, and
+  `sass.quietDeps` does not silence it).
+- **Module isolation.** A file loaded with `@use` or `@forward` is its own
+  Sass module, so a member another file defines is not visible in it. Three
+  cases compile without an error, and each is one `UXD_MODULE_ISOLATION`
+  warning, with the CSS Dart Sass's: a call of another file's `@function`
+  that Dart Sass leaves in the CSS as written, at the call's declaration
+  (where `compile()` locates any other diagnostic in it; a call Sass leaves
+  as written even when the function is visible — in a custom property, an
+  at-rule's prelude, `expression()` — is never read, while an unquoted
+  `url()` whose argument holds a call is one Sass evaluates and is read; for
+  a private function, whose name starts with `-` or `_`, the fix renames it
+  first); a project `@function` named
+  like a UXDSL function that no call of the build reaches while a bare call
+  in a file that does not see it keeps the token, at the definition; and a
+  module's top-level `!default` that applies although a file evaluated
+  earlier, which emits no CSS of its own, sets the variable, at the
+  declaration (a module configured with `@use … with (…)` or
+  `@forward … with (…)` never warns, unless its value is `null`, which
+  configures nothing). They follow `UXD_FUNCTION_SHADOWED`,
+  by load order, line and column, and only a Sass stage that succeeds
+  reports them. A build with a `!default` candidate runs Dart Sass once
+  more; any other build compiles as often as without them.
+- **An error carries the warnings that came before it.** Every error
+  `compile()` rejects with has a `warnings` property, `[]` when nothing came
+  first: what `CompileResult.warnings` would have listed up to the failure,
+  in the same order and at the same positions (Dart Sass's, then
+  `UXD_FUNCTION_SHADOWED`, then `UXD_MODULE_ISOLATION`, then the plugin's;
+  no `file` for an anonymous source). A `[global-builtin]` deprecation on line 3 followed by
+  `space(999)` on line 4 rejects with the `UXD_SPACE_REFERENCE` error, whose
+  `warnings` holds the deprecation. Its class, message, `file`, `line`,
+  `column`, `code` and `sassFrame` are those it has without them. The CLI,
+  the Vite plugin and the webpack loader print or emit these warnings before
+  the error, as they print a successful compile's.
 
 ```scss
 @mixin size($name) {
@@ -535,9 +636,16 @@ adapter, or remove the Sass. Native nesting passes:
   function such as `darken(red, 10%)` (to a browser, an unknown function that
   drops the declaration), `url($img)` on a property that is not custom,
   `#{…}` inside a string, and a `$` glued to a word (`--y: a$v`).
-- In a PostCSS chain the plugin checks the stylesheet before any plugin's
-  visitors run, so postcss-nested's `&_title` and postcss-simple-vars' `$gap`
-  fail as `UXD_SASS_CONTEXT` in whichever order the plugins are listed; the
+- In a PostCSS chain, a Sass construct the plugin's own steps leave alone is
+  checked again at the end of the run, so a plugin that resolves it in its
+  visitors or in its own `Once` — postcss-nested's `&_title`,
+  `tailwindcss/nesting`'s, postcss-simple-vars' `$gap` — may be listed before
+  or after `uxdsl/postcss`, and the run gives what the two passes give when
+  they compile; with another UXDSL mistake in the stylesheet, it reports the
+  first Sass construct, as the plugin alone does. A construct the steps read
+  (`space($n)`, a `$variable` holding a token or a responsive value) still
+  fails as `UXD_SASS_CONTEXT` in either order, and so does a construct still
+  in a root of a PostCSS Document when `uxdsl/postcss`'s `Once` runs; the
   [package README](../../README.md) gives the workaround.
 - `compile()` accepts `@ds-surface (contained)`, with a space before the
   parenthesis, because restore removes it; the plugin alone refuses it

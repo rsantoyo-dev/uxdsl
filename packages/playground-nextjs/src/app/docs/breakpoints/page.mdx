@@ -1,16 +1,31 @@
-import DemoBreakpoints from '@/components/DemoBreakpoints'
-import DemoBreakpointsCards from '@/components/DemoBreakpointsCards'
-import WriteGet from '@/components/WriteGet'
-import { BreakpointRules } from '@/components/BreakpointDocumentation'
+import BreakpointsEditor from '@/components/BreakpointsEditor'
+import { ThemePartHere } from '@/components/ThemePart'
+import {
+  BreakpointIntro,
+  BreakpointScaleSection,
+  BreakpointValues,
+  BreakpointBlocks,
+  BreakpointThresholds,
+  BreakpointRules,
+} from '@/components/BreakpointDocumentation'
 import { PageTitle } from '@/components/PageTitle'
 
 export const metadata = { title: 'Breakpoints' }
 
-<PageTitle title="Breakpoints" subtitle="The theme names the widths where values step; components name the breakpoint, never the pixel width." />
+<PageTitle title="Breakpoints" subtitle="Define shared viewport widths in the theme. Use their names to change one property or a whole block of styles." />
 
-<DemoBreakpoints />
-<DemoBreakpointsCards />
+<BreakpointIntro />
 
-<WriteGet id="breakpoints" />
+<ThemePartHere id="breakpoints">
+  <BreakpointsEditor />
+</ThemePartHere>
+
+<BreakpointScaleSection />
+
+<BreakpointValues />
+
+<BreakpointBlocks />
+
+<BreakpointThresholds />
 
 <BreakpointRules />

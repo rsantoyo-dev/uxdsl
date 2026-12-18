@@ -1,3 +1,7 @@
+// The engine Buttons and Inputs share: role inheritance from a Surface,
+// responsive compilation, tone composition and one rule per interaction
+// state. buttons.ts and inputs.ts supply only their schema and defaults.
+
 import valueParser from 'postcss-value-parser';
 import { SurfaceTheme, getSurfaceTokens, surfaceDeclarations, surfaceValueToCss, requireRole } from './surfaces';
 import { parseDirectiveTokens, directiveArgumentsInner, toneError } from './directives';
@@ -27,6 +31,22 @@ export function splitSelectorList(selector: string): string[] {
   return parts;
 }
 
+/** The fields that draw an edge, in the order the cascade needs. */
+const EDGE_FIELD_ORDER = ['border', 'border-color', 'underline', 'underline-color'];
+/**
+ * A role's fields in the order its declarations are emitted: as the theme
+ * wrote them, except that the edge fields among them take cascade order
+ * within the places they hold. A shorthand (`border`, an Input's
+ * `underline`) written after its color would reset it, and `border-color`
+ * after `underline` would recolor the underline; the order of a theme's keys
+ * must not decide either.
+ */
+function orderEdgeFields(fields: string[]): string[] {
+  const edges = EDGE_FIELD_ORDER.filter(field => fields.includes(field));
+  let next = 0;
+  return fields.map(field => (EDGE_FIELD_ORDER.includes(field) ? edges[next++] : field));
+}
+
 export interface ControlRole { surface?: string; base?: Record<string, string>; states?: Record<string, Record<string, string>> }
 export interface ControlTheme extends SurfaceTheme { [key: string]: any }
 
@@ -34,18 +54,17 @@ export interface ControlTheme extends SurfaceTheme { [key: string]: any }
 export const TONE_VARIANTS = ['main', 'dark', 'contrast'] as const;
 
 /**
- * Stability phase 1 (audit T6): `tone(main|dark|contrast)` is the value
- * function a Button/Input theme value uses to say "the requested tone's
- * variant, else primary's". It compiles to exactly the fallback chain the base
- * theme used to spell out by hand:
+ * `tone(main|dark|contrast)` is the value function a Button/Input theme value
+ * uses to say "the requested tone's variant, else primary's". It compiles to
+ * the fallback chain
  *
  *   tone(dark)  ->  var(--uxdsl__button__tone-dark, var(--uxdsl__palette__primary-dark))
  *
  * and, in the per-tone variant of the same value (`<role>-tone-<family>-…`),
- * straight to that family's own variant. The literal chain is still recognised
- * for one release (deprecated): the regex substitution it relied on only ever
- * matched that exact text, which is why `states.hover.bg: 'palette(primary.dark)'`
- * never varied by tone — it was not the magic literal.
+ * straight to that family's own variant. The literal chain, written by hand,
+ * is still recognised for one release (deprecated), and only that exact text:
+ * an explicit reference such as `states.hover.bg: 'palette(primary.dark)'`
+ * never varies by tone.
  */
 export function toneReferences(value: string, family: 'input' | 'button', tone: string | null, fail: (message: string) => Error): string {
   const parsed = valueParser(value);
@@ -134,12 +153,11 @@ function compileRules(theme: ControlTheme = {}, breakpoints: BreakpointMap = { .
       // the vscode extension's completion generator can derive the exact
       // same tone list without duplicating this predicate by hand.
       //
-      // Stability phase 1 (audit T8): a per-tone variant is emitted only when
-      // the tone changes the value. Every compiled reference to one carries
-      // the untoned variable as its var() fallback, so an omitted variant
-      // resolves to exactly what the identical copy used to say — 341 of the
-      // default output's 745 declarations were such copies
-      // (`…-tone-<family>-disabled-opacity: 0.6`, eleven times over).
+      // A per-tone variant is emitted only when the tone changes the value.
+      // Every compiled reference to one carries the untoned variable as its
+      // var() fallback, so an omitted variant resolves to exactly what an
+      // identical copy would say (`…-tone-<family>-disabled-opacity: 0.6`
+      // would otherwise repeat once per tone).
       for (const tone of getToneFamilies(theme.palette)) {
         for (const [key, value] of Object.entries(style)) {
           const toned = toneReferences(value, family, tone, fail);
@@ -157,7 +175,7 @@ function generateCss(theme: ControlTheme = {}, breakpoints: BreakpointMap = { ..
 function declarations(theme: ControlTheme, role = 'contained', tone = '', size = '', radiusOverride = '', shadowOverride = '') {
   const pack = getTokens(theme)[role];
   if (!pack) throw fail(`UXD_INPUT_ROLE: Undefined ${role}.`);
-  const refs = (state: string, style: Record<string,string>) => Object.fromEntries(Object.keys(style).map(key => [properties[key], tone ? `var(${buildVarName(family, `${role}-tone-${tone}-${state}-${key}`)}, var(${buildVarName(family, `${role}-${state}-${key}`)}))` : `var(${buildVarName(family, `${role}-${state}-${key}`)})`]));
+  const refs = (state: string, style: Record<string,string>) => Object.fromEntries(orderEdgeFields(Object.keys(style)).map(key => [properties[key], tone ? `var(${buildVarName(family, `${role}-tone-${tone}-${state}-${key}`)}, var(${buildVarName(family, `${role}-${state}-${key}`)}))` : `var(${buildVarName(family, `${role}-${state}-${key}`)})`]));
   const composed = surfaceDeclarations(theme, pack.surface, tone, size, radiusOverride, shadowOverride);
   const base: Record<string,string> = { ...nativeDefaults, ...composed, ...refs('base', pack.base) };
   // An explicit radius()/shadow() override argument is a per-usage-site

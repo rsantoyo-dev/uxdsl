@@ -16,8 +16,12 @@ export function ShadowAgentGuidance() {
         <li>Verify just below, at and just above transitions, intermediate persistence, multiple consumers, states, themes, clipping, focus visibility and invalid-update recovery.</li>
       </ul>
       <p><strong>Decision rule:</strong> Choose the shared Shadow treatment in the component. Define its appearance and responsive progression in the theme. Use local CSS for intentional exceptions.</p>
-      <h3>Agent reasoning example</h3>
-      <p>For “make only this card less elevated,” inspect the actual preset values and choose an appropriate existing treatment for that card; leave the shared definition intact. For “soften shadow-2 across the product,” edit that preset, preserve its layers and references, apply the theme and inspect every affected consumer and breakpoint.</p>
+      <h3>Change one card or the whole preset?</h3>
+      <p>Check the effective theme first. In the base theme, switching one card from <code>shadow(2)</code> to
+        {' '}<code>shadow(1)</code> gives it a tighter shadow. The contained Input still uses <code>shadow(2)</code> on focus.</p>
+      <pre><code className="language-css">{`.summary-card { box-shadow: shadow(1); }`}</code></pre>
+      <p>For a shared change, edit <code>shadows[&quot;2&quot;]</code>. Keep every layer and breakpoint that should remain.
+        Check the card and focus state in both modes. A preset that becomes <code>none</code> cannot be combined with other shadows in a list.</p>
     </AgentGuidance>
   </>
 }

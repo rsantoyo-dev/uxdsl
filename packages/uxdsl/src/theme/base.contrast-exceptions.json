@@ -3,7 +3,7 @@
     "id": "canvas-identity-tone-surface",
     "tone": "surface",
     "against": "ambient",
-    "reason": "palette.surface is the page's own canvas: surface.main IS the ambient background every border and every transparent-background role is measured against. Asking for it as a tone on outlined, flat or underline — or as the focus border of a contained Input — draws the canvas color on the canvas, about 1:1 in either mode, whatever value the family holds. No color choice can fix that without giving `surface` a second, contradictory meaning as a text color, so it is a property of the role, not a color to correct. Use `surface` as a tone only on `contained`, where it is a fill with its own `contrast` on top; that text pair is measured against the role's own background and is NOT covered by this pattern."
+    "reason": "palette.surface is the page's own canvas: surface.main IS the ambient background every border and every transparent-background role is measured against. Asking for it as a tone on outlined, flat or underline — or as the focus border of a contained Input — draws the canvas color on the canvas, about 1:1 in either mode, whatever value the family holds (its `dark`, drawn as hover and selected text, reaches only 3.13:1 and 3.21:1 with the shipped values). No color choice can fix that without giving `surface` a second, contradictory meaning as a text color, so it is a property of the role, not a color to correct. Use `surface` as a tone only on `contained`, where it is a fill with its own `contrast` on top; that text pair is measured against the role's own background and is NOT covered by this pattern."
   },
   {
     "id": "canvas-identity-tone-light",

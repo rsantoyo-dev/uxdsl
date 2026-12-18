@@ -34,7 +34,7 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
         <ul>
           <li>Inspect <code>colors</code> and its families, shades and named entries. Treat shade numbers as keys, not calculated brightness or contrast guarantees.</li>
           <li>Use <code>color(token)</code> directly only when a specific color identity is intentional, such as a swatch representing that token.</li>
-          <li>Before changing a Color value, trace direct <code>color()</code> consumers, CSS variable references and runtime links from Palette. Equal hex values alone do not establish a dependency.</li>
+          <li>Before changing a Color value, trace direct <code>color()</code> consumers and the Palette roles that reference it. Equal hex values alone do not establish a dependency.</li>
           <li>Update the base Color only when all its direct and linked consumers are intended to receive the change. If the request concerns a UI role, reassign that Palette role instead.</li>
           <li>Preserve explicit references from Palette to Colors. Do not replace them with copied hex values when the link should remain active.</li>
           <li>Reuse existing Color tokens and define any required new token before referencing it. Do not create a duplicate merely to reproduce an existing value.</li>
@@ -49,7 +49,7 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
           <li>Prefer <code>palette(role.variant)</code> when styling interface roles. Confirm the role, variant and any referenced Color exist in the intended theme.</li>
           <li>Do not replace a Palette reference with a Color reference merely to reproduce the current visual result. Preserve the semantic layer when the component expresses a UI role.</li>
           <li>Reassign a Palette role when its meaning stays the same but its visual color should change. Keep components connected to the role rather than rewriting their color declarations.</li>
-          <li>Use explicit CSS variable references in JSON when a role should follow a Color token. A literal color is independent; matching a Color token’s hex value does not link them.</li>
+          <li>Write <code>color(family.shade)</code> (or <code>palette(role.variant)</code>) in the JSON when a role should follow a token, never the compiled <code>var(--uxdsl__…)</code> name. A literal color is independent; matching a Color token’s hex value does not link them.</li>
           <li>For a change limited to one component, select an appropriate existing role or a deliberate local exception. Do not reassign a shared role unless its other consumers should change.</li>
           <li>Update the Palette definition in the source theme or with an <code>applyTheme</code> patch. Review mode-specific assignments so they preserve the intended role.</li>
           <li>Verify consumers of the reassigned role, interaction states and modes. Confirm direct Color consumers remain unchanged. Check the actual foreground/background contrast; the variant name <code>contrast</code> is not automatic validation.</li>
@@ -67,19 +67,19 @@ export function ColorAgentGuidance({ topic }: { topic: Topic }) {
   color: palette(primary.contrast);
 }`}</code></pre>
       {topic === 'colors'
-        ? <p>The swatch intentionally consumes <code>blue-700</code> directly. In the JSON, <code>primary.main</code> also references that Color. Updating the Color changes both; reassigning the Palette role changes its consumers while the swatch keeps representing <code>blue-700</code>.</p>
-        : <p>The action consumes <code>primary.main</code>, which currently references <code>blue-700</code>. Reassign the role to another defined Color to update its consumers while keeping their semantic declarations intact.</p>}
+        ? <p>The swatch intentionally consumes <code>blue.700</code> directly. In the JSON, <code>primary.main</code> also references that Color. Updating the Color changes both; reassigning the Palette role changes its consumers while the swatch keeps representing <code>blue.700</code>.</p>
+        : <p>The action consumes <code>primary.main</code>, which in light mode references <code>blue.700</code>. Reassign the role to another defined Color to update its consumers while keeping their semantic declarations intact.</p>}
       <h3>Agent reasoning example</h3>
       {topic === 'palette' ? <>
-        <blockquote>Change primary actions to use the existing blue-500 color.</blockquote>
+        <blockquote>Change primary actions to use the existing blue.500 color.</blockquote>
         <ol>
-          <li>Confirm <code>blue-500</code> exists and inspect the primary role, its consumers and mode overrides.</li>
+          <li>Confirm <code>blue.500</code> exists and inspect the primary role, its consumers and mode overrides.</li>
           <li>Update <code>palette.primary.main</code> to <code>color(blue.500)</code> in the intended theme scope.</li>
-          <li>Keep components using <code>palette(primary.main)</code>; leave direct blue-700 references unchanged.</li>
+          <li>Keep components using <code>palette(primary.main)</code>; leave direct blue.700 references unchanged.</li>
           <li>Apply the theme and verify affected actions, states and modes. Recheck the contrast foreground and adjust its definition if the design requires it.</li>
         </ol>
       </> : <>
-        <blockquote>Update blue-700 across the theme, including palette roles linked to it.</blockquote>
+        <blockquote>Update blue.700 across the theme, including palette roles linked to it.</blockquote>
         <ol>
           <li>Locate <code>{'colors.blue["700"]'}</code>, its direct consumers, and palette references to it.</li>
           <li>Update the color value in the source JSON, preserving palette references rather than replacing them with copied hex values.</li>

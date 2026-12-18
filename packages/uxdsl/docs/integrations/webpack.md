@@ -24,12 +24,27 @@ loader.
   `@forward`ed or `@import`ed partial, a `.scss` file — and the discovered
   theme file are registered via `this.addDependency()` after each compile
   that succeeds, so webpack's cache and watch mode see an edit to any of
-  them. Two exceptions. A file under the `node_modules` directory webpack
-  itself is installed in: webpack's default `snapshot.managedPaths` treats it
-  as changed only when its package's version changes. And a compile that
-  fails registers only the module's own file, so fixing a partial that broke
-  it, or re-creating a partial it could not find, rebuilds once that `.uxdsl`
-  file is saved.
+  them. When discovery is on and no theme file exists yet, each name it could
+  have (`uxdsl.theme.cjs`, `uxdsl.theme.js`, `uxdsl.theme.json` under
+  `configRoot`) is registered with `this.addMissingDependency()`, so creating
+  the file rebuilds the module. A file under the `node_modules` directory
+  webpack itself is installed in is the exception: webpack's default `snapshot.managedPaths`
+  treats it as changed only when its package's version changes.
+- **Recovery after a failed compile**: a compile that fails still registers,
+  before it reports the error, every file the module's last successful
+  compile in the same compiler registered, the file the error names, and the
+  discovered theme file with the local modules it requires. So under
+  `webpack --watch` the save that fixes the failure rebuilds the module: a
+  broken partial fixed, a deleted partial created again, the theme file fixed,
+  a first build that failed included. A partial that never existed, which the
+  module `@use`s before it is created, is noticed when the module itself is
+  saved. A theme file whose own `require()` throws part-way registers only
+  the theme file.
+- **Located errors**: webpack prints a failed compile's message with its
+  paths relative to `rootContext`
+  (`styles/parts/_card.uxdsl:1:16: UXD_SASS: Expected expression.`), then
+  the frame, each line indented two spaces (Dart Sass's for a Sass error,
+  PostCSS's for a UXDSL error), and no stack.
 - **Project theme discovery**: reads `uxdsl.theme.json` /
   `uxdsl.theme.{js,cjs}` from `rootContext` automatically, the same
   way the `uxdsl` CLI does.
@@ -84,6 +99,65 @@ compiles them as written, and UXDSL's dotted tokens fail there
 for `.uxdsl` files: `compile()` runs Dart Sass itself (the `compile()` guide's
 [Sass inside `compile()`](compile.md#sass-inside-compile)).
 
+## The theme: `@uxdsl theme;` in the global `.uxdsl`
+
+The loader compiles each module on its own, and a module emits the theme —
+the `:root` token definitions and the theme's Google Fonts `@import` — only
+where it writes `@uxdsl theme;`. Write it once, at the top level of the global
+stylesheet the app imports first; every component module leaves it out and
+carries only its own rules:
+
+```css
+/* src/styles/global.uxdsl — imported once, first */
+@uxdsl theme;
+body { margin: 0; }
+```
+
+```css
+/* src/styles/panel.uxdsl — tokens only */
+.panel { @ds-surface(contained); padding: density(2); }
+```
+
+A component module alone compiles to its own rules: `.card{padding:density(4)}`
+is 47 bytes extracted by `MiniCssExtractPlugin` (no minifier). A
+`*.module.uxdsl` file is a CSS Module (css-loader's default `auto` rule):
+css-loader rejects a bare `:root` there as impure, so it never writes the
+marker. There is no option for the theme; the former `includeTheme` option is
+ignored with one `UXD_OPTION_REMOVED` warning per compilation, as are the
+other removed options.
+
+The loader counts the modules that emitted the theme and warns
+`UXD_THEME_MARKER` once per compilation, at `finishModules`, when the theme is
+defined nowhere or more than once:
+
+```text
+WARNING in UXD_THEME_MARKER: no module reaches `@uxdsl theme;`, so nothing this build writes defines the --uxdsl__ tokens its CSS references. Write `@uxdsl theme;` once, at the top level of the global stylesheet that defines them.
+WARNING in UXD_THEME_MARKER: 2 modules emit the theme (src/styles/b.uxdsl, src/styles/global.uxdsl): each reaches `@uxdsl theme;`, itself or through a file it loads. Keep the marker in the one global stylesheet that defines the tokens, not in a partial other stylesheets load.
+```
+
+- It counts every `.uxdsl` module the loader handled, the ones rebuilt and
+  the ones webpack kept (watch mode, the persistent filesystem cache): an
+  edit to a `.js` file in watch mode still warns about a missing marker.
+- "No module" is reported only when some module's CSS references a
+  `--uxdsl__` token and at least one module is not a `*.module.uxdsl`, so a
+  build of plain CSS, or one made only of CSS Modules, says nothing. "More
+  than one" is reported always.
+- The count is over the whole compilation, not per entry or chunk: a
+  multi-page app whose entries each import their own global stylesheet with
+  the marker has one emitter per entry and warns "more than one" on every
+  build. Import one shared global file from every entry to stay silent.
+- **Where the loader cannot see the whole build, it says nothing rather than
+  guess:** a child compilation (mini-css-extract-plugin with
+  `experimentalUseImportModule: false`), a loader run in `thread-loader`'s
+  workers or a bare loader runner (no compiler to count on), and a new
+  process whose persistent cache restores every `.uxdsl` module, so that the
+  loader never runs. Turbopack does not run the loader's hooks either.
+
+There is no switch to silence the warning. A project whose theme reaches the
+page another way (`generateThemeCss` rendered on the server, `applyTheme` in
+the browser, or a stylesheet another build writes) still gets the "no module"
+warning on every build: the count sees only this compilation's modules.
+
 ## Options
 
 ```js
@@ -92,7 +166,6 @@ for `.uxdsl` files: `compile()` runs Dart Sass itself (the `compile()` guide's
   options: {
     theme,            // explicit theme object — skips discovery entirely when given
     references,       // same shape as the PostCSS plugin's `references` option
-    includeTheme,      // emit (or skip) the global :root token definitions — default true
     discoverTheme,     // default true; see "Project theme" below
     configRoot,        // directory theme discovery searches from — default webpack's rootContext
     sourceMap,         // default webpack's own this.sourceMap (set from devtool); see "Source maps"

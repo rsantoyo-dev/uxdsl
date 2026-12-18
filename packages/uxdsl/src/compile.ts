@@ -11,8 +11,10 @@
 //    does: expanded style, Sass's resolution of `@use`, `@forward` and
 //    `@import`, nesting, mixins, functions and control rules, so a `.scss`
 //    project renamed to `.uxdsl` compiles to Dart Sass's CSS. A Sass failure is
-//    `UXD_SASS`, a Sass warning `UXD_SASS_WARNING`, and a project `@function`
-//    that replaces a UXDSL function `UXD_FUNCTION_SHADOWED`. The stage always
+//    `UXD_SASS`, a Sass warning `UXD_SASS_WARNING`, a project `@function`
+//    that replaces a UXDSL function `UXD_FUNCTION_SHADOWED`, and a member
+//    another file defines that a module loaded with `@use` cannot see,
+//    compiling without an error, `UXD_MODULE_ISOLATION`. The stage always
 //    produces a source map, which locates everything after it.
 // 3. restore (./sass/protect.ts): `@ds-x (…)`, as Dart Sass writes an unknown
 //    at-rule, becomes `@ds-x(…)` again.
@@ -49,11 +51,11 @@ import postcss, { Plugin, Result, Warning } from 'postcss';
 import type { RawSourceMap, SourceMapConsumer as Consumer } from 'source-map-js';
 import uxdslPlugin = require('./plugin');
 import { compileSassStage } from './sass/compile-sass';
-import type { SassStageResult } from './sass/compile-sass';
+import type { SassStageNearMiss, SassStageResult } from './sass/compile-sass';
 import { restoreDirectiveSpacing } from './sass/protect';
 import { resolveTheme } from './default-theme';
-import { discoverThemeSync } from './config';
-import { DEFAULT_BREAKPOINTS } from './ds-runtime/breakpoints';
+import { discoverThemeAsync, removedOptionsIn } from './config';
+import { DEFAULT_BREAKPOINTS } from './language';
 import { formatReferenceIssues } from './reference-core';
 import type { ReferenceIssue } from './reference-core';
 
@@ -78,15 +80,20 @@ export interface CompileInput {
 export interface CompileConfig {
   /** The theme override, the PostCSS plugin's `theme` option. Its
    * `breakpoints` family is the one source of thresholds. Omitted, the theme
-   * file is discovered from the working directory, as the plugin does. */
+   * file is discovered in `configRoot`, once per compilation; a theme file
+   * may export an async function. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   theme?: Record<string, any>;
+  /** Whether to discover the theme file when `theme` is omitted. Default
+   * `true`; `false` compiles against the base theme. Ignored with `theme`. */
+  discoverTheme?: boolean;
+  /** The directory the theme file is discovered in. Default: the working
+   * directory. Ignored with `theme`. */
+  configRoot?: string;
   /** The plugin's `references` option. An `onWarning` callback receives each
    * issue at the author's file, line and column. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   references?: Record<string, any>;
-  /** Whether this compilation emits the theme. Default `true`. */
-  includeTheme?: boolean;
   /** Where the CSS will be written: a source map's `sources` are relative to
    * its directory (to the working directory without it). */
   to?: string;
@@ -119,12 +126,18 @@ export interface CompileResult {
   map?: string;
   /** Every file Dart Sass loaded, absolute: the entry (or `from`) first, then
    * Sass's load order, each once, with no `sass:` module and no plain-CSS
-   * `@import` target; then the theme files the plugin discovered. */
+   * `@import` target; then the discovered theme file and the local modules
+   * it requires. */
   dependencies: string[];
-  /** Dart Sass's warnings (`UXD_SASS_WARNING` in Sass's order, then
-   * `UXD_FUNCTION_SHADOWED` at each definition), then the plugin's; each at
-   * the author's file, line and column when it has a position. */
+  /** Dart Sass's warnings (`UXD_SASS_WARNING` in Sass's order), then the Sass
+   * stage's (`UXD_FUNCTION_SHADOWED` at each definition, then
+   * `UXD_MODULE_ISOLATION` by load order, line and column), then the
+   * plugin's; each at the author's file, line and column when it has a
+   * position. */
   warnings: CompileWarning[];
+  /** Whether this compilation emitted the theme: its stylesheet, or a file it
+   * loads, reached `@uxdsl theme;`. */
+  themeEmitted: boolean;
 }
 
 /** How positions and the source map name an anonymous source. */
@@ -146,9 +159,22 @@ type Locate = (line: number, column?: number) => AuthorPosition | null;
 /**
  * Compiles `input` through the four stages above. Input, `sourceMap` and
  * `sass` are checked before anything is read; a failure is thrown as the
- * stage that failed reports it, at the author's position.
+ * stage that failed reports it, at the author's position, and carries
+ * `warnings`: the warnings produced before it, as `CompileResult.warnings`
+ * would list them (`[]` when there were none).
  */
 export async function compile(input: CompileInput, config: CompileConfig = {}): Promise<CompileResult> {
+  const warnings: CompileWarning[] = [];
+  try {
+    return await compileInto(warnings, input, config);
+  } catch (error) {
+    if (error && typeof error === 'object') (error as { warnings?: CompileWarning[] }).warnings = warnings;
+    throw error;
+  }
+}
+
+/** compile(), pushing each warning onto `warnings` as soon as it exists. */
+async function compileInto(warnings: CompileWarning[], input: CompileInput, config: CompileConfig): Promise<CompileResult> {
   if (!input || (typeof input.entry !== 'string' && typeof input.source !== 'string')) {
     throw new Error('uxdsl: compile() requires either { entry } or { source }.');
   }
@@ -170,34 +196,46 @@ export async function compile(input: CompileInput, config: CompileConfig = {}): 
   const anonymous = entry === undefined && input.from === undefined;
   const stageEntry = entry ?? (input.from !== undefined ? path.resolve(input.from) : path.join(process.cwd(), ANONYMOUS_FILE));
   const hidden = anonymous ? stageEntry : undefined;
+  // The one theme of this compilation: the reserved names, the plugin and
+  // `dependencies` all read it.
+  const discovered = config.theme === undefined && config.discoverTheme !== false ? await discoverThemeAsync(config.configRoot ?? process.cwd()) : null;
+  const theme = config.theme ?? discovered?.theme ?? {};
 
   let stage: SassStageResult;
   try {
     stage = compileSassStage(
       entry !== undefined ? { entry } : { entry: stageEntry, source: input.source as string },
-      { reserved: reservedNames(config.theme), sourceMap: true, sass: config.sass }
+      { reserved: reservedNames(theme), sourceMap: true, sass: config.sass }
     );
   } catch (error) {
+    const reported = (error as { warnings?: CompileWarning[] } | null)?.warnings ?? [];
+    warnings.push(...reported.map((warning) => (hidden ? hideInWarning(warning, hidden) : warning)));
     throw hidden ? hideInError(error, hidden) : error;
   }
+  warnings.push(...stage.warnings.map((warning) => (hidden ? hideInWarning(warning, hidden) : warning)));
 
   const locate = locator(stage, hidden);
   // The stage's map, chained only when a map is requested; every position is
   // located through the stage's map either way.
   const prev = sourceMap !== false ? chainable(stage.map!) : undefined;
   const sourcesContent = config.sourcesContent !== false;
-  let result: Result;
+  let result: Result | undefined;
+  // Keeps the Result the plugins warn on, for the warnings given before a failure.
+  const capture: Plugin = { postcssPlugin: 'uxdsl/capture', Once(_root, helpers) { result = helpers.result; } };
   try {
     // PostCSS's default parser, which reads Dart Sass's output as CSS and
     // rejects the text Sass printed that is not CSS, as stage 4 above
     // describes. `from` is always given (undefined for an anonymous source),
     // so PostCSS never warns that it is missing.
     result = await postcss([
+      capture,
       restoreDirectiveSpacing,
       uxdslPlugin({
-        theme: config.theme,
+        // A removed option is handed to the plugin, which reports it as
+        // UXD_OPTION_REMOVED and ignores it.
+        ...removedOptionsIn(config),
+        theme,
         references: relocatingReferences(config.references, locate, stageEntry, hidden),
-        includeTheme: config.includeTheme !== false,
       }),
       dropAnnotations,
     ]).process(stage.css, {
@@ -206,6 +244,7 @@ export async function compile(input: CompileInput, config: CompileConfig = {}): 
       map: prev ? { prev, inline: false, annotation: false, sourcesContent } : false,
     });
   } catch (error) {
+    if (result) warnings.push(...result.warnings().map((warning) => relocateWarning(warning, locate, stageEntry, hidden)));
     throw relocateError(error, stage.css, locate, stageEntry, hidden);
   }
 
@@ -223,17 +262,36 @@ export async function compile(input: CompileInput, config: CompileConfig = {}): 
   }
 
   const dependencies = stage.loadedFiles.filter((file) => file !== hidden);
-  for (const message of result.messages) {
-    const file = (message as { file?: unknown }).file;
-    if (message.type === 'dependency' && typeof file === 'string' && !dependencies.includes(file)) dependencies.push(file);
+  for (const file of discovered?.dependencies ?? []) if (!dependencies.includes(file)) dependencies.push(file);
+
+  warnings.push(...result.warnings().map((warning) => relocateWarning(warning, locate, stageEntry, hidden)));
+  // A near-miss Sass evaluated failed in the plugin above; one in a declaration
+  // Sass never evaluated reached no CSS, and fails here with the same error.
+  if (stage.nearMisses.length > 0) throw await nearMissError(stage.nearMisses[0], theme, stageEntry, hidden);
+
+  // The plugin's own message for this compilation (the last one, should a
+  // caller's PostCSS setup ever run it twice).
+  const themeMessage = [...result.messages].reverse().find((message) => message.type === 'uxdsl-theme' && message.plugin === 'uxdsl');
+  const themeEmitted = Boolean(themeMessage && (themeMessage as { emitted?: unknown }).emitted);
+  return { css, map, dependencies, warnings, themeEmitted };
+}
+
+/**
+ * The plugin's error for a near-miss call protect rewrote in a declaration
+ * Sass never evaluated: the plugin compiles the call alone as a declaration's
+ * value (inside `calc()` when it was nested in another call, as the plugin
+ * reads a nested call), and the error is moved to the author's declaration,
+ * frame included.
+ */
+async function nearMissError(miss: SassStageNearMiss, theme: CompileConfig['theme'], entry: string, hidden: string | undefined): Promise<unknown> {
+  const css = `.x{a:${miss.topLevel ? miss.call : `calc(${miss.call})`}}`;
+  const at: AuthorPosition = { file: miss.file === hidden ? undefined : miss.file, line: miss.line, column: miss.column, source: miss.source };
+  try {
+    await postcss([uxdslPlugin({ theme })]).process(css, { from: hidden ? undefined : entry });
+  } catch (error) {
+    return relocateError(error, css, () => at, entry, hidden);
   }
-
-  const warnings: CompileWarning[] = [
-    ...stage.warnings.map((warning) => (hidden ? hideInWarning(warning, hidden) : warning)),
-    ...result.warnings().map((warning) => relocateWarning(warning, locate, stageEntry, hidden)),
-  ];
-
-  return { css, map, dependencies, warnings };
+  return new Error(`uxdsl: ${at.file ?? ANONYMOUS}:${at.line}:${at.column}: ${miss.call} is not a function CSS or UXDSL knows.`);
 }
 
 // --- options -----------------------------------------------------------------
@@ -259,14 +317,12 @@ function validateSassOption(sass: unknown): void {
 }
 
 /**
- * The breakpoint names of the effective theme the plugin will compile with:
- * `theme`, or the theme file discovered from the working directory when it is
- * omitted, over the default breakpoints. They are the names, beside the token
+ * The breakpoint names of the effective theme the plugin will compile with,
+ * over the default breakpoints. They are the names, beside the token
  * functions and `tone`, that a project `@function` replaces with a warning.
  */
 function reservedNames(theme: CompileConfig['theme']): string[] {
-  const override = theme !== undefined ? theme : discoverThemeSync(process.cwd())?.theme;
-  const breakpoints = resolveTheme(override).breakpoints;
+  const breakpoints = resolveTheme(theme).breakpoints;
   const own = breakpoints && typeof breakpoints === 'object' && !Array.isArray(breakpoints) ? breakpoints : {};
   return Object.keys({ ...DEFAULT_BREAKPOINTS, ...own });
 }
@@ -521,4 +577,55 @@ function finalMap(result: Result, prev: RawSourceMap, stage: SassStageResult, op
     }
   }
   return out.toString();
+}
+
+// --- the build-level theme check ---------------------------------------------
+
+/** What one compiled stylesheet of a build says about the theme. */
+export interface ThemeEmission {
+  /** The stylesheet as a warning names it: an entry's label, or a module's path relative to the project. */
+  label: string;
+  /** compile()'s `themeEmitted` for it. */
+  themeEmitted: boolean;
+  /** Whether its CSS references a --uxdsl__ token. */
+  referencesTokens: boolean;
+  /** Whether it may carry the theme: a CSS Module cannot (`:root` is not pure there). */
+  canCarryTheme: boolean;
+}
+
+/** Whether compiled CSS references a theme token: a `var(--uxdsl__…)` outside comments. */
+export function referencesThemeTokens(css: string): boolean {
+  return /var\(\s*--uxdsl__/.test(String(css).replace(/\/\*[\s\S]*?\*\//g, ''));
+}
+
+/**
+ * The UXD_THEME_MARKER warning for one whole build, or null: more than one
+ * stylesheet emitting the theme (a marker in a partial is emitted by every
+ * stylesheet that loads the partial), or none emitting it while one references
+ * a token and one could carry the theme, which leaves that token defined
+ * nowhere. `unit` is what the host compiles one of: a CLI entry or a bundler
+ * module. `complete` is false when the host could not see every stylesheet's
+ * result, and then "none" is never reported. Labels are named in the order
+ * given.
+ */
+export function themeEmissionWarning(
+  sheets: ThemeEmission[],
+  unit: 'entry' | 'module',
+  { complete = true }: { complete?: boolean } = {},
+): { kind: 'many' | 'none'; text: string } | null {
+  const units = unit === 'entry' ? 'entries' : 'modules';
+  const emitting = sheets.filter((sheet) => sheet.themeEmitted).map((sheet) => sheet.label);
+  if (emitting.length > 1) {
+    return {
+      kind: 'many',
+      text: `UXD_THEME_MARKER: ${emitting.length} ${units} emit the theme (${emitting.join(', ')}): each reaches \`@uxdsl theme;\`, itself or through a file it loads. Keep the marker in the one global stylesheet that defines the tokens, not in a partial other stylesheets load.`,
+    };
+  }
+  if (complete && emitting.length === 0 && sheets.some((sheet) => sheet.referencesTokens) && sheets.some((sheet) => sheet.canCarryTheme)) {
+    return {
+      kind: 'none',
+      text: `UXD_THEME_MARKER: no ${unit} reaches \`@uxdsl theme;\`, so nothing this build writes defines the --uxdsl__ tokens its CSS references. Write \`@uxdsl theme;\` once, at the top level of the global stylesheet that defines them.`,
+    };
+  }
+  return null;
 }

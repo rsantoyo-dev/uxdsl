@@ -1,25 +1,22 @@
 'use client'
 
 import Link from 'next/link'
-import { Sun, Moon, Github, Package } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Sun, Moon, Github, Package, SlidersHorizontal } from 'lucide-react'
 import { UXDSLLogo } from '@/components/UXDSLLogo'
 import { useTheme } from '@/components/ThemeContext'
+import ThemeSwitch from '@/components/ThemeSwitch'
 import { GITHUB_URL, NPM_URL } from '@/lib/docs'
 
 // Inlined by next.config.js from packages/uxdsl/package.json: the version these pages document.
 const VERSION = process.env.UXDSL_VERSION || ''
 
-const THEMES = [
-  { name: 'default', title: 'Default theme (purple)' },
-  { name: 'green', title: 'Green theme' },
-  { name: 'slate', title: 'Slate theme' },
-] as const
-
 export default function AppHeader() {
-  const { isDark, currentTheme, customThemeName, switchTheme, toggleDarkMode } = useTheme()
+  const { isDark, toggleDarkMode } = useTheme()
 
+  const home = usePathname() === '/'
   return (
-    <header id="AppHeader" className="app-header">
+    <header id="AppHeader" className={home ? "app-header app-header--home" : "app-header"}>
       <div className="app-header__container">
         <div className="app-header__brand">
           <Link href="/" className="app-header__home" aria-label="UXDSL home">
@@ -34,41 +31,24 @@ export default function AppHeader() {
         </div>
 
         <nav className="app-header__links" aria-label="Site">
+          {home && <a className="app-header__link app-header__play" href="#playground">Playground</a>}
           <Link href="/docs/introduction" className="app-header__link">Docs</Link>
+          <Link href="/docs/theme" className="app-header__link" aria-label="Live theme handler">
+            <SlidersHorizontal size={18} aria-hidden="true" />
+            <span className="app-header__link-label">{home ? 'Themes' : 'Theme handler'}</span>
+          </Link>
           <a href={GITHUB_URL} className="app-header__link" target="_blank" rel="noopener noreferrer" aria-label="UXDSL on GitHub">
             <Github size={18} aria-hidden="true" />
-            <span className="app-header__link-label">GitHub</span>
+            <span className="app-header__link-label app-header__link-label--wide">GitHub</span>
           </a>
           <a href={NPM_URL} className="app-header__link" target="_blank" rel="noopener noreferrer" aria-label="uxdsl on npm">
             <Package size={18} aria-hidden="true" />
-            <span className="app-header__link-label">npm</span>
+            <span className="app-header__link-label app-header__link-label--wide">npm</span>
           </a>
         </nav>
 
         <div className="app-header__settings">
-          <div className="app-header__themes" role="group" aria-label="Site theme">
-            {THEMES.map(({ name, title }) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => switchTheme(name)}
-                title={title}
-                aria-label={title}
-                aria-pressed={currentTheme === name}
-                className={`theme-color-btn theme-color-btn--${name} ${currentTheme === name ? 'is-active' : ''}`}
-              />
-            ))}
-            {customThemeName && (
-              <button
-                type="button"
-                onClick={() => switchTheme('custom')}
-                title={`Custom: ${customThemeName}`}
-                aria-label={`Custom theme: ${customThemeName}`}
-                aria-pressed={currentTheme === 'custom'}
-                className={`theme-color-btn theme-color-btn--custom ${currentTheme === 'custom' ? 'is-active' : ''}`}
-              />
-            )}
-          </div>
+          {!home && <div className="app-header__themes"><ThemeSwitch /></div>}
           <button type="button" className="theme-toggle" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             {isDark ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>

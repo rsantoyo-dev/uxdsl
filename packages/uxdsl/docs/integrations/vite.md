@@ -96,13 +96,71 @@ nothing extra to declare for that form.
 
 Ensure your `tsconfig.json`'s `include` array covers this new file (e.g., `"include": ["src/**/*.ts", "src/**/*.d.ts"]`).
 
+## The theme: `@uxdsl theme;` in the global `.uxdsl`
+
+Each `.uxdsl` import is compiled on its own, and a module emits the theme —
+the `:root` token definitions and the theme's Google Fonts `@import` — only
+where it writes `@uxdsl theme;`. Write it once, at the top level of the global
+stylesheet the app imports first; every component module leaves it out and
+carries only its own rules:
+
+```css
+/* src/global.uxdsl — imported once, from main.js */
+@uxdsl theme;
+body { margin: 0; }
+```
+
+```css
+/* src/panel.uxdsl — tokens only */
+.panel { @ds-surface(contained); padding: density(2); }
+```
+
+A component module alone compiles to its own rules: `.card{padding:density(4)}`
+is `.card {\n  padding: var(--uxdsl__density__4);\n}` from `load()`, and 40
+bytes in a minified `vite build` asset. There is no option for it; the former
+`includeTheme` option is ignored with one `UXD_OPTION_REMOVED` warning per
+build (at `buildStart`, once per dev server), as are the other removed options.
+
+`vite build` counts the modules that emitted the theme, from each
+compilation's report, and warns `UXD_THEME_MARKER` once at the end of the
+build when the theme is defined nowhere or more than once:
+
+```text
+[plugin uxdsl] UXD_THEME_MARKER: no module reaches `@uxdsl theme;`, so nothing this build writes defines the --uxdsl__ tokens its CSS references. Write `@uxdsl theme;` once, at the top level of the global stylesheet that defines them.
+[plugin uxdsl] UXD_THEME_MARKER: 2 modules emit the theme (src/a.uxdsl, src/b.uxdsl): each reaches `@uxdsl theme;`, itself or through a file it loads. Keep the marker in the one global stylesheet that defines the tokens, not in a partial other stylesheets load.
+```
+
+- "No module" is reported only when some module's CSS references a
+  `--uxdsl__` token, so a build of plain CSS says nothing.
+- "More than one" is reported always: a marker in a partial two modules
+  `@use`, or one file imported both plainly and with `?inline` (two modules,
+  labelled `src/panel.uxdsl` and `src/panel.uxdsl?inline`). Keep the marker in
+  the file imported plainly, once.
+- The count is over the whole build, not per page: a multi-page app whose
+  pages each import their own global stylesheet with the marker has one
+  emitter per page and warns "more than one" on every build. Import one
+  shared global file from every page to stay silent.
+- Every rebuild of `vite build --watch` counts again; an SSR build counts its
+  own modules; a failed build says nothing.
+- **The dev server has no end of build**, so it cannot tell that no module
+  emitted the theme: it warns only "more than one", when the set of emitting
+  modules changes, and never "no module". It counts every module it has
+  compiled during the session until that module's file is deleted, so a
+  global file the app no longer imports, still on disk with its marker, is
+  counted until the server restarts. Run `vite build` to check for a missing
+  or repeated marker.
+
+There is no switch to silence the warning. A project whose theme reaches the
+page another way (`generateThemeCss` rendered on the server, `applyTheme` in
+the browser, or a stylesheet another build writes) still gets the "no module"
+warning from every `vite build`: the count sees only this build's modules.
+
 ## Options
 
 ```ts
 uxdsl({
   theme,             // explicit theme object — skips discovery entirely when given
   references,        // same shape as the PostCSS plugin's `references` option
-  includeTheme,       // emit (or skip) the global :root token definitions — default true
   discoverTheme,      // default true; see "Project theme" below
   configRoot,         // directory theme discovery searches from — default Vite's own project root
   sass,               // Dart Sass options, passed to compile(): { silenceDeprecations?, quietDeps? }
@@ -159,13 +217,35 @@ Every `compile()` warning reaches Vite through `this.warn()` as one line,
 `N repetitive deprecation warnings omitted.`) is its text alone. Every file
 Dart Sass loaded for the module (a `@use`d, `@forward`ed or `@import`ed
 partial, a `.scss` file, a package's file) and the discovered theme file are
-added with `addWatchFile`, so an edit to any of them recompiles it, with two
-exceptions. The dev server does not watch `node_modules` (Vite's default
-`server.watch.ignored`), so an edit to a package's file is not seen. And a
-load that fails adds no file: a partial an earlier load added stays
-watched, but one the failing load was the first to load (a new `@use`
-whose file has an error) recompiles nothing when it is fixed, until the
-`.uxdsl` file Vite imports is saved.
+added with `addWatchFile`, so an edit to any of them recompiles it. When
+discovery is on and no theme file exists yet, each name it could have
+(`uxdsl.theme.cjs`, `uxdsl.theme.js`, `uxdsl.theme.json` under `configRoot`)
+is added too, so creating the file recompiles the module, in the dev server
+and under `vite build --watch`. The dev
+server does not watch `node_modules` (Vite's default
+`server.watch.ignored`), so an edit to a package's file is not seen.
+
+A load that fails still adds, before it rethrows the error, the module's own
+file, every file its last successful load added, the file the error names,
+and the discovered theme file with the local modules it requires. An edit to
+any of them recovers:
+
+- under `vite build --watch` it starts a rebuild, a first build that failed
+  included;
+- in the dev server, the plugin's `hotUpdate` hook (Vite 6 and later) or
+  `handleHotUpdate` hook (Vite 4 and 5) adds the failed module to the
+  update. A module that loaded before gets its `update`, as for any edit; a
+  module whose first load failed, which Vite never sends an update for,
+  reloads the page through the modules that import it.
+
+A partial that never existed, which the module `@use`s before it is
+created, is noticed when the `.uxdsl` file Vite imports is saved.
+
+The error a failed load throws keeps `compile()`'s message and carries
+`loc` (`{ file, line, column }`, the file absolute) and `frame` (Dart
+Sass's for a Sass error, PostCSS's without color for a UXDSL error), in the
+dev server's error payload and in `vite build --watch`'s `ERROR` event. A
+theme error names no file and has neither.
 
 ### Dart Sass runs inside `compile()`
 

@@ -11,7 +11,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
+const { temporaryDirectory } = require('../helpers/temporary-directory');
 const path = require('node:path');
 const postcss = require('postcss');
 const csstree = require('css-tree');
@@ -21,7 +21,7 @@ const { CASES, expectedErrors, SASS_VERSION } = require('./sass-matrix.cases.js'
 const { normalize, liveSass, sassVersion, expectationFor } = require('./sass-matrix.record.js');
 
 const FIXTURES = path.join(__dirname, 'fixtures/scss-subset');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-matrix-'));
+const dir = temporaryDirectory('uxdsl-sass-matrix-');
 for (const file of fs.readdirSync(FIXTURES)) fs.copyFileSync(path.join(FIXTURES, file), path.join(dir, file));
 
 /** Everything that would make a compiled stylesheet invalid or Sass-flavoured
@@ -51,12 +51,12 @@ function problemsOf(css, { authorValue = false } = {}) {
 
 const codeOf = (message) => (/\b(UXD_[A-Z0-9_]+)\b/.exec(String(message)) || [])[1];
 
-/** compile() on a case, `includeTheme: false`: `{ css }` (normalized) or `{ error, message, located }`. */
+/** compile() on a case (no marker, so no theme): `{ css }` (normalized) or `{ error, message, located }`. */
 async function compiled(name, source) {
   const entry = path.join(dir, `${name}.uxdsl`);
   fs.writeFileSync(entry, source + '\n');
   try {
-    return { css: normalize((await core.compile({ entry }, { includeTheme: false })).css) };
+    return { css: normalize((await core.compile({ entry })).css) };
   } catch (error) {
     return { error: codeOf(error.message), message: error.message, located: /:\d+:\d+:/.test(error.message) || typeof error.line === 'number' };
   }
@@ -121,7 +121,7 @@ test('MIG-B9-10: every recorded Sass CSS is valid CSS with no Sass construct lef
 // --- compile() adds nothing to Dart Sass's output: every "sass" case that
 // compiles is compared byte for byte with live Dart Sass on the same text.
 
-const bytesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxdsl-sass-matrix-bytes-'));
+const bytesDir = temporaryDirectory('uxdsl-sass-matrix-bytes-');
 for (const file of fs.readdirSync(FIXTURES)) fs.copyFileSync(path.join(FIXTURES, file), path.join(bytesDir, file));
 const silentLogger = { warn() {}, debug() {} };
 
@@ -132,7 +132,7 @@ async function bothCompilers(name, source) {
   fs.writeFileSync(scss, source + '\n');
   fs.writeFileSync(uxdsl, source + '\n');
   const live = require('sass').compile(scss, { style: 'expanded', logger: silentLogger }).css;
-  const compiled = (await core.compile({ entry: uxdsl }, { theme: {}, includeTheme: false })).css;
+  const compiled = (await core.compile({ entry: uxdsl }, { theme: {} })).css;
   return { live, compiled };
 }
 
