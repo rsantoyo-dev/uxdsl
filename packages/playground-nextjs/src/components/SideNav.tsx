@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useBreakpoints } from '@/components/BreakpointsProvider'
 import { useNav } from '@/components/NavContext'
 
@@ -14,6 +14,19 @@ export default function SideNav({ sections = [] }: SideNavProps) {
   const pathname = usePathname()
   const { isOpen, setIsOpen } = useNav()
   const { breakpoints } = useBreakpoints()
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // The menu scrolls on its own when the list is taller than the window. Bring the current
+  // page's link into view inside it, centered, without scrolling the page.
+  useEffect(() => {
+    const menu = menuRef.current
+    const current = menu?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!menu || !current || menu.scrollHeight <= menu.clientHeight) return
+    const box = menu.getBoundingClientRect()
+    const link = current.getBoundingClientRect()
+    if (link.top >= box.top && link.bottom <= box.bottom) return
+    menu.scrollTop += link.top - box.top - (menu.clientHeight - link.height) / 2
+  }, [pathname, isOpen])
 
   // Close menu on route change
   useEffect(() => {
@@ -57,7 +70,7 @@ export default function SideNav({ sections = [] }: SideNavProps) {
         />
 
         {/* Menu Container (Drawer on mobile, Sidebar on desktop) */}
-        <div className={`side-nav__menu ${isOpen ? 'is-open' : ''}`}>
+        <div ref={menuRef} className={`side-nav__menu ${isOpen ? 'is-open' : ''}`}>
           <div className="side-nav__header">
             <div className="side-nav__title">Menu</div>
             <button className="side-nav__close" onClick={() => setIsOpen(false)} aria-label="Close menu">
