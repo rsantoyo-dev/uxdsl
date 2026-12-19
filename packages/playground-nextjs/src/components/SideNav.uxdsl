@@ -1,8 +1,8 @@
-/* SideNav Styles - CSS Driven Responsiveness - Scoped */
+/* SideNav: a drawer below the theme's lg, a sticky sidebar from lg up.
+   Rows take Density on both axes, a smaller step down the list than across it, so a long
+   list stays compact while each label keeps its room; the drawer, used by touch, takes one
+   step more vertically. The list scrolls inside its own card, never the page behind it. */
 #SideNav {
-  /* --- Base Styles (Mobile Default) --- */
-  /* Container is always present but children control visibility */
-  
   /* Backdrop - Only visible on mobile when open */
   .side-nav__backdrop {
     display: none;
@@ -32,13 +32,17 @@
     z-index: 1200; /* Above Backdrop */
     transform: translateX(-100%);
     transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    
+
     background: palette(surface.main);
     box-shadow: shadow(1);
     border: border(0);
-    padding: space(4);
+    padding: density(3);
     height: 100%;
     overflow-y: auto;
+    /* Reaching the end of the list does not hand the scroll to the page. */
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: palette(neutral.main, 0.5) transparent;
 
     &.is-open {
       display: block;
@@ -51,7 +55,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: space(4);
+    margin-bottom: density(3);
   }
 
   /* --- Shared Content Styles --- */
@@ -66,41 +70,50 @@
     border: border(0);
     cursor: pointer;
     color: palette(surface.contrast, 0.7);
-    padding: space(1);
+    padding: density(1);
   }
 
   .side-nav__section + .side-nav__section {
-    margin-top: density(4);
+    margin-top: density(3);
   }
 
+  /* A section title is a label, not a link: a smaller role in the muted palette color, its
+     text aligned with the links' text (the same inline Density as a link). */
   .side-nav__section-title {
-    @ds-typo(span);
+    @ds-typo(subtitle2);
     text-transform: uppercase;
-    opacity: 0.6;
+    color: palette(neutral.dark);
     margin: 0 0 density(1) 0;
-    padding-left: density(1);
+    padding-inline: density(3);
   }
 
   .side-nav__list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: density(0);
     display: grid;
-    gap: density(1);
+    gap: density(0);
   }
 
   .side-nav__link {
     @ds-typo(span);
-    text-decoration: none;
-    padding: density(1) density(2);
-    border-radius: radius(1);
     display: block;
-    transition: all 0.1s ease;
+    padding: density(2) density(3);
+    border-radius: radius(1);
     color: palette(surface.contrast, 0.8);
+    text-decoration: none;
+    transition: background-color 0.1s ease, color 0.1s ease;
 
+    /* A tint of the text color, so hover reads the same in light and dark mode. */
     &:hover {
-      background: palette(neutral.light);
-      color: palette(neutral.contrast);
+      background: palette(surface.contrast, 0.06);
+      color: palette(surface.contrast);
+    }
+
+    /* Drawn inside the link: the scrolling card would clip an outline drawn outside it. */
+    &:focus-visible {
+      outline: space(1) solid palette(primary.main);
+      outline-offset: calc(-1 * space(1));
     }
 
     &[aria-current="page"] {
@@ -114,7 +127,6 @@
      @ds-surface(flat): one block, because a directive applies to a whole rule, not to one
      property. (--lg) is the theme's lg query, so the sidebar follows the theme's threshold. */
   @media (--lg) {
-    /* Restore to visible and in flow on desktop */
     display: block;
     --side-nav-sticky-top: calc(space(12) + space(7)); /* Keep aligned with header + toolbar */
     position: sticky;
@@ -124,7 +136,6 @@
     align-self: start;
     margin: 0;
     max-height: calc(100vh - var(--side-nav-sticky-top) - space(3));
-    overflow-y: auto;
 
     .side-nav__burger,
     .side-nav__backdrop,
@@ -132,20 +143,31 @@
       display: none;
     }
 
+    /* The card itself scrolls when the list is taller than the window: the scrollbar sits
+       inside its rounded edge, and the card's shadow is never clipped. Its height limit is
+       the sidebar's, passed down through the nav. The directive comes first, so the
+       declarations after it adjust the role. */
+    .side-nav {
+      max-height: inherit;
+    }
+
     .side-nav__menu {
+      @ds-surface(flat);
       display: block;
       position: static;
       width: auto;
       z-index: auto;
       transform: none;
-      
-      padding: density(3);
       height: auto;
-      overflow-y: visible;
-      
-      @ds-surface(flat);
+      max-height: inherit;
+      padding: density(2) density(1);
+      scrollbar-gutter: stable;
       box-shadow: shadow(1);
       border-radius: radius(2);
+    }
+
+    .side-nav__link {
+      padding: density(1) density(3);
     }
   }
 }

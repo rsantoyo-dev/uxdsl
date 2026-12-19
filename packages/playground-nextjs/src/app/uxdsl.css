@@ -7357,10 +7357,11 @@ button.ctl__control {
   padding-inline-start: var(--uxdsl__density__4);
 }
 
-/* SideNav Styles - CSS Driven Responsiveness - Scoped */
+/* SideNav: a drawer below the theme's lg, a sticky sidebar from lg up.
+   Rows take Density on both axes, a smaller step down the list than across it, so a long
+   list stays compact while each label keeps its room; the drawer, used by touch, takes one
+   step more vertically. The list scrolls inside its own card, never the page behind it. */
 #SideNav {
-  /* --- Base Styles (Mobile Default) --- */
-  /* Container is always present but children control visibility */
   /* Backdrop - Only visible on mobile when open */
 }
 #SideNav .side-nav__backdrop {
@@ -7394,9 +7395,13 @@ button.ctl__control {
   background: var(--uxdsl__palette__surface-main);
   box-shadow: var(--uxdsl__shadow__1);
   border: var(--uxdsl__border__0);
-  padding: var(--uxdsl__space__4);
+  padding: var(--uxdsl__density__3);
   height: 100%;
   overflow-y: auto;
+  /* Reaching the end of the list does not hand the scroll to the page. */
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--uxdsl__palette__neutral-main) 50%, transparent) transparent;
 }
 #SideNav .side-nav__menu.is-open {
   display: block;
@@ -7409,7 +7414,7 @@ button.ctl__control {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--uxdsl__space__4);
+  margin-bottom: var(--uxdsl__density__3);
 }
 #SideNav {
   /* --- Shared Content Styles --- */
@@ -7436,30 +7441,34 @@ button.ctl__control {
   border: var(--uxdsl__border__0);
   cursor: pointer;
   color: color-mix(in srgb, var(--uxdsl__palette__surface-contrast) 70%, transparent);
-  padding: var(--uxdsl__space__1);
+  padding: var(--uxdsl__density__1);
 }
 #SideNav .side-nav__section + .side-nav__section {
-  margin-top: var(--uxdsl__density__4);
+  margin-top: var(--uxdsl__density__3);
+}
+#SideNav {
+  /* A section title is a label, not a link: a smaller role in the muted palette color, its
+     text aligned with the links' text (the same inline Density as a link). */
 }
 #SideNav .side-nav__section-title {
-  font-family: var(--uxdsl__typography__span-font-family);
-  font-size: var(--uxdsl__typography__span-font-size);
-  line-height: var(--uxdsl__typography__span-line-height);
-  font-weight: var(--uxdsl__typography__span-font-weight);
-  letter-spacing: var(--uxdsl__typography__span-letter-spacing);
-  margin-block-start: var(--uxdsl__typography__span-margin-block-start);
-  margin-block-end: var(--uxdsl__typography__span-margin-block-end);
+  font-family: var(--uxdsl__typography__subtitle2-font-family);
+  font-size: var(--uxdsl__typography__subtitle2-font-size);
+  line-height: var(--uxdsl__typography__subtitle2-line-height);
+  font-weight: var(--uxdsl__typography__subtitle2-font-weight);
+  letter-spacing: var(--uxdsl__typography__subtitle2-letter-spacing);
+  margin-block-start: var(--uxdsl__typography__subtitle2-margin-block-start);
+  margin-block-end: var(--uxdsl__typography__subtitle2-margin-block-end);
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--uxdsl__palette__neutral-dark);
   margin: 0 0 var(--uxdsl__density__1) 0;
-  padding-left: var(--uxdsl__density__1);
+  padding-inline: var(--uxdsl__density__3);
 }
 #SideNav .side-nav__list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: var(--uxdsl__density__0);
   display: grid;
-  gap: var(--uxdsl__density__1);
+  gap: var(--uxdsl__density__0);
 }
 #SideNav .side-nav__link {
   font-family: var(--uxdsl__typography__span-font-family);
@@ -7469,16 +7478,24 @@ button.ctl__control {
   letter-spacing: var(--uxdsl__typography__span-letter-spacing);
   margin-block-start: var(--uxdsl__typography__span-margin-block-start);
   margin-block-end: var(--uxdsl__typography__span-margin-block-end);
-  text-decoration: none;
-  padding: var(--uxdsl__density__1) var(--uxdsl__density__2);
-  border-radius: var(--uxdsl__radius__1);
   display: block;
-  transition: all 0.1s ease;
+  padding: var(--uxdsl__density__2) var(--uxdsl__density__3);
+  border-radius: var(--uxdsl__radius__1);
   color: color-mix(in srgb, var(--uxdsl__palette__surface-contrast) 80%, transparent);
+  text-decoration: none;
+  transition: background-color 0.1s ease, color 0.1s ease;
+  /* A tint of the text color, so hover reads the same in light and dark mode. */
 }
 #SideNav .side-nav__link:hover {
-  background: var(--uxdsl__palette__neutral-light);
-  color: var(--uxdsl__palette__neutral-contrast);
+  background: color-mix(in srgb, var(--uxdsl__palette__surface-contrast) 6%, transparent);
+  color: var(--uxdsl__palette__surface-contrast);
+}
+#SideNav .side-nav__link {
+  /* Drawn inside the link: the scrolling card would clip an outline drawn outside it. */
+}
+#SideNav .side-nav__link:focus-visible {
+  outline: var(--uxdsl__space__1) solid var(--uxdsl__palette__primary-main);
+  outline-offset: calc(-1 * var(--uxdsl__space__1));
 }
 #SideNav .side-nav__link[aria-current=page] {
   background: color-mix(in srgb, var(--uxdsl__palette__primary-main) 10%, transparent);
@@ -7492,7 +7509,6 @@ button.ctl__control {
 }
 @media (min-width: 1024px) {
   #SideNav {
-    /* Restore to visible and in flow on desktop */
     display: block;
     --side-nav-sticky-top: calc(var(--uxdsl__space__12) + var(--uxdsl__space__7)); /* Keep aligned with header + toolbar */
     position: sticky;
@@ -7502,30 +7518,42 @@ button.ctl__control {
     align-self: start;
     margin: 0;
     max-height: calc(100vh - var(--side-nav-sticky-top) - var(--uxdsl__space__3));
-    overflow-y: auto;
   }
   #SideNav .side-nav__burger,
   #SideNav .side-nav__backdrop,
   #SideNav .side-nav__header {
     display: none;
   }
+  #SideNav {
+    /* The card itself scrolls when the list is taller than the window: the scrollbar sits
+       inside its rounded edge, and the card's shadow is never clipped. Its height limit is
+       the sidebar's, passed down through the nav. The directive comes first, so the
+       declarations after it adjust the role. */
+  }
+  #SideNav .side-nav {
+    max-height: inherit;
+  }
   #SideNav .side-nav__menu {
-    display: block;
-    position: static;
-    width: auto;
-    z-index: auto;
-    transform: none;
-    padding: var(--uxdsl__density__3);
-    height: auto;
-    overflow-y: visible;
     padding: var(--uxdsl__surface__flat-padding);
     border-radius: var(--uxdsl__surface__flat-radius);
     background: var(--uxdsl__surface__flat-bg);
     color: var(--uxdsl__surface__flat-color);
     border: var(--uxdsl__surface__flat-border);
     box-shadow: var(--uxdsl__surface__flat-shadow);
+    display: block;
+    position: static;
+    width: auto;
+    z-index: auto;
+    transform: none;
+    height: auto;
+    max-height: inherit;
+    padding: var(--uxdsl__density__2) var(--uxdsl__density__1);
+    scrollbar-gutter: stable;
     box-shadow: var(--uxdsl__shadow__1);
     border-radius: var(--uxdsl__radius__2);
+  }
+  #SideNav .side-nav__link {
+    padding: var(--uxdsl__density__1) var(--uxdsl__density__3);
   }
 }
 
