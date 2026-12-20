@@ -49,12 +49,16 @@ test('MIG-B6-28: isValidSemver accepts stable, beta and the announced rc channel
   assert.equal(isValidSemver('not-a-version'), false);
   assert.equal(isValidSemver('1.2'), false);
   assert.equal(isValidSemver('0.5.0-alpha.1'), false);
+  assert.equal(isValidSemver('0.5.0-beta.9.1'), true, 'a patch of a beta');
+  assert.equal(isValidSemver('0.5.0-beta.9.1.2'), false);
+  assert.equal(isValidSemver('0.5.0-beta.9.dev'), false, 'the post-publish dev version is never a release');
 });
 
 test('MIG-B6-28: getChannel classifies beta/rc/stable and does not misclassify rc as beta', () => {
   assert.equal(getChannel('0.5.0-beta.6'), 'beta');
   assert.equal(getChannel('0.5.0-rc.1'), 'rc');
   assert.equal(getChannel('1.0.0'), 'stable');
+  assert.equal(getChannel('0.5.0-beta.9.1'), 'beta', 'a patch of a beta is on the beta channel: latest and beta are checked');
 });
 
 test('MIG-B6-28: bumpSemver patch/minor/major (unchanged behavior)', () => {

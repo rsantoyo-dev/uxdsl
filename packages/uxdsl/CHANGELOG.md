@@ -9,10 +9,10 @@ that have not been published to npm — the package version stays at whatever
 [`docs/migration.md`](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/migration.md)
 for a narrative migration guide covering the same ground.
 
-## Unreleased
+## 0.5.0-beta.9.1 — unreleased
 
-The patch after `0.5.0-beta.9`. No compiled CSS, theme value or diagnostic
-changes; one entry is added.
+The patch after `0.5.0-beta.9` (see `docs/releases/0.5.0-beta.9.1.md`). No
+compiled CSS, theme value or diagnostic changes; one entry is added.
 
 ### `uxdsl/next`: import `.uxdsl` files in Next.js
 

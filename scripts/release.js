@@ -27,8 +27,10 @@ const PACK_BUDGETS_KB = {
   uxdsl: 320,
 };
 
+// A prerelease is `-beta.N` or `-rc.N`, or a patch of one: `-beta.N.M`
+// (0.5.0-beta.9.1 comes after 0.5.0-beta.9 and before 0.5.0-beta.10).
 function isValidSemver(input) {
-  return /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/.test(String(input || '').trim());
+  return /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+(?:\.\d+)?)?$/.test(String(input || '').trim());
 }
 
 // MIG-B6-28: beta.6 only ever publishes latest/beta (D-6). rc/stable exist
@@ -38,8 +40,8 @@ function isValidSemver(input) {
 // release's own record, per the story's explicit instruction not to apply
 // the beta rule to every channel automatically.
 function getChannel(version) {
-  if (/-beta\.\d+$/.test(version)) return 'beta';
-  if (/-rc\.\d+$/.test(version)) return 'rc';
+  if (/-beta\.\d+(?:\.\d+)?$/.test(version)) return 'beta';
+  if (/-rc\.\d+(?:\.\d+)?$/.test(version)) return 'rc';
   return 'stable';
 }
 
