@@ -6,7 +6,7 @@ import { CliRun, CapturedFile, CssSize } from '@/components/CliCaptures'
 
 export const metadata = { title: 'Quick start' }
 
-<PageTitle title="Quick start" subtitle="One package, three commands, one file you edit." />
+<PageTitle title="Quick start" subtitle="Install UXDSL, create your first stylesheet and compile it to CSS." />
 
 <VersionLine />
 
@@ -14,11 +14,29 @@ export const metadata = { title: 'Quick start' }
 
 ## 1. Install
 
+Use Node.js 20.19 or later. UXDSL requires PostCSS 8.4.31 or later in the 8.x series. npm 7+ normally installs it for you.
+
+**Using a starter?** Check `package.json` first. If it pins an older PostCSS 8, such as `"postcss": "8.4.30"` in a Next.js starter on StackBlitz, choose **Older PostCSS 8** below to avoid `ERESOLVE`.
+
+<Tabs labels={['Standard', 'Older PostCSS 8']} ids={['install', 'postcss-conflict']}>
+<Tab>
+
 ```bash
 npm i -D uxdsl
 ```
 
-It needs Node.js 20.19 or later. `postcss` (`^8.4.31`) is a peer dependency, which npm 7 and later install for you.
+</Tab>
+<Tab>
+
+Update the project's PostCSS dependency first, then install UXDSL. These steps also resolve `ERESOLVE` if npm reports `Found: postcss@8.4.30` and UXDSL requires `^8.4.31`.
+
+```bash
+npm install "postcss@^8.4.31"
+npm i -D uxdsl
+```
+
+</Tab>
+</Tabs>
 
 ## 2. Scaffold
 

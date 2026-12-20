@@ -32,22 +32,29 @@ own, without Sass.
 
 ## Install
 
+Use Node.js 20.19 or later. UXDSL requires `postcss@^8.4.31` as a peer
+dependency. npm 7+ normally installs a compatible version automatically.
+
+**Existing projects with an older PostCSS 8 pin** should update it first.
+For example, a Next.js starter on StackBlitz with `"postcss": "8.4.30"` in
+`package.json` will hit `ERESOLVE`. Run `npm install "postcss@^8.4.31"`
+before the commands below. This allows compatible 8.x updates.
+
 ```bash
 npm i -D uxdsl
 npx uxdsl init
 npx uxdsl build
 ```
 
-`postcss` (`^8.4.31`) is a peer dependency, as for every PostCSS plugin: npm 7+ and
-Yarn install it automatically. With `--legacy-peer-deps`, pnpm in strict mode, or
-an older npm, add it yourself (`npm install -D postcss`). `vite` (`>=4`) and
+If your package manager skips peer dependencies, install PostCSS explicitly
+with `npm install -D "postcss@^8.4.31"`. `vite` (`>=4`) and
 `webpack` (`^5`) are optional peers: only the adapter you use needs its bundler.
 `npm audit` reports 0 vulnerabilities both for a fresh `npm i -D uxdsl` and
 for the lockfile this package is built and tested from (release-gate checks
 `AUDIT` and `AUDIT-lock`). `sass` (Dart Sass, the pure-JavaScript package)
 arrives with `uxdsl` as a regular dependency and is loaded only when a file is
 compiled through Dart Sass, never by the PostCSS plugin used alone
-(`uxdsl/postcss`). `uxdsl` and Dart Sass need Node 20.19 or later.
+(`uxdsl/postcss`).
 
 `init` scaffolds a `uxdsl.config.cjs`, `src/styles.uxdsl` and the generated
 entry with its `uxdsl-theme.uxdsl` (no `uxdsl.theme.json`: the default theme is

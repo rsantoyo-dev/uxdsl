@@ -31,15 +31,17 @@ standard projects, use [the CLI](cli.md) or the plugins for
 
 ## Installation
 
+`postcss@^8.4.31` is a peer dependency. npm 7+ normally installs it
+automatically. If your project pins an older PostCSS 8, follow the
+[PostCSS upgrade instructions](../../README.md#install) first.
+
 ```bash
 npm i -D uxdsl
 ```
 
-`postcss` (`^8.4.31`) is a peer dependency: npm 7+ installs it automatically; with
-`--legacy-peer-deps` or pnpm in strict mode, add it yourself. `sass` (Dart
-Sass, the pure-JavaScript package) arrives with `uxdsl` as a regular
-dependency; `compile()` loads it, and the PostCSS plugin used alone never
-does. Dart Sass declares Node 20.19 or later in its `engines`.
+UXDSL includes Dart Sass (`sass`) as a regular dependency. `compile()`
+loads it. The standalone PostCSS plugin skips Sass. Dart Sass requires
+Node.js 20.19 or later.
 
 ## API
 

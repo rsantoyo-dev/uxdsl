@@ -21,6 +21,9 @@ produce the same CSS everywhere.
 
 ## Installation
 
+If your starter pins an older PostCSS 8 such as `8.4.30`, follow the
+[PostCSS upgrade instructions](../../README.md#install) first to avoid `ERESOLVE`.
+
 ```bash
 npm i -D uxdsl
 npx uxdsl init

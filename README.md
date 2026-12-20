@@ -2,7 +2,11 @@
 
 UXDSL is a design-system-oriented CSS dialect with compiler + runtime tooling.
 
-## One package: `uxdsl` (0.5.0-beta.9: this branch's release candidate, not published yet)
+## Install [`uxdsl`](https://www.npmjs.com/package/uxdsl)
+
+Use Node.js 20.19 or later. If your project pins an older PostCSS 8 such as
+`8.4.30`, run `npm install "postcss@^8.4.31"` first to avoid `ERESOLVE`.
+See the [installation guide](packages/uxdsl/README.md#install).
 
 ```bash
 npm i -D uxdsl
