@@ -9,6 +9,49 @@ that have not been published to npm — the package version stays at whatever
 [`docs/migration.md`](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/migration.md)
 for a narrative migration guide covering the same ground.
 
+## 0.5.0-beta.9.1 — unreleased
+
+The patch after `0.5.0-beta.9` (see `docs/releases/0.5.0-beta.9.1.md`). No
+compiled CSS, theme value or diagnostic changes; one entry is added.
+
+### `uxdsl/next`: import `.uxdsl` files in Next.js
+
+`import './styles.uxdsl'` in a Next.js root layout failed: Next reads `.css`,
+`.scss` and `.sass` and refuses any other stylesheet (`Module parse failed`
+under webpack, `Unknown module type` under Turbopack). The new entry
+`uxdsl/next` exports `withUxdsl(nextConfig, options?)`:
+
+```js
+// next.config.js
+const { withUxdsl } = require('uxdsl/next');
+
+module.exports = withUxdsl({ /* the app's own config */ });
+```
+
+- A global `.uxdsl` stylesheet (with `@uxdsl theme;`) imported from the root
+  layout or `pages/_app`, and CSS Modules named `*.module.uxdsl` imported from
+  components, go through Next's own CSS pipeline with `uxdsl/webpack`
+  compiling them first: Dart Sass, then UXDSL, as everywhere else.
+- webpack (Next 13.5 and later, `--webpack` on 16): each of Next's `.scss`
+  rules gets a `.uxdsl` twin, and each `.uxdsl` request gets the query
+  `?uxdsl.css`, the path the App Router recognizes as a stylesheet when it
+  collects a server component's CSS. Turbopack (Next 15.3 and later, the
+  default of 16): `turbopack.rules` for `*.module.uxdsl` and `*.uxdsl`.
+- `next dev` follows the stylesheet, every partial it loads and the theme
+  file under both bundlers.
+- The entry's types declare `*.uxdsl` (a side-effect import) and
+  `*.module.uxdsl` (an object of class names): a `next.config.ts` that imports
+  `uxdsl/next` brings them, or `/// <reference types="uxdsl/next" />` in a
+  `.d.ts` beside a `next.config.js`.
+- The app's own config is kept: every key, its `webpack` function (run after),
+  its `turbopack.rules` (its rule for a `.uxdsl` glob wins); a config function
+  stays a function.
+
+`fixtures/next-adapter` installs the packed tarball with `next@~13.5` and
+`next@^16`, builds and serves the app under each bundler, and reads it in
+Chrome (51 checks, including a control without `withUxdsl`). See
+[`docs/integrations/next.md`](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md).
+
 ## 0.5.0-beta.9 — unreleased
 
 No `0.5.0-beta.7` was ever published. `0.5.0-beta.8` (2026-10-08) was the last

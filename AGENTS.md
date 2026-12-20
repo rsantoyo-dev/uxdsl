@@ -767,7 +767,8 @@ UXDSL is one package, `uxdsl` (`npm i -D uxdsl`; it provides the `uxdsl`
 command). Import from the entry that owns the job: `uxdsl` (`compile()`,
 `resolveTheme`, `DEFAULT_THEME`, `defineConfig`, the types), `uxdsl/postcss`
 (the plugin; `'uxdsl/postcss'` in a `postcss.config.js`), `uxdsl/vite`,
-`uxdsl/webpack`, `uxdsl/runtime` (the browser API; it does not load PostCSS),
+`uxdsl/webpack`, `uxdsl/next` (`withUxdsl(nextConfig)`: a Next.js app imports
+`.uxdsl` files directly), `uxdsl/runtime` (the browser API; it does not load PostCSS),
 `uxdsl/theme` (resolve, validate, generate, contrast — isomorphic),
 `uxdsl/language` (editor metadata and `DIAGNOSTIC_CODES`), `uxdsl/config` and
 `uxdsl/engine` (per-family engines for tooling — exempt from semver, so do
@@ -776,12 +777,18 @@ not build an application on it). The five former package names
 `uxdsl-webpack-loader`) are deprecated re-exports; do not add them to a project.
 The theme is emitted only where `@uxdsl theme;` is written — in a stylesheet
 or a file it loads — on every path: the PostCSS plugin, `compile()`, the CLI,
-`uxdsl/vite` and `uxdsl/webpack`. There is no option, config key or flag for
+`uxdsl/vite`, `uxdsl/webpack` and `uxdsl/next`. There is no option, config key or flag for
 it (the former `includeTheme` option warns `UXD_OPTION_REMOVED` and is
 ignored; the CLI's key and `--include-theme` flags are errors). Write the
 marker once, at the top level of the one global stylesheet; component sheets
 and CSS Modules leave it out and stay free of `:root` (`UXD_THEME_MARKER` for
-a misspelled, repeated or nested marker). With the PostCSS plugin alone
+a misspelled, repeated or nested marker). In Next.js, prefer
+`module.exports = withUxdsl({...})` (`uxdsl/next`) in `next.config.*`: the
+root layout imports the global `.uxdsl` (with the marker) and components
+import `*.module.uxdsl`, under webpack and Turbopack (Next 15.3 and later);
+with `next.config.js`, a `.d.ts` holding `/// <reference types="uxdsl/next" />`
+declares the imports for TypeScript. Do not import a `.uxdsl` file in Next.js
+without it: Next refuses the extension. With the PostCSS plugin alone
 (Next.js, no CLI), configure `'uxdsl/postcss': {}` and write the marker in
 the global stylesheet; that host compiles one file at a time and cannot tell
 that no file wrote it, so it does not warn. An entry `uxdsl generate-entry`

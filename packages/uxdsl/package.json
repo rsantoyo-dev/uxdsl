@@ -1,6 +1,6 @@
 {
   "name": "uxdsl",
-  "version": "0.5.0-beta.9",
+  "version": "0.5.0-beta.9.1",
   "description": "UXDSL: a CSS dialect where breakpoints belong to the theme, not to components. Compiler (PostCSS plugin), CLI, Vite plugin, Webpack loader and browser theme runtime in one package.",
   "keywords": [
     "uxdsl",
@@ -57,6 +57,10 @@
     "./webpack": {
       "types": "./dist/webpack.d.ts",
       "default": "./dist/webpack.js"
+    },
+    "./next": {
+      "types": "./dist/entries/next.d.ts",
+      "default": "./dist/entries/next.js"
     },
     "./runtime": {
       "types": "./dist/entries/runtime.d.ts",

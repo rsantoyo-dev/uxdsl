@@ -1461,6 +1461,12 @@ async function main() {
     repoNode('postcss-only', ['fixtures/mig02-nextjs-cssmodules/postcss-only.js'], 900000);
     return 'marker emits the theme; in a module it is rejected; without it no theme';
   });
+  await check('NEXT', '[tarball, Chrome] uxdsl/next: a Next.js app imports .uxdsl directly, next@~13.5 (webpack) and next@^16 (Turbopack and webpack), build and dev (fixtures/next-adapter)', () => {
+    const out = repoNode('fixtures/next-adapter', ['fixtures/next-adapter/run.js'], 1800000);
+    const pass = out.split('\n').find((line) => line.startsWith('PASS:'));
+    if (!pass) throw new Error('the fixture printed no PASS line');
+    return pass.replace(/^PASS: /, '');
+  });
 
   // --- Repository-level guarantees -----------------------------------------
   console.log('\nRepository-level guarantees (documentation and playground sources):');

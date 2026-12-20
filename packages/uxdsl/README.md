@@ -26,9 +26,13 @@ design-system engine inspired by Material UI's theme engine: Dart Sass
 compiles the SCSS, then UXDSL resolves the theme's tokens, responsive values
 and component directives in its output. Use it through its CLI
 (`uxdsl build`), the Vite plugin (`uxdsl/vite`) or the Webpack loader
-(`uxdsl/webpack`), which all run that pipeline, `compile()`. The PostCSS
-plugin (`uxdsl/postcss`, e.g. in Next.js) compiles CSS plus UXDSL on its
-own, without Sass.
+(`uxdsl/webpack`), which all run that pipeline, `compile()`. In Next.js,
+`withUxdsl` from `uxdsl/next` lets the app import `.uxdsl` files directly
+(`import './styles.uxdsl'` in the root layout, CSS Modules in components),
+through that loader, under webpack and Turbopack
+([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md)).
+The PostCSS plugin (`uxdsl/postcss`) compiles CSS plus UXDSL on its own,
+without Sass.
 
 ## Install
 
@@ -248,6 +252,7 @@ in the `compile()` guide's
 | `uxdsl/postcss` | the PostCSS plugin: `uxdsl({ theme?, references?, discoverTheme?, configRoot? })` |
 | `uxdsl/vite` | the Vite plugin ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/vite.md)) |
 | `uxdsl/webpack` | the Webpack loader ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/webpack.md)) |
+| `uxdsl/next` | `withUxdsl(nextConfig, options?)`: a Next.js app imports `.uxdsl` files, under webpack and Turbopack, and its types declare `*.uxdsl` and `*.module.uxdsl` ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md)) |
 | `uxdsl/runtime` | the browser theme API — `applyTheme`, `getAppliedTheme`, `resetTheme`, `subscribeTheme`, `loadPersistedTheme`; it does not import PostCSS |
 | `uxdsl/theme` | the theme model, isomorphic — `resolveTheme`, `deepMergeTheme`, `validateTheme`, `generateThemeCss`, `checkThemeContrast`, `googleFontsImportUrls`, `KNOWN_THEME_FAMILIES`, `DEFAULT_BREAKPOINTS` |
 | `uxdsl/language` | for editors — `resolveResponsiveValue`, `responsiveEntries`, `inspectResponsiveValue`, `validateResponsiveExpression`, `getToneFamilies`, `LANGUAGE_COMPLETIONS`, `KNOWN_CSS_FUNCTIONS`, `DIAGNOSTIC_CODES` |

@@ -1,0 +1,18 @@
+// A CSS Module this site imports directly: NextImportDemo.tsx imports it, and
+// withUxdsl (uxdsl/next, in next.config.js) compiles it in the site's own Next
+// build. The CLI's generated entry leaves it out (--exclude in the uxdsl:build
+// script), so its classes stay scoped to the component.
+.demo {
+  @ds-surface(outlined primary);
+  display: grid;
+  gap: density(1);
+}
+
+.title {
+  @ds-typo(h6);
+}
+
+.note {
+  @ds-typo(caption);
+  color: palette(neutral.dark);
+}

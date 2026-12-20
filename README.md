@@ -17,7 +17,8 @@ npx uxdsl build
 The compiler, the CLI, the Vite plugin, the Webpack loader and the browser
 theme runtime are one package, [`uxdsl`](packages/uxdsl/README.md), with one
 entry point per job: `uxdsl` (`compile()`), `uxdsl/postcss`, `uxdsl/vite`,
-`uxdsl/webpack`, `uxdsl/runtime`, `uxdsl/theme`, `uxdsl/language`,
+`uxdsl/webpack`, `uxdsl/next` (Next.js imports `.uxdsl` files:
+`withUxdsl(nextConfig)`), `uxdsl/runtime`, `uxdsl/theme`, `uxdsl/language`,
 `uxdsl/config` and `uxdsl/engine` (tooling, exempt from semver). It ships in
 `0.5.0-beta.9`, its first release under that name. `0.5.0-beta.8`
 (2026-10-08, [record](docs/releases/0.5.0-beta.8.md)) was the last release

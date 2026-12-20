@@ -54,7 +54,7 @@ const stripLineComments = (text) => text.replace(/(^|[^:\w"'`])\/\/[^\n]*/g, '$1
 
 /** `.uxdsl` sources (executed: compiled and rendered), `code` (ts/tsx/js), and every text a reader sees (`docs`). */
 function playgroundSources() {
-  const files = [...walk(`${PLAYGROUND}/src`), `${PLAYGROUND}/themes.js`, `${PLAYGROUND}/uxdsl.config.cjs`, `${PLAYGROUND}/postcss.config.js`, ...fs.readdirSync(path.join(ROOT, PLAYGROUND)).filter((f) => /^uxdsl\.theme\..*\.json$/.test(f)).map((f) => `${PLAYGROUND}/${f}`)];
+  const files = [...walk(`${PLAYGROUND}/src`), `${PLAYGROUND}/themes.js`, `${PLAYGROUND}/uxdsl.config.cjs`, `${PLAYGROUND}/postcss.config.js`, `${PLAYGROUND}/next.config.js`, ...fs.readdirSync(path.join(ROOT, PLAYGROUND)).filter((f) => /^uxdsl\.theme\..*\.json$/.test(f)).map((f) => `${PLAYGROUND}/${f}`)];
   const sources = { uxdsl: [], code: [], docs: [] };
   for (const file of files) {
     let text;

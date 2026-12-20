@@ -21,7 +21,7 @@ test('phase 4: the package is `uxdsl`, with one bin and the exports map of the 1
   assert.deepEqual(pkg.bin, { uxdsl: './bin/uxdsl.js' });
   assert.equal(pkg.sideEffects, false);
   assert.deepEqual(Object.keys(pkg.exports), [
-    '.', './postcss', './vite', './webpack', './runtime', './theme', './language', './config', './engine',
+    '.', './postcss', './vite', './webpack', './next', './runtime', './theme', './language', './config', './engine',
     './theme/base.json', './theme/base.contrast-exceptions.json', './schema/theme.schema.json', './package.json',
   ]);
   for (const [subpath, target] of Object.entries(pkg.exports)) {
@@ -60,6 +60,16 @@ test('phase 4: each subpath resolves to the module the exports map names', () =>
   assert.equal(require('uxdsl/vite').default, require('uxdsl/vite'), 'ESM default and CommonJS export are the same function');
   assert.equal(typeof require('uxdsl/webpack'), 'function');
   assert.equal(require('uxdsl/theme/base.json'), require('../src/theme/base.json'));
+});
+
+test('uxdsl/next exports withUxdsl and nothing else; its types carry the .uxdsl module declarations', () => {
+  assert.deepEqual(keys(entry('next')), ['withUxdsl']);
+  assert.equal(require('uxdsl/next').withUxdsl, entry('next').withUxdsl);
+  const types = fs.readFileSync(path.join(PKG_DIR, 'dist/entries/next.d.ts'), 'utf8');
+  assert.match(types, /^\/\/\/ <reference path="\.\.\/next-env\.d\.ts" preserve="true" \/>/);
+  const env = fs.readFileSync(path.join(PKG_DIR, 'dist/next-env.d.ts'), 'utf8');
+  assert.match(env, /declare module '\*\.module\.uxdsl'/);
+  assert.match(env, /declare module '\*\.uxdsl'/);
 });
 
 test('phase 4: the package root exports compile(), the resolved theme and defineConfig', () => {

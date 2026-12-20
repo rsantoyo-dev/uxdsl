@@ -3,6 +3,7 @@ import VersionLine from '@/components/VersionLine'
 import WriteGet from '@/components/WriteGet'
 import Tabs, { Tab } from '@/components/Tabs'
 import { CliRun, CapturedFile, CssSize } from '@/components/CliCaptures'
+import NextImportDemo from '@/components/NextImportDemo'
 
 export const metadata = { title: 'Quick start' }
 
@@ -84,11 +85,45 @@ To change a token, add `uxdsl.theme.json` next to the config with only what you 
 
 ## Your framework
 
-The CLI works with any framework. Vite and Webpack can also compile `.uxdsl` themselves, through the same pipeline; in Next.js the PostCSS plugin compiles the app's CSS (UXDSL without Sass), next to the CLI or alone.
+The CLI works with any framework. Vite, Webpack and Next.js can also compile `.uxdsl` themselves, through the same pipeline; in Next.js the PostCSS plugin can also compile the app's CSS (UXDSL without Sass), next to the CLI or alone.
 
 </div>
 
-<Tabs labels={['Next.js', 'PostCSS only', 'Vite', 'Webpack']}>
+<Tabs labels={['Next.js', 'Next.js + CLI', 'PostCSS only', 'Vite', 'Webpack']}>
+<Tab>
+
+<div className="doc-section">
+
+Next.js imports `.uxdsl` files itself once `next.config` is wrapped in `withUxdsl`, under webpack and Turbopack. No CLI process, no `postcss.config.js`:
+
+```js
+// next.config.js
+const { withUxdsl } = require('uxdsl/next')
+
+module.exports = withUxdsl({})
+```
+
+The root layout imports the one global stylesheet, which starts with `@uxdsl theme;`; a component imports its `*.module.uxdsl`:
+
+```scss
+// app/styles.uxdsl, imported once from app/layout.tsx: import './styles.uxdsl'
+@uxdsl theme;
+
+body {
+  margin: 0;
+  padding: density(4);
+}
+```
+
+With TypeScript and a `next.config.js`, one file declares the imports: `uxdsl-env.d.ts` with `/// <reference types="uxdsl/next" />` (a `next.config.ts` that imports `uxdsl/next` needs nothing). The [Next.js guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md) has the versions it supports and how it works.
+
+This site does it too: the box below is styled by a `.module.uxdsl` its component imports, compiled by `withUxdsl` in this site's own build.
+
+</div>
+
+<NextImportDemo />
+
+</Tab>
 <Tab>
 
 <div className="doc-section">
