@@ -58,6 +58,10 @@
       "types": "./dist/webpack.d.ts",
       "default": "./dist/webpack.js"
     },
+    "./next": {
+      "types": "./dist/entries/next.d.ts",
+      "default": "./dist/entries/next.js"
+    },
     "./runtime": {
       "types": "./dist/entries/runtime.d.ts",
       "default": "./dist/entries/runtime.js"

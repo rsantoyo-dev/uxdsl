@@ -434,6 +434,12 @@ emitted the theme.
 
 ## Next.js: CSS Modules written in `.uxdsl`
 
+Next.js can also import `.uxdsl` files itself — `import './styles.uxdsl'` in
+the root layout, `import styles from './card.module.uxdsl'` in a component —
+with `withUxdsl` from `uxdsl/next` in `next.config.*`, under webpack and
+Turbopack, with no CLI process ([the Next.js guide](next.md)). This section is
+the CLI's way, which needs no change to the Next config.
+
 Next.js compiles a `.module.scss` file with its own Sass, which reads UXDSL's
 dotted tokens and `color()` tokens as Sass and stops at them
 (`palette(primary.main)` is Dart Sass's `expected "("`, `color(white)` its

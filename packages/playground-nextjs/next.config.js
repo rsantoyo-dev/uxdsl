@@ -1,5 +1,6 @@
 const withMDX = require('@next/mdx')()
 const path = require('node:path')
+const { withUxdsl } = require('uxdsl/next')
 
 // The routes the site had before its information architecture was settled, and where each
 // one lives now. Permanent, so search engines and old links follow them.
@@ -56,4 +57,5 @@ const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
 };
 
-module.exports = withMDX(nextConfig);
+// withUxdsl: a component imports its *.module.uxdsl directly (src/components/NextImportDemo.tsx).
+module.exports = withMDX(withUxdsl(nextConfig));

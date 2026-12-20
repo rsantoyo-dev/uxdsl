@@ -6,7 +6,7 @@ What UXDSL can do, **derived** from its own sources (language metadata, theme-fa
 
 Levels: **live** — executed on the page (compiled `.uxdsl`, a call to the runtime API, output of the real tool); **documented** — example code or prose only; **none** — not mentioned. The detection reads source text, not rendered pages, so it is a **lower bound** on what the playground shows. A capability is a **gap** when its level is below the one it requires (`live` for nearly everything; `documented` for deprecated syntax and CLI-only options). `capability-evidence.json` in the playground records the evidence text cannot find and the gaps accepted for now.
 
-**125 capabilities · 125 shown at the level they require · 0 gaps.**
+**126 capabilities · 126 shown at the level they require · 0 gaps.**
 
 | Kind | Capabilities | live | documented | none | gaps |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ Levels: **live** — executed on the page (compiled `.uxdsl`, a call to the runt
 | Runtime API (named in the package docs) | 38 | 38 | 0 | 0 | 0 |
 | CLI commands | 4 | 0 | 4 | 0 | 0 |
 | CLI flags | 15 | 1 | 14 | 0 | 0 |
-| Package exports | 12 | 12 | 0 | 0 | 0 |
+| Package exports | 13 | 13 | 0 | 0 | 0 |
 | Diagnostics | 1 | 1 | 0 | 0 | 0 |
 
 ## Gaps
@@ -212,6 +212,7 @@ Counted on comment-stripped source. **Candidates to classify, not defects**: a `
 | `./config` | live | live | `uxdsl.config.cjs` |
 | `./engine` | live | live | `src/components/ColorCollection.tsx`, `src/components/ControlLive.tsx`, `src/components/ControlsEditor.tsx` |
 | `./language` | live | live | `src/app/docs/language/page.tsx`, `src/components/BreakpointLive.tsx`, `src/components/DensityEditor.tsx` |
+| `./next` | live | live | `next.config.js` |
 | `./postcss` | live | live | `package.json` |
 | `./runtime` | live | live | `src/components/RuntimeLab.tsx`, `src/components/ThemeContext.tsx`, `src/lib/usage-snippets.js` |
 | `./schema/theme.schema.json` | live | live | `uxdsl.theme.green.json` |
