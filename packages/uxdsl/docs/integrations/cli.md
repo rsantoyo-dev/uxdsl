@@ -722,9 +722,12 @@ document.
 | --- | --- | --- |
 | Types, completion and typo detection | `uxdsl.config.cjs` | the `// @ts-check` + `@type` header `init` writes |
 | Completion and validation of families, fields and states | the theme JSON | one `$schema` line pointing at `uxdsl/schema/theme.schema.json` |
-| Highlighting and completion | `.uxdsl` files | the `uxdsl-vscode` extension, installed from a `.vsix` built from the repository (`packages/uxdsl-vscode`, `npm run package`, then *Extensions: Install from VSIX*) |
+| Highlighting and completion | `.uxdsl` files | the `uxdsl-vscode` extension, in desktop VS Code, installed from a `.vsix` built from the repository (`packages/uxdsl-vscode`: `npm install`, `npm run package`, then *Extensions: Install from VSIX*) |
 
-The extension completes the built-in theme's roles, not your project's, and
+After installing it, run *Developer: Reload Window* and reopen any `.uxdsl`
+file that was open; the status bar then shows `UXDSL` for it. Editors in the
+browser, such as StackBlitz, cannot run the extension: it has no browser
+build. The extension completes the built-in theme's roles, not your project's, and
 has no live diagnostics. A `"files.associations": { "*.uxdsl": "scss" }`
 setting wins over it: remove the setting, or `.uxdsl` files keep opening as
 SCSS. Only VS Code has been tested; the types and the schema

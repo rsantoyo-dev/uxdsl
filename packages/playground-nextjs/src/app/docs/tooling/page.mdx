@@ -124,7 +124,7 @@ The theme is emitted only where `@uxdsl theme;` is written. One stylesheet write
 
 ## Editor support
 
-- **VS Code:** the `uxdsl-vscode` extension highlights `.uxdsl` files and completes the token functions, the breakpoint functions, the directives, and the roles, tones and sizes of the base theme (not yet a project's own roles). It does not compile or validate; the build does.
+- **VS Code:** the `uxdsl-vscode` extension highlights `.uxdsl` files and completes the token functions, the breakpoint functions, the directives, and the roles, tones and sizes of the base theme (not yet a project's own roles). It does not compile or validate; the build does. It is not on the Marketplace yet: build its `.vsix` from the repository (in `packages/uxdsl-vscode`, `npm install` then `npm run package`), install it with *Extensions: Install from VSIX...* and reload the window. It runs in desktop VS Code; editors in the browser, such as StackBlitz, cannot run it.
 - **The theme file:** `"$schema": "./node_modules/uxdsl/schema/theme.schema.json"` gives any JSON editor validation and completion of every family.
 - **The config:** `init` writes `// @ts-check` and a JSDoc type on the config object, so the editor flags a mistyped key; nothing is loaded at build time for it.
 

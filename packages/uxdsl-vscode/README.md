@@ -66,19 +66,34 @@ language a file opened in: `UXDSL`, not `SCSS`).
 
 ## Installation (from source)
 
-As of 2026-09-28, not published to the Marketplace or Open VSX (publishing
-is tracked in `docs/features/FEAT-009/MIG-B7-05-publicar-extension.md`).
-Package it yourself:
+The extension is not on the Marketplace or Open VSX (publishing is tracked
+in `docs/features/FEAT-009/MIG-B7-05-publicar-extension.md`). Package it
+yourself, in this folder of a clone of the repository:
 
 ```bash
 npm install
-npm run package        # produces uxdsl-vscode-<version>.vsix
+npm run package        # writes uxdsl-vscode-<version>.vsix in this folder
 ```
 
-Then in VS Code: Command Palette → "Extensions: Install from VSIX...", or
-`code --install-extension uxdsl-vscode-<version>.vsix`. A `.vsix` built and
-validated by CI will replace "package it yourself" once that pipeline exists
-(MIG-B7-04, FEAT-009).
+Then, in VS Code:
+
+1. Command Palette → "Extensions: Install from VSIX..." and pick that file.
+   From a terminal, `code --install-extension uxdsl-vscode-<version>.vsix`
+   does the same once "Shell Command: Install 'code' command in PATH" has
+   put `code` on the PATH.
+2. "Developer: Reload Window", then close and reopen any `.uxdsl` file that
+   was already open: an open editor keeps the language it opened in.
+3. With a `.uxdsl` file open, the status bar shows `UXDSL`. `SCSS` there
+   means a `files.associations` setting maps `*.uxdsl` to scss (see above).
+
+To remove it: Extensions view → "UXDSL Support" → Uninstall. A `.vsix` built
+and validated by CI will replace "package it yourself" once that pipeline
+exists (MIG-B7-04, FEAT-009).
+
+It runs in desktop VS Code. It has no browser build and is not on Open VSX,
+the registry editors in the browser install from, so in StackBlitz, bolt.new
+or vscode.dev `.uxdsl` files compile as usual but without this extension's
+highlighting and completion.
 
 For a consuming app, this extension is one of two mechanisms: the typed
 `uxdsl.config.cjs` that `uxdsl init` writes and the theme JSON `$schema` work
