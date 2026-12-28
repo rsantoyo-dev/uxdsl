@@ -725,7 +725,9 @@ document.
 | Highlighting and completion | `.uxdsl` files | the `uxdsl-vscode` extension, installed from a `.vsix` built from the repository (`packages/uxdsl-vscode`, `npm run package`, then *Extensions: Install from VSIX*) |
 
 The extension completes the built-in theme's roles, not your project's, and
-has no live diagnostics. Only VS Code has been tested; the types and the schema
+has no live diagnostics. A `"files.associations": { "*.uxdsl": "scss" }`
+setting wins over it: remove the setting, or `.uxdsl` files keep opening as
+SCSS. Only VS Code has been tested; the types and the schema
 are ordinary TypeScript types and JSON Schema. In a monorepo whose
 `node_modules` is hoisted, point `$schema` there
 (`../../node_modules/uxdsl/schema/theme.schema.json`) or map it once
