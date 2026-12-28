@@ -1129,8 +1129,10 @@ the same CSS but adds `[uxdsl] Theme config detected` to every build. Add
 `$schema` to a theme file the project already has or is creating. `.uxdsl`
 highlighting and completion come from the `uxdsl-vscode` extension, which is
 installed from a `.vsix` and completes the built-in default theme's roles, not
-the project's own. The "Editor support" section of `packages/uxdsl/docs/integrations/cli.md` is the
-consumer-facing reference.
+the project's own. Do not add `"files.associations": { "*.uxdsl": "scss" }`
+to a project's settings: it wins over the extension, and `.uxdsl` files then
+open as SCSS without UXDSL's grammar. The "Editor support" section of
+`packages/uxdsl/docs/integrations/cli.md` is the consumer-facing reference.
 
 ## Using this guide in another project
 

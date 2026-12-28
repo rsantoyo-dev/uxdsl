@@ -59,6 +59,10 @@ of the parts of the file that *are* valid SCSS:
 This is a real trade-off, not a strict upgrade: UXDSL-specific syntax
 (`@ds-*` directives, `xs()`/`md()` responsive functions) won't highlight or
 complete correctly under the `scss` grammar, since none of it is real SCSS.
+The association wins over this extension: with it in a workspace's or the
+user's settings, `.uxdsl` files open as SCSS even with the extension
+installed. Remove it to use the extension (the status bar shows the
+language a file opened in: `UXDSL`, not `SCSS`).
 
 ## Installation (from source)
 

@@ -1,7 +1,6 @@
 {
-  "files.associations": {
-    "*.uxdsl": "scss"
-  },
+  // .uxdsl files open in the uxdsl language of packages/uxdsl-vscode
+  // (install its .vsix); a "*.uxdsl": "scss" association would win over it.
   // Let Stylelint handle diagnostics; suppress built-in CSS/SCSS validators
   "css.validate": false,
   "scss.validate": false,
@@ -9,7 +8,7 @@
   "scss.lint.unknownAtRules": "ignore",
   "css.lint.unknownAtRules": "ignore",
   // Ensure the Stylelint VS Code extension validates these languages
-  "stylelint.validate": ["css", "scss"],
+  "stylelint.validate": ["css", "scss", "uxdsl"],
   // Optional: format on save if you have a formatter
   "editor.formatOnSave": false,
   "chat.tools.terminal.autoApprove": {
