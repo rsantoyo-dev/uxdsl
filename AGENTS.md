@@ -783,7 +783,9 @@ ignored; the CLI's key and `--include-theme` flags are errors). Write the
 marker once, at the top level of the one global stylesheet; component sheets
 and CSS Modules leave it out and stay free of `:root` (`UXD_THEME_MARKER` for
 a misspelled, repeated or nested marker). In Next.js, prefer
-`module.exports = withUxdsl({...})` (`uxdsl/next`) in `next.config.*`: the
+`module.exports = withUxdsl({...})` (`uxdsl/next`, in `uxdsl` 0.5.0-beta.9.1
+and later; an earlier one fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`, so
+check the installed version) in `next.config.*`: the
 root layout imports the global `.uxdsl` (with the marker) and components
 import `*.module.uxdsl`, under webpack and Turbopack (Next 15.3 and later);
 with `next.config.js`, a `.d.ts` holding `/// <reference types="uxdsl/next" />`
@@ -1128,7 +1130,8 @@ not resolvable from the config's directory (a global or `npx`-run CLI). Do not c
 the same CSS but adds `[uxdsl] Theme config detected` to every build. Add
 `$schema` to a theme file the project already has or is creating. `.uxdsl`
 highlighting and completion come from the `uxdsl-vscode` extension, which is
-installed from a `.vsix` and completes the built-in default theme's roles, not
+installed from a `.vsix` in desktop VS Code (it has no browser build, so
+StackBlitz and other browser editors cannot run it) and completes the built-in default theme's roles, not
 the project's own. Do not add `"files.associations": { "*.uxdsl": "scss" }`
 to a project's settings: it wins over the extension, and `.uxdsl` files then
 open as SCSS without UXDSL's grammar. The "Editor support" section of

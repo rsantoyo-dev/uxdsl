@@ -103,6 +103,8 @@ const { withUxdsl } = require('uxdsl/next')
 module.exports = withUxdsl({})
 ```
 
+`uxdsl/next` is in `uxdsl` 0.5.0-beta.9.1 and later (`npm ls uxdsl` shows the installed version). With an earlier one, Next stops at `Package subpath './next' is not defined by "exports"`: use the **Next.js + CLI** tab instead.
+
 The root layout imports the one global stylesheet, which starts with `@uxdsl theme;`; a component imports its `*.module.uxdsl`:
 
 ```scss

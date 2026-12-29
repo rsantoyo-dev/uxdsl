@@ -27,9 +27,16 @@ and then by UXDSL, exactly as the CLI and the Vite plugin compile it.
 
 ## Install
 
+`uxdsl/next` is in `uxdsl` 0.5.0-beta.9.1 and later:
+
 ```bash
 npm i -D uxdsl
 ```
+
+`npm ls uxdsl` shows the installed version. With an earlier one, loading the
+config fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` (`Package subpath './next'
+is not defined by "exports"`); that version compiles `.uxdsl` for Next.js
+through [the CLI](cli.md#nextjs-css-modules-written-in-uxdsl) instead.
 
 If the project pins an older PostCSS 8, such as `"postcss": "8.4.30"` in some
 starters, install `postcss@^8.4.31` first (see

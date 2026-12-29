@@ -252,7 +252,7 @@ in the `compile()` guide's
 | `uxdsl/postcss` | the PostCSS plugin: `uxdsl({ theme?, references?, discoverTheme?, configRoot? })` |
 | `uxdsl/vite` | the Vite plugin ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/vite.md)) |
 | `uxdsl/webpack` | the Webpack loader ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/webpack.md)) |
-| `uxdsl/next` | `withUxdsl(nextConfig, options?)`: a Next.js app imports `.uxdsl` files, under webpack and Turbopack, and its types declare `*.uxdsl` and `*.module.uxdsl` ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md)) |
+| `uxdsl/next` | `withUxdsl(nextConfig, options?)`: a Next.js app imports `.uxdsl` files, under webpack and Turbopack, and its types declare `*.uxdsl` and `*.module.uxdsl`; from 0.5.0-beta.9.1 ([guide](https://github.com/rsantoyo-dev/uxdsl/blob/main/packages/uxdsl/docs/integrations/next.md)) |
 | `uxdsl/runtime` | the browser theme API — `applyTheme`, `getAppliedTheme`, `resetTheme`, `subscribeTheme`, `loadPersistedTheme`; it does not import PostCSS |
 | `uxdsl/theme` | the theme model, isomorphic — `resolveTheme`, `deepMergeTheme`, `validateTheme`, `generateThemeCss`, `checkThemeContrast`, `googleFontsImportUrls`, `KNOWN_THEME_FAMILIES`, `DEFAULT_BREAKPOINTS` |
 | `uxdsl/language` | for editors — `resolveResponsiveValue`, `responsiveEntries`, `inspectResponsiveValue`, `validateResponsiveExpression`, `getToneFamilies`, `LANGUAGE_COMPLETIONS`, `KNOWN_CSS_FUNCTIONS`, `DIAGNOSTIC_CODES` |
